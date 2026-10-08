@@ -18,7 +18,8 @@ package org.geotoolkit.dggs.a5.internal.core;
 import java.util.ArrayList;
 import java.util.List;
 import org.geotoolkit.dggs.a5.internal.lattice.Orientation;
-import org.geotoolkit.dggs.a5.internal.math.Quat;
+import org.apache.sis.maths.Quaternion;
+import org.apache.sis.maths.Vector2D;
 import static org.geotoolkit.dggs.a5.internal.core.Constants.PI_OVER_5;
 import static org.geotoolkit.dggs.a5.internal.core.Constants.TWO_PI_OVER_5;
 import static org.geotoolkit.dggs.a5.internal.core.Constants.interhedralAngle;
@@ -129,30 +130,30 @@ public final class Origins {
 
     private static void generateOrigins(List<Origin> origins) {
         // North pole
-        addOrigin(origins, new double[]{0, 0}, 0, quaternions[0]);
+        addOrigin(origins, new Vector2D.Double(0, 0), 0, quaternions[0]);
 
         // Middle band
         for (int i = 0; i < 5; i++) {
             final double alpha = (i * TWO_PI_OVER_5);
             final double alpha2 = (alpha + PI_OVER_5);
-            addOrigin(origins, new double[]{alpha, interhedralAngle}, PI_OVER_5, quaternions[i + 1]);
-            addOrigin(origins, new double[]{alpha2, Math.PI - interhedralAngle}, PI_OVER_5, quaternions[((i + 3) % 5) + 6]);
+            addOrigin(origins, new Vector2D.Double(alpha, interhedralAngle), PI_OVER_5, quaternions[i + 1]);
+            addOrigin(origins, new Vector2D.Double(alpha2, Math.PI - interhedralAngle), PI_OVER_5, quaternions[((i + 3) % 5) + 6]);
         }
 
         // South pole
-        addOrigin(origins, new double[]{0, Math.PI}, 0, quaternions[11]);
+        addOrigin(origins, new Vector2D.Double(0, Math.PI), 0, quaternions[11]);
     }
 
     /**
      * TS module-level {@code originId} counter : the number of origins already added.
      */
-    private static void addOrigin(List<Origin> origins, double[] axis, double angle, double[] quaternion) {
+    private static void addOrigin(List<Origin> origins, Vector2D.Double axis, double angle, Quaternion quaternion) {
         final int originId = origins.size();
         if (originId > 11) {
             throw new IllegalStateException("Too many origins: " + originId);
         }
-        final double[] inverseQuat = Quat.create();
-        Quat.conjugate(inverseQuat, quaternion); // quaternion is a unit quaternion, so conjugate is the inverse
+        // quaternion is a unit quaternion, so conjugate is the inverse
+        final Quaternion inverseQuat = quaternion.copy().conjugate();
         final Origin origin = new Origin(
                 originId,
                 axis,
@@ -223,7 +224,7 @@ public final class Origins {
      * @param count number of origins to return
      * @return new list of the nearest origins, nearest first
      */
-    public static List<Origin> findNearestOrigins(double[] point, int count) {
+    public static List<Origin> findNearestOrigins(Vector2D.Double point, int count) {
         final List<Origin> sorted = new ArrayList<>(origins);
         // Stable sort on the sign of the difference, as the JS comparator
         sorted.sort((a, b) -> {
@@ -242,7 +243,7 @@ public final class Origins {
      * @param point Spherical [theta, phi] in radians
      * @return nearest origin
      */
-    public static Origin findNearestOrigin(double[] point) {
+    public static Origin findNearestOrigin(Vector2D.Double point) {
         double minDistance = Double.POSITIVE_INFINITY;
         Origin nearest = origins.get(0);
         for (final Origin origin : origins) {
@@ -261,7 +262,7 @@ public final class Origins {
      * @param origin face
      * @return value of upstream {@code isNearestOrigin}
      */
-    public static boolean isNearestOrigin(double[] point, Origin origin) {
+    public static boolean isNearestOrigin(Vector2D.Double point, Origin origin) {
         return haversine(point, origin.axis()) > 0.49999999;
     }
 
@@ -274,9 +275,9 @@ public final class Origins {
      * @param axis The axis to calculate distance to, Spherical [theta, phi] in radians
      * @return The "angle" between the two points
      */
-    public static double haversine(double[] point, double[] axis) {
-        final double theta = point[0], phi = point[1];
-        final double theta2 = axis[0], phi2 = axis[1];
+    public static double haversine(Vector2D.Double point, Vector2D.Double axis) {
+        final double theta = point.x, phi = point.y;
+        final double theta2 = axis.x, phi2 = axis.y;
         final double dtheta = (theta2 - theta);
         final double dphi = (phi2 - phi);
         final double A1 = Math.sin(dphi / 2);

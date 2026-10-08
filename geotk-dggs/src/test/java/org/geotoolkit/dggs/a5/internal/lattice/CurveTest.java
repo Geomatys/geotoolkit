@@ -15,6 +15,7 @@
  */
 package org.geotoolkit.dggs.a5.internal.lattice;
 
+import org.apache.sis.maths.Vector2D;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.geotoolkit.dggs.a5.internal.Fixtures;
 import org.geotoolkit.dggs.a5.internal.lattice.lsystem.Cell;
@@ -102,7 +103,7 @@ public class CurveTest {
                 final double i = f.get("i").asDouble();
                 final double j = f.get("j").asDouble();
                 final int res = f.get("resolution").asInt();
-                final long s = Triples.tripleToS(Curve.roundToTriple(new double[] {i, j}, res), res, orientation(f));
+                final long s = Triples.tripleToS(Curve.roundToTriple(new Vector2D.Double(i, j), res), res, orientation(f));
                 assertEquals(f.get("s").asLong(), s, "s for (" + i + "," + j + ") res=" + res + " ori=" + orientation(f));
             }
         }

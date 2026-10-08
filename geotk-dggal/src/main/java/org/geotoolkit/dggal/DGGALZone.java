@@ -21,16 +21,15 @@ import com.google.common.geometry.S2Loop;
 import com.google.common.geometry.S2Point;
 import com.google.common.geometry.S2Polygon;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
-import org.apache.sis.maths.SampleSystem;
 import org.apache.sis.geometry.DirectPosition2D;
+import org.apache.sis.geometry.wrapper.s2.S2;
+import org.apache.sis.maths.SampleSystem;
 import org.apache.sis.referencing.CommonCRS;
 import org.apache.sis.referencing.dggs.RefinementLevel;
 import org.apache.sis.referencing.dggs.Zone;
 import org.apache.sis.referencing.dggs.internal.shared.AbstractZone;
-import org.apache.sis.storage.rs.internal.shared.s2.S2;
 import org.opengis.geometry.DirectPosition;
 import org.opengis.metadata.extent.BoundingPolygon;
 

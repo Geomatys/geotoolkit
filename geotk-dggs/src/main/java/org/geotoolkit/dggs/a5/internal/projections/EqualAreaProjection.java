@@ -15,12 +15,12 @@
  */
 package org.geotoolkit.dggs.a5.internal.projections;
 
-import org.geotoolkit.dggs.a5.internal.math.Mat2d;
-import org.geotoolkit.dggs.a5.internal.math.Vec2;
-import org.geotoolkit.dggs.a5.internal.math.Vec3;
+import org.apache.sis.maths.Affine2D;
+import org.apache.sis.maths.Vector2D;
+import org.apache.sis.maths.Vector3D;
+import static org.apache.sis.geometries.spherical.SphericalTriangle.signedExcess;
 import static org.geotoolkit.dggs.a5.internal.core.CoordinateTransforms.barycentricToFace;
 import static org.geotoolkit.dggs.a5.internal.core.CoordinateTransforms.faceToBarycentric;
-import static org.geotoolkit.dggs.a5.internal.geometry.SphericalPolygon.sphericalTriangleArea;
 
 /**
  * Equal area projection originally described by:
@@ -43,9 +43,7 @@ import static org.geotoolkit.dggs.a5.internal.geometry.SphericalPolygon.spherica
  * <p>The inverse follows the reverse procedure of obtaining P from the face triangle
  * by inverting the equal-area transformation, before slerping between A&amp;P to obtain V</p>
  *
- * <p>Port of upstream {@code projections/equal-area.ts}. The upstream module-scoped scratch
- * buffers ({@code _BxC}, {@code _P}, {@code _csAlpha}, {@code _weightBC}) are locals here:
- * instances are immutable and thread-safe.</p>
+ * <p>Port of upstream {@code projections/equal-area.ts}. Instances are immutable and thread-safe.</p>
  *
  * <p>Spherical triangles are three Cartesian [x, y, z] unit vectors, face triangles three
  * Face [x, y] points.</p>
@@ -56,18 +54,18 @@ import static org.geotoolkit.dggs.a5.internal.geometry.SphericalPolygon.spherica
 public class EqualAreaProjection {
 
     /**
-     * Constants of a spherical triangle, see {@link #computeConstants(double[][])}.
+     * Constants of a spherical triangle, see {@link #computeConstants(Vector3D.Double[])}.
      *
      * @param AdotB A · B — the canonical ("even") B-C orientation
      * @param AdotC A · C — the mirror ("odd") orientation, with B and C swapped
-     * @param alphaTransform Affine transform for alpha direction vector to p (Mat2d, do not modify)
+     * @param alphaTransform Affine transform for alpha direction vector to p (do not modify)
      * @param areaABC spherical triangle area
      * @param volumeABC A · (B × C) — signed triple product (volume of parallelpiped formed)
      */
     public record TriangleConstants(
             double AdotB,
             double AdotC,
-            double[] alphaTransform,
+            Affine2D alphaTransform,
             double areaABC,
             double volumeABC) {
     }
@@ -79,7 +77,7 @@ public class EqualAreaProjection {
     /**
      * @param canonicalTriangle Spherical triangle, three Cartesian [x, y, z] unit vectors
      */
-    public EqualAreaProjection(double[][] canonicalTriangle) {
+    public EqualAreaProjection(Vector3D.Double[] canonicalTriangle) {
         this.constants = EqualAreaProjection.computeConstants(canonicalTriangle);
     }
 
@@ -87,23 +85,23 @@ public class EqualAreaProjection {
      * @param sphericalTriangle Spherical triangle, three Cartesian [x, y, z] unit vectors
      * @return the triangle constants
      */
-    public static TriangleConstants computeConstants(double[][] sphericalTriangle) {
-        final double[] A = sphericalTriangle[0], B = sphericalTriangle[1], C = sphericalTriangle[2];
-        final double[] BxC = Vec3.create();
-        Vec3.cross(BxC, B, C);
-        final double AdotB = Vec3.dot(A, B);
-        final double AdotC = Vec3.dot(A, C);
-        final double BdotC = Vec3.dot(B, C);
+    public static TriangleConstants computeConstants(Vector3D.Double[] sphericalTriangle) {
+        final Vector3D.Double A = sphericalTriangle[0], B = sphericalTriangle[1], C = sphericalTriangle[2];
+        final Vector3D.Double BxC = B.cross(C);
+        final double AdotB = A.dot(B);
+        final double AdotC = A.dot(C);
+        final double BdotC = B.dot(C);
 
-        final double V = Vec3.dot(A, BxC);
+        final double V = A.dot(BxC);
         final double P = AdotC + BdotC;
         final double Q = AdotB + 1;
         final double R = AdotB * BdotC - AdotC;
         final double F = P * P - Q * Q;
         final double G = 2 * Q * R;
-        final double[] alphaTransform = Mat2d.fromValues(V * V - F, -G, -2 * V * P, 2 * V * Q, V * V + F, G);
+        // gl-matrix mat2d [a, b, c, d, tx, ty] = [V² - F, -G, -2VP, 2VQ, V² + F, G]
+        final Affine2D alphaTransform = new Affine2D(V * V - F, -2 * V * P, V * V + F, -G, 2 * V * Q, G);
 
-        return new TriangleConstants(AdotB, AdotC, alphaTransform, sphericalTriangleArea(A, B, C), V);
+        return new TriangleConstants(AdotB, AdotC, alphaTransform, signedExcess(A, B, C), V);
     }
 
     /**
@@ -113,28 +111,24 @@ public class EqualAreaProjection {
      * @param faceTriangle The face triangle vertices
      * @return The face coordinates [x, y]
      */
-    public double[] forward(double[] V, double[][] sphericalTriangle, double[][] faceTriangle) {
-        final double[] A = sphericalTriangle[0], B = sphericalTriangle[1], C = sphericalTriangle[2];
+    public Vector2D.Double forward(Vector3D.Double V, Vector3D.Double[] sphericalTriangle, Vector2D.Double[] faceTriangle) {
+        final Vector3D.Double A = sphericalTriangle[0], B = sphericalTriangle[1], C = sphericalTriangle[2];
         final double areaABC = constants.areaABC(), volumeABC = constants.volumeABC();
-        final double[] _BxC = Vec3.create();
-        final double[] _P = Vec3.create(); // Point along BC chord
 
         // Compute point P, where great circles through A&V and B&C intersect
-        Vec3.cross(_BxC, B, C);
-        final double volumeVBC = Vec3.dot(V, _BxC);
-        Vec3.scale(_P, V, volumeABC);
-        Vec3.scaleAndAdd(_P, _P, A, -volumeVBC);
-        final double D = Vec3.length(_P);
+        final double volumeVBC = V.dot(B.cross(C));
+        Vector3D.Double P = V.combine(volumeABC, A, -volumeVBC); // Point along BC chord
+        final double D = P.length();
         final double ooD = D > 0 ? 1 / D : 1;
-        Vec3.scale(_P, _P, ooD);
+        P = P.scale(ooD);
 
         // Obtain rho & alpha by ratio of areas
-        final double areaABp = Math.max(0, sphericalTriangleArea(A, B, _P));
+        final double areaABp = Math.max(0, signedExcess(A, B, P));
         final double alpha = areaABp / areaABC;
-        final double rho = (D / volumeABC) * Math.sqrt((1 + Vec3.dot(A, _P)) / (1 + Vec3.dot(A, V)));
+        final double rho = (D / volumeABC) * Math.sqrt((1 + A.dot(P)) / (1 + A.dot(V)));
 
         // Construct barycentric triangle and map to face
-        final double[] b = {1 - rho, rho * (1 - alpha), rho * alpha};
+        final Vector3D.Double b = new Vector3D.Double(1 - rho, rho * (1 - alpha), rho * alpha);
         return barycentricToFace(b, faceTriangle);
     }
 
@@ -144,53 +138,43 @@ public class EqualAreaProjection {
      * @param faceTriangle The face triangle vertices
      * @param sphericalTriangle The spherical triangle vertices
      * @return The Cartesian [x, y, z] coordinates. When the point is on a triangle vertex,
-     *         the vertex array of {@code sphericalTriangle} itself is returned (as upstream): do not modify.
+     *         the vertex of {@code sphericalTriangle} itself is returned (as upstream).
      */
-    public double[] inverse(double[] facePoint, double[][] faceTriangle, double[][] sphericalTriangle) {
+    public Vector3D.Double inverse(Vector2D.Double facePoint, Vector2D.Double[] faceTriangle, Vector3D.Double[] sphericalTriangle) {
         // Map from face to barycentric
-        final double[] A = sphericalTriangle[0], B = sphericalTriangle[1], C = sphericalTriangle[2];
-        final double[] b = faceToBarycentric(facePoint, faceTriangle);
+        final Vector3D.Double A = sphericalTriangle[0], B = sphericalTriangle[1], C = sphericalTriangle[2];
+        final Vector3D.Double b = faceToBarycentric(facePoint, faceTriangle);
 
         final double threshold = 1 - 1e-14;
-        if (b[0] > threshold) return A;
-        if (b[1] > threshold) return B;
-        if (b[2] > threshold) return C;
+        if (b.x > threshold) return A;
+        if (b.y > threshold) return B;
+        if (b.z > threshold) return C;
 
         // Normalize odd (mirror-image) triangles to the canonical even orientation
         // by swapping B↔C and the matching weight b1↔b2, so alphaTransform is correct
         final double AdotB = constants.AdotB(), AdotC = constants.AdotC(), areaABC = constants.areaABC();
-        final double[] alphaTransform = constants.alphaTransform();
-        final double faceAdotB = Vec3.dot(A, B);
+        final Affine2D alphaTransform = constants.alphaTransform();
+        final double faceAdotB = A.dot(B);
         final boolean odd = Math.abs(faceAdotB - AdotB) > Math.abs(faceAdotB - AdotC);
-        final double[] _B = odd ? C : B;
-        final double[] _C = odd ? B : C;
-        final double b2 = odd ? b[1] : b[2];
+        final Vector3D.Double _B = odd ? C : B;
+        final Vector3D.Double _C = odd ? B : C;
+        final double b2 = odd ? b.y : b.z;
 
         // Obtain rho & alpha
-        final double rho = 1 - b[0];
+        final double rho = 1 - b.x;
         final double alpha = (b2 / rho) * areaABC;
 
         // Inverse to obtain point P (see forward)
-        final double[] _csAlpha = Vec2.create(); // [cos(alpha), sin(alpha)] — input to alphaTransform
-        final double[] _weightBC = Vec2.create(); // alphaTransform * _csAlpha
-        final double[] _P = Vec3.create();
-        _csAlpha[0] = Math.cos(alpha);
-        _csAlpha[1] = Math.sin(alpha);
-        Vec2.transformMat2d(_weightBC, _csAlpha, alphaTransform);
-        Vec3.scale(_P, _B, _weightBC[0]);
-        Vec3.scaleAndAdd(_P, _P, _C, _weightBC[1]);
-        Vec3.normalize(_P, _P);
+        final Vector2D.Double csAlpha = new Vector2D.Double(Math.cos(alpha), Math.sin(alpha)); // input to alphaTransform
+        final Vector2D.Double weightBC = alphaTransform.transform(csAlpha);
+        final Vector3D.Double P = _B.combine(weightBC.x, _C, weightBC.y).normalize();
 
         // Compute weights for A & P
-        final double s = Vec3.dot(A, _P);
+        final double s = A.dot(P);
         final double t = 1 + rho * rho * (s - 1);
         final double weightP = rho * Math.sqrt((1 + t) / (1 + s));
         final double weightA = t - s * weightP;
 
-        // `out` is returned to the caller, so it must be a fresh allocation
-        final double[] out = Vec3.create();
-        Vec3.scale(out, A, weightA);
-        Vec3.scaleAndAdd(out, out, _P, weightP);
-        return out;
+        return A.combine(weightA, P, weightP);
     }
 }

@@ -15,6 +15,10 @@
  */
 package org.geotoolkit.dggs.a5.internal.core;
 
+import static org.geotoolkit.dggs.a5.internal.Fixtures.v2;
+import static org.geotoolkit.dggs.a5.internal.Fixtures.v3;
+import static org.geotoolkit.dggs.a5.internal.Fixtures.v2s;
+import static org.geotoolkit.dggs.a5.internal.Fixtures.toArrays;
 import static org.geotoolkit.dggs.a5.internal.Fixtures.assertCloseTo;
 import static org.geotoolkit.dggs.a5.internal.Fixtures.assertCloseToArray;
 import static org.geotoolkit.dggs.a5.internal.core.CoordinateTransforms.barycentricToFace;
@@ -83,10 +87,10 @@ public class CoordinateTransformsTest {
         final int TOLERANCE = 12;
         for (final double[] point : TEST_POINTS) {
             // Convert to barycentric coordinates
-            final double[] bary = faceToBarycentric(point, TEST_TRIANGLE);
+            final double[] bary = faceToBarycentric(v2(point), v2s(TEST_TRIANGLE)).toArrayDouble();
 
             // Convert back to face coordinates
-            final double[] result = barycentricToFace(bary, TEST_TRIANGLE);
+            final double[] result = barycentricToFace(v3(bary), v2s(TEST_TRIANGLE)).toArrayDouble();
 
             // Check round-trip accuracy
             assertCloseToArray(point, result, TOLERANCE);
@@ -115,10 +119,10 @@ public class CoordinateTransformsTest {
 
         for (final double[] bary : testBaryCoords) {
             // Convert barycentric to face coordinates
-            final double[] face = barycentricToFace(bary, TEST_TRIANGLE);
+            final double[] face = barycentricToFace(v3(bary), v2s(TEST_TRIANGLE)).toArrayDouble();
 
             // Convert back to barycentric
-            final double[] resultBary = faceToBarycentric(face, TEST_TRIANGLE);
+            final double[] resultBary = faceToBarycentric(v2(face), v2s(TEST_TRIANGLE)).toArrayDouble();
 
             // Check round-trip accuracy
             assertCloseToArray(bary, resultBary, 12);
@@ -139,13 +143,13 @@ public class CoordinateTransformsTest {
         };
 
         for (int i = 0; i < vertices.length; i++) {
-            final double[] bary = faceToBarycentric(vertices[i], TEST_TRIANGLE);
+            final double[] bary = faceToBarycentric(v2(vertices[i]), v2s(TEST_TRIANGLE)).toArrayDouble();
 
             // Check barycentric coordinates
             assertCloseToArray(expectedBary[i], bary, 12);
 
             // Round-trip test
-            final double[] result = barycentricToFace(bary, TEST_TRIANGLE);
+            final double[] result = barycentricToFace(v3(bary), v2s(TEST_TRIANGLE)).toArrayDouble();
             assertCloseToArray(vertices[i], result, 12);
         }
     }
@@ -165,13 +169,13 @@ public class CoordinateTransformsTest {
         };
 
         for (int i = 0; i < edgeMidpoints.length; i++) {
-            final double[] bary = faceToBarycentric(edgeMidpoints[i], TEST_TRIANGLE);
+            final double[] bary = faceToBarycentric(v2(edgeMidpoints[i]), v2s(TEST_TRIANGLE)).toArrayDouble();
 
             // Check barycentric coordinates
             assertCloseToArray(expectedBary[i], bary, 12);
 
             // Round-trip test
-            final double[] result = barycentricToFace(bary, TEST_TRIANGLE);
+            final double[] result = barycentricToFace(v3(bary), v2s(TEST_TRIANGLE)).toArrayDouble();
             assertCloseToArray(edgeMidpoints[i], result, 12);
         }
     }
@@ -180,15 +184,15 @@ public class CoordinateTransformsTest {
     @Test
     void converts_spherical_to_cartesian_coordinates() {
         // Test north pole
-        final double[] northPole = toCartesian(new double[]{0, 0});
+        final double[] northPole = toCartesian(v2(new double[]{0, 0})).toArrayDouble();
         assertCloseToArray(new double[]{0, 0, 1}, northPole);
 
         // Test equator at 0 longitude
-        final double[] equator0 = toCartesian(new double[]{0, Math.PI / 2});
+        final double[] equator0 = toCartesian(v2(new double[]{0, Math.PI / 2})).toArrayDouble();
         assertCloseToArray(new double[]{1, 0, 0}, equator0);
 
         // Test equator at 90° longitude
-        final double[] equator90 = toCartesian(new double[]{Math.PI / 2, Math.PI / 2});
+        final double[] equator90 = toCartesian(v2(new double[]{Math.PI / 2, Math.PI / 2})).toArrayDouble();
         assertCloseToArray(new double[]{0, 1, 0}, equator90);
     }
 
@@ -196,8 +200,8 @@ public class CoordinateTransformsTest {
     void converts_cartesian_to_spherical_coordinates() {
         // Test round trip conversion
         final double[] original = {Math.PI / 4, Math.PI / 6};
-        final double[] cartesian = toCartesian(original);
-        final double[] spherical = toSpherical(cartesian);
+        final double[] cartesian = toCartesian(v2(original)).toArrayDouble();
+        final double[] spherical = toSpherical(v3(cartesian)).toArrayDouble();
 
         assertCloseToArray(original, spherical);
     }
@@ -209,8 +213,8 @@ public class CoordinateTransformsTest {
         // relative precision.
         final double[] phis = {1e-12, 1e-9, 1e-6, 1e-3, Math.PI - 1e-3, Math.PI - 1e-6, Math.PI - 1e-9};
         for (final double phi : phis) {
-            final double[] cartesian = toCartesian(new double[]{0.5, phi});
-            final double phiOut = toSpherical(cartesian)[1];
+            final double[] cartesian = toCartesian(v2(new double[]{0.5, phi})).toArrayDouble();
+            final double phiOut = toSpherical(v3(cartesian)).toArrayDouble()[1];
             final double distFromPole = Math.min(phi, Math.PI - phi);
             assertTrue(Math.abs(phiOut - phi) <= 1e-12 * Math.max(distFromPole, 1e-3), "phi " + phi);
         }
@@ -220,16 +224,16 @@ public class CoordinateTransformsTest {
     @Test
     void converts_longitude_latitude_to_spherical_coordinates() {
         // Test Greenwich equator
-        final double[] greenwich = fromLonLat(new double[]{0, 0});
+        final double[] greenwich = fromLonLat(v2(new double[]{0, 0})).toArrayDouble();
         // Match OFFSET_LON: 93
         assertCloseToArray(new double[]{degToRad(93), Math.PI / 2}, greenwich);
 
         // Test north pole
-        final double[] northPole = fromLonLat(new double[]{0, 90});
+        final double[] northPole = fromLonLat(v2(new double[]{0, 90})).toArrayDouble();
         assertCloseToArray(new double[]{degToRad(93), 0}, northPole);
 
         // Test south pole
-        final double[] southPole = fromLonLat(new double[]{0, -90});
+        final double[] southPole = fromLonLat(v2(new double[]{0, -90})).toArrayDouble();
         assertCloseToArray(new double[]{degToRad(93), Math.PI}, southPole);
     }
 
@@ -238,8 +242,8 @@ public class CoordinateTransformsTest {
         // Test round trip conversion
         for (final double[] lonLat : TEST_POINTS_LONLAT) {
             final double lon = lonLat[0], lat = lonLat[1];
-            final double[] spherical = fromLonLat(new double[]{lon, lat});
-            final double[] result = toLonLat(spherical);
+            final double[] spherical = fromLonLat(v2(new double[]{lon, lat})).toArrayDouble();
+            final double[] result = toLonLat(v2(spherical)).toArrayDouble();
 
             // 180 and -180 are equivalent longitudes (antimeridian)
             final double expectedLon = lon == 180 ? -180 : lon;
@@ -257,7 +261,7 @@ public class CoordinateTransformsTest {
             {0, 10},
             {0, 0}
         };
-        final double[][] normalized = normalizeLongitudes(contour);
+        final double[][] normalized = toArrays(normalizeLongitudes(v2s(contour)));
         assertEquals(contour.length, normalized.length);
         for (int i = 0; i < contour.length; i++) {
             assertArrayEquals(contour[i], normalized[i]);
@@ -273,7 +277,7 @@ public class CoordinateTransformsTest {
             {-175, 0}, // This should become 185
             {-170, 0} // This should become 190
         };
-        final double[][] normalized = normalizeLongitudes(contour);
+        final double[][] normalized = toArrays(normalizeLongitudes(v2s(contour)));
         assertCloseTo(185, normalized[3][0]);
         assertCloseTo(190, normalized[4][0]);
     }
@@ -287,7 +291,7 @@ public class CoordinateTransformsTest {
             {175, 0}, // This should become -185
             {170, 0} // This should become -190
         };
-        final double[][] normalized = normalizeLongitudes(contour);
+        final double[][] normalized = toArrays(normalizeLongitudes(v2s(contour)));
         assertCloseTo(-185, normalized[3][0]);
         assertCloseTo(-190, normalized[4][0]);
     }

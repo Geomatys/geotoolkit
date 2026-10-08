@@ -15,6 +15,7 @@
  */
 package org.geotoolkit.dggs.a5.internal.lattice;
 
+import org.apache.sis.maths.Vector2D;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.geotoolkit.dggs.a5.internal.Fixtures;
 import org.geotoolkit.dggs.a5.internal.lattice.lsystem.Cell;
@@ -89,7 +90,7 @@ public class CompatTest {
                 final double j = f.get("j").asDouble();
                 final int res = f.get("resolution").asInt();
                 final Orientation ori = Orientation.valueOf(f.get("orientation").asText());
-                final long s = Compat.compatIJToS(new double[] {i, j}, res, ori);
+                final long s = Compat.compatIJToS(new Vector2D.Double(i, j), res, ori);
                 assertEquals(f.get("s").asLong(), s, "s for (" + i + "," + j + ") res=" + res + " ori=" + ori);
             }
         }

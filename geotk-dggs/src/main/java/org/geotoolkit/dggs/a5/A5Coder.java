@@ -16,6 +16,7 @@
  */
 package org.geotoolkit.dggs.a5;
 
+import org.apache.sis.maths.Vector2D;
 import javax.measure.IncommensurableException;
 import org.apache.sis.referencing.CRS;
 import org.apache.sis.referencing.dggs.DiscreteGlobalGridReferenceSystem;
@@ -72,7 +73,7 @@ final class A5Coder extends DiscreteGlobalGridReferenceSystem.Coder{
                 throw new TransformException(ex.getMessage(), ex);
             }
         }
-        return A5.lonLatToCell(new double[]{dp.getCoordinate(0), dp.getCoordinate(1)}, level);
+        return A5.lonLatToCell(new Vector2D.Double(dp.getCoordinate(0), dp.getCoordinate(1)), level);
     }
 
 }

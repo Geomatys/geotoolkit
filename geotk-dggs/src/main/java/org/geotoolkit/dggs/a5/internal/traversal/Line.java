@@ -18,12 +18,15 @@ package org.geotoolkit.dggs.a5.internal.traversal;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.function.LongConsumer;
+import org.apache.sis.geometries.spherical.GreatCircleArc;
+import org.apache.sis.maths.Vector;
+import org.apache.sis.maths.Vector2D;
+import org.apache.sis.maths.Vector3D;
 import org.geotoolkit.dggs.a5.internal.core.A5Cell;
 import org.geotoolkit.dggs.a5.internal.core.Cell.CellShape;
 import org.geotoolkit.dggs.a5.internal.geometry.PentagonShape;
 import org.geotoolkit.dggs.a5.internal.geometry.PentagonShape.SegmentClip;
 import org.geotoolkit.dggs.a5.internal.lattice.Triple;
-import org.geotoolkit.dggs.a5.internal.math.Vec3;
 import org.geotoolkit.dggs.a5.internal.projections.DodecahedronProjection;
 import org.geotoolkit.dggs.a5.internal.utils.LongList;
 import static org.geotoolkit.dggs.a5.internal.core.Cell.cellIntersectsSegment;
@@ -31,6 +34,7 @@ import static org.geotoolkit.dggs.a5.internal.core.Cell.lastCellShape;
 import static org.geotoolkit.dggs.a5.internal.core.Cell.lastProjection;
 import static org.geotoolkit.dggs.a5.internal.core.Cell.lonLatToCell;
 import static org.geotoolkit.dggs.a5.internal.core.Cell.sphericalToCell;
+import static org.geotoolkit.dggs.a5.internal.core.Constants.AUTHALIC_SPHERE;
 import static org.geotoolkit.dggs.a5.internal.core.CoordinateTransforms.fromLonLat;
 import static org.geotoolkit.dggs.a5.internal.core.CoordinateTransforms.toCartesian;
 import static org.geotoolkit.dggs.a5.internal.core.CoordinateTransforms.toLonLat;
@@ -46,7 +50,6 @@ import static org.geotoolkit.dggs.a5.internal.traversal.Cap.estimateCellRadius;
 import static org.geotoolkit.dggs.a5.internal.traversal.TripleCells.cellIdsToTriples;
 import static org.geotoolkit.dggs.a5.internal.traversal.TripleCells.tripleCellToId;
 import static org.geotoolkit.dggs.a5.internal.traversal.TripleCells.walkTripleCells;
-import static org.geotoolkit.dggs.a5.internal.utils.GreatCircle.sampleGreatCircleArc;
 
 /**
  * Lines: the cells a path of great-circle arcs touches.
@@ -82,7 +85,7 @@ public final class Line {
      * Resolution 0 version of the sub-segment BFS below: the cells are the 12
      * dodecahedron faces, adjacent across their edges.
      */
-    private static void traceFaces(long cellA, long cellB, double[] a, double[] b, LongConsumer addCell) {
+    private static void traceFaces(long cellA, long cellB, Vector2D.Double a, Vector2D.Double b, LongConsumer addCell) {
         walkFaces(new int[]{deserialize(cellA).origin().id(), deserialize(cellB).origin().id()}, face -> {
             final long cell = serialize(new A5Cell(origins.get(face), 0, 0L, 0));
             if (!cellIntersectsSegment(cell, a, b)) return false;
@@ -100,9 +103,9 @@ public final class Line {
     /**
      * Visit every cell a path of great-circle arcs touches, exactly.
      *
-     * @see #tracePath(double[][], boolean, int, PathVisitor, boolean)
+     * @see #tracePath(Vector2D.Double[], boolean, int, PathVisitor, boolean)
      */
-    public static void tracePath(double[][] points, boolean closed, int resolution, PathVisitor visit) {
+    public static void tracePath(Vector2D.Double[] points, boolean closed, int resolution, PathVisitor visit) {
         tracePath(points, closed, resolution, visit, true);
     }
 
@@ -132,16 +135,16 @@ public final class Line {
      * @param visit receives each touched cell and the index of its arc
      * @param exact false to visit only the cells holding the samples (default true)
      */
-    public static void tracePath(double[][] points, boolean closed, int resolution, PathVisitor visit, boolean exact) {
+    public static void tracePath(Vector2D.Double[] points, boolean closed, int resolution, PathVisitor visit, boolean exact) {
         final Trace tr = new Trace(resolution, visit);
 
         // Each point once: on the sphere, as a vector, and its cell
         final int n = points.length;
-        final double[][] pointSpherical = new double[n][];
-        final double[][] pointVecs = new double[n][];
+        final Vector2D.Double[] pointSpherical = new Vector2D.Double[n];
+        final Vector3D.Double[] pointVecs = new Vector3D.Double[n];
         final long[] pointCells = new long[n];
         final CellShape[] pointShapes = new CellShape[n];
-        final double[][] pointFaces = new double[n][];
+        final Vector2D.Double[] pointFaces = new Vector2D.Double[n];
         for (int i = 0; i < n; i++) {
             pointSpherical[i] = fromLonLat(points[i]);
             pointVecs[i] = toCartesian(pointSpherical[i]);
@@ -156,7 +159,7 @@ public final class Line {
         for (int arc = 0; arc < arcs; arc++) {
             final int end = (arc + 1) % n;
             // Sample the great-circle at half-cell-radius spacing, endpoints included
-            final double[][] interior = sampleGreatCircleArc(pointVecs[arc], pointVecs[end], tr.sampleInterval);
+            final Vector<?>[] interior = new GreatCircleArc(AUTHALIC_SPHERE, pointVecs[arc], pointVecs[end]).sample(tr.sampleInterval);
             final int last = interior.length + 1;
 
             long cellA = pointCells[arc];
@@ -194,7 +197,7 @@ public final class Line {
     }
 
     /** Upstream closure {@code faceOf}. */
-    private static double[] faceOf(double[] point, CellShape shape) {
+    private static Vector2D.Double faceOf(Vector2D.Double point, CellShape shape) {
         return shape == null ? null : lastProjection(point, shape.originId());
     }
 
@@ -220,7 +223,7 @@ public final class Line {
     /**
      * The state of one {@code tracePath} call shared by its upstream closures
      * ({@code project}, {@code pentagonOf}, {@code touches}, {@code settle},
-     * {@code searchSubsegment}), and the upstream module scratch arrays.
+     * {@code searchSubsegment}), and the upstream module scratch.
      */
     private static final class Trace {
         final int resolution;
@@ -230,19 +233,19 @@ public final class Line {
         final int maxRow;
 
         // Scratch: the current sub-segment's endpoints projected onto each face, filled on demand
-        final double[][] faceA = new double[origins.size()][];
-        final double[][] faceB = new double[origins.size()][];
+        final Vector2D.Double[] faceA = new Vector2D.Double[origins.size()];
+        final Vector2D.Double[] faceB = new Vector2D.Double[origins.size()];
 
         // The current sub-segment, on the sphere, with each end's cell pentagon and
         // origin and its own projection there, as the lookup of its cell made them
-        double[] a;
+        Vector2D.Double a;
         CellShape shapeA = null;
         CellShape shapeB = null;
-        double[] b;
+        Vector2D.Double b;
         // Each sub-segment end as its cell's lookup projected it, if it did: the
         // projections below reuse them rather than projecting again
-        double[] faceOfA = null;
-        double[] faceOfB = null;
+        Vector2D.Double faceOfA = null;
+        Vector2D.Double faceOfB = null;
 
         Trace(int resolution, PathVisitor visit) {
             this.resolution = resolution;
@@ -285,14 +288,14 @@ public final class Line {
             final int originId = shapeA.originId();
             if (shapeB.originId() != originId) return false;
             project(originId);
-            final double[] fa = faceA[originId];
-            final double[] fb = faceB[originId];
+            final Vector2D.Double fa = faceA[originId];
+            final Vector2D.Double fb = faceB[originId];
             final SegmentClip inA = shapeA.pentagon().clipSegment(fa, fb);
             final SegmentClip inB = shapeB.pentagon().clipSegment(fa, fb);
             if (handsOver(inA, inB)) return true;
             if (inA == null || inB == null || inB.start() <= inA.end()) return false;
             final double t = (inA.end() + inB.start()) / 2;
-            final double[] mid = Vec3.normalize(Vec3.create(), Vec3.lerp(Vec3.create(), toCartesian(a), toCartesian(b), t));
+            final Vector3D.Double mid = toCartesian(a).lerp(toCartesian(b), t).normalize();
             final long cellC = sphericalToCell(toSpherical(mid), resolution);
             final CellShape shapeC = lastCellShape(cellC);
             if (shapeC == null || shapeC.originId() != originId || cellC == cellA || cellC == cellB) return false;
@@ -329,7 +332,7 @@ public final class Line {
      * @param resolution resolution of the cells
      * @return Array of unique cell IDs along the polyline, in order
      */
-    public static long[] lineStringToCells(double[][] waypoints, int resolution) {
+    public static long[] lineStringToCells(Vector2D.Double[] waypoints, int resolution) {
         if (waypoints.length == 0) return new long[0];
         if (waypoints.length == 1) return new long[]{lonLatToCell(waypoints[0], resolution)};
 

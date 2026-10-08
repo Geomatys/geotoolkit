@@ -15,9 +15,9 @@
  */
 package org.geotoolkit.dggs.a5.internal.projections;
 
+import org.apache.sis.maths.Vector2D;
+import org.apache.sis.maths.Vector3D;
 import org.geotoolkit.dggs.a5.internal.core.Origin;
-import org.geotoolkit.dggs.a5.internal.math.Vec2;
-import org.geotoolkit.dggs.a5.internal.math.Vec3;
 import static org.geotoolkit.dggs.a5.internal.core.Constants.PI_OVER_5;
 import static org.geotoolkit.dggs.a5.internal.core.Constants.TWO_PI_OVER_5;
 import static org.geotoolkit.dggs.a5.internal.core.Constants.distanceToEdge;
@@ -54,12 +54,12 @@ public class DodecahedronProjection {
      * Face triangles (FaceTriangle: three Face [x, y]), indexed by face triangle index
      * (+10 when reflected, +20 when reflected and squashed). Shared, never modified.
      */
-    private final double[][][] faceTriangles = new double[30][][];
+    private final Vector2D.Double[][] faceTriangles = new Vector2D.Double[30][];
     /**
      * Spherical triangles (three Cartesian [x, y, z]), indexed by {@code 10 * originId + faceTriangleIndex}
      * (+120 when reflected). Shared, never modified.
      */
-    private final double[][][] sphericalTriangles = new double[240][][];
+    private final Vector3D.Double[][] sphericalTriangles = new Vector3D.Double[240][];
     private final EqualAreaProjection equalArea;
     private final GnomonicProjection gnomonic;
 
@@ -88,7 +88,7 @@ public class DodecahedronProjection {
      * @param originId Origin ID
      * @return Face coordinates [x, y]
      */
-    public double[] forward(double[] spherical, int originId) {
+    public Vector2D.Double forward(Vector2D.Double spherical, int originId) {
         return this.forwardCartesian(toCartesian(spherical), originId);
     }
 
@@ -100,24 +100,23 @@ public class DodecahedronProjection {
      * @param originId Origin ID
      * @return Face coordinates [x, y]
      */
-    public double[] forwardCartesian(double[] unprojected, int originId) {
+    public Vector2D.Double forwardCartesian(Vector3D.Double unprojected, int originId) {
         final Origin origin = origins.get(originId);
 
         // Transform back origin space
-        final double[] out = Vec3.create();
-        Vec3.transformQuat(out, unprojected, origin.inverseQuat());
+        final Vector3D.Double out = origin.inverseQuat().rotate(unprojected);
 
         // Unproject gnomonically to polar coordinates in origin space
-        final double[] projectedSpherical = toSpherical(out);
-        final double[] polar = this.gnomonic.forward(projectedSpherical);
+        final Vector2D.Double projectedSpherical = toSpherical(out);
+        Vector2D.Double polar = this.gnomonic.forward(projectedSpherical);
 
         // Rotate around face axis to remove origin rotation
-        polar[1] = (polar[1] - origin.angle());
+        polar = new Vector2D.Double(polar.x, polar.y - origin.angle());
         final int faceTriangleIndex = this.getFaceTriangleIndex(polar);
 
         final boolean reflect = this.shouldReflect(polar);
-        final double[][] faceTriangle = this.getFaceTriangle(faceTriangleIndex, reflect, false);
-        final double[][] sphericalTriangle = this.getSphericalTriangle(faceTriangleIndex, originId, reflect);
+        final Vector2D.Double[] faceTriangle = this.getFaceTriangle(faceTriangleIndex, reflect, false);
+        final Vector3D.Double[] sphericalTriangle = this.getSphericalTriangle(faceTriangleIndex, originId, reflect);
         return this.equalArea.forward(unprojected, sphericalTriangle, faceTriangle);
     }
 
@@ -127,14 +126,14 @@ public class DodecahedronProjection {
      * @param originId Origin ID
      * @return Spherical coordinates [theta, phi]
      */
-    public double[] inverse(double[] face, int originId) {
-        final double[] polar = toPolar(face);
+    public Vector2D.Double inverse(Vector2D.Double face, int originId) {
+        final Vector2D.Double polar = toPolar(face);
         final int faceTriangleIndex = this.getFaceTriangleIndex(polar);
 
         final boolean reflect = this.shouldReflect(polar);
-        final double[][] faceTriangle = this.getFaceTriangle(faceTriangleIndex, reflect, false);
-        final double[][] sphericalTriangle = this.getSphericalTriangle(faceTriangleIndex, originId, reflect);
-        final double[] unprojected = this.equalArea.inverse(face, faceTriangle, sphericalTriangle);
+        final Vector2D.Double[] faceTriangle = this.getFaceTriangle(faceTriangleIndex, reflect, false);
+        final Vector3D.Double[] sphericalTriangle = this.getSphericalTriangle(faceTriangleIndex, originId, reflect);
+        final Vector3D.Double unprojected = this.equalArea.inverse(face, faceTriangle, sphericalTriangle);
         return toSpherical(unprojected);
     }
 
@@ -147,9 +146,9 @@ public class DodecahedronProjection {
      * @param polar Polar coordinates
      * @return True if point is beyond the edge of the dodecahedron face
      */
-    private boolean shouldReflect(double[] polar) {
-        final double rho = polar[0], gamma = polar[1];
-        final double D = toFace(new double[]{rho, this.normalizeGamma(gamma)})[0];
+    private boolean shouldReflect(Vector2D.Double polar) {
+        final double rho = polar.x, gamma = polar.y;
+        final double D = toFace(new Vector2D.Double(rho, this.normalizeGamma(gamma))).x;
         return D > distanceToEdge;
     }
 
@@ -158,8 +157,8 @@ public class DodecahedronProjection {
      * @param polar Polar coordinates
      * @return Face triangle index, value from 0 to 9
      */
-    private int getFaceTriangleIndex(double[] polar) {
-        final double gamma = polar[1];
+    private int getFaceTriangleIndex(Vector2D.Double polar) {
+        final double gamma = polar.y;
         return (int) ((Math.floor(gamma / PI_OVER_5) + 10) % 10);
     }
 
@@ -168,9 +167,9 @@ public class DodecahedronProjection {
      * @param faceTriangleIndex Face triangle index, value from 0 to 9
      * @param reflected default false
      * @param squashed default false
-     * @return FaceTriangle: 3 vertices in counter-clockwise order (shared, do not modify)
+     * @return FaceTriangle: 3 vertices in counter-clockwise order (shared, do not modify the array)
      */
-    private double[][] getFaceTriangle(int faceTriangleIndex, boolean reflected, boolean squashed) {
+    private Vector2D.Double[] getFaceTriangle(int faceTriangleIndex, boolean reflected, boolean squashed) {
         int index = faceTriangleIndex;
         if (reflected) {
             index += squashed ? 20 : 10;
@@ -179,38 +178,36 @@ public class DodecahedronProjection {
         return this.faceTriangles[index];
     }
 
-    private double[][] getFaceTriangleInternal(int faceTriangleIndex) {
+    private Vector2D.Double[] getFaceTriangleInternal(int faceTriangleIndex) {
         final int quintant = ((faceTriangleIndex + 1) / 2) % 5;
 
-        final double[][] quintantVertices = getQuintantVertices(quintant).getVertices();
-        final double[] vCenter = quintantVertices[0], vCorner1 = quintantVertices[1], vCorner2 = quintantVertices[2];
+        final Vector2D.Double[] quintantVertices = getQuintantVertices(quintant).getVertices();
+        final Vector2D.Double vCenter = quintantVertices[0], vCorner1 = quintantVertices[1], vCorner2 = quintantVertices[2];
         //const vVertex = [distanceToEdge, distanceToEdge] as Face;
-        final double[] vEdgeMidpoint = Vec2.create();
-        Vec2.lerp(vEdgeMidpoint, vCorner1, vCorner2, 0.5);
+        final Vector2D.Double vEdgeMidpoint = vCorner1.lerp(vCorner2, 0.5);
 
         // Sign of gamma determines which triangle we want to use, and thus vertex order
         final boolean even = faceTriangleIndex % 2 == 0;
 
         // Note: center & midpoint compared to DGGAL implementation are swapped
         // as we are using a dodecahedron, rather than a icosahedron.
-        return even ? new double[][]{vCenter, vEdgeMidpoint, vCorner1} : new double[][]{vCenter, vCorner2, vEdgeMidpoint};
+        return even ? new Vector2D.Double[]{vCenter, vEdgeMidpoint, vCorner1} : new Vector2D.Double[]{vCenter, vCorner2, vEdgeMidpoint};
     }
 
-    private double[][] getReflectedFaceTriangle(int faceTriangleIndex, boolean squashed) {
+    private Vector2D.Double[] getReflectedFaceTriangle(int faceTriangleIndex, boolean squashed) {
         // First obtain ordinary unreflected triangle
-        final double[][] triangle = this.getFaceTriangleInternal(faceTriangleIndex);
-        final double[] A = Vec2.clone(triangle[0]), B = Vec2.clone(triangle[1]), C = Vec2.clone(triangle[2]);
+        final Vector2D.Double[] triangle = this.getFaceTriangleInternal(faceTriangleIndex);
+        final Vector2D.Double B = triangle[1], C = triangle[2];
 
         // Reflect dodecahedron center (A) across edge (BC)
         final boolean even = faceTriangleIndex % 2 == 0;
-        Vec2.negate(A, A);
-        final double[] midpoint = even ? B : C;
+        final Vector2D.Double midpoint = even ? B : C;
 
         // Squashing is important. A squashed triangle when unprojected will yield the correct spherical triangle.
-        Vec2.scaleAndAdd(A, A, midpoint, squashed ? 1 + 1 / Math.cos(interhedralAngle) : 2);
+        final Vector2D.Double A = triangle[0].combine(-1.0, midpoint, squashed ? 1 + 1 / Math.cos(interhedralAngle) : 2);
 
         // Swap midpoint and corner to maintain correct vertex order
-        return new double[][]{A, C, B};
+        return new Vector2D.Double[]{A, C, B};
     }
 
     /**
@@ -219,9 +216,9 @@ public class DodecahedronProjection {
      * @param faceTriangleIndex Face triangle index
      * @param originId Origin ID
      * @param reflected default false
-     * @return Spherical triangle, three Cartesian [x, y, z] (shared, do not modify)
+     * @return Spherical triangle, three Cartesian [x, y, z] (shared, do not modify the array)
      */
-    double[][] getSphericalTriangle(int faceTriangleIndex, int originId, boolean reflected) {
+    Vector3D.Double[] getSphericalTriangle(int faceTriangleIndex, int originId, boolean reflected) {
         int index = 10 * originId + faceTriangleIndex; // 0-119
         if (reflected) {
             index += 120;
@@ -230,17 +227,15 @@ public class DodecahedronProjection {
         return this.sphericalTriangles[index];
     }
 
-    private double[][] getSphericalTriangleInternal(int faceTriangleIndex, int originId, boolean reflected) {
+    private Vector3D.Double[] getSphericalTriangleInternal(int faceTriangleIndex, int originId, boolean reflected) {
         final Origin origin = origins.get(originId);
-        final double[][] faceTriangle = this.getFaceTriangle(faceTriangleIndex, reflected, true);
+        final Vector2D.Double[] faceTriangle = this.getFaceTriangle(faceTriangleIndex, reflected, true);
 
-        final double[][] sphericalTriangle = new double[faceTriangle.length][];
+        final Vector3D.Double[] sphericalTriangle = new Vector3D.Double[faceTriangle.length];
         for (int i = 0; i < faceTriangle.length; i++) {
-            final double[] polar = toPolar(faceTriangle[i]);
-            final double rho = polar[0], gamma = polar[1];
-            final double[] rotatedPolar = {rho, gamma + origin.angle()};
-            final double[] rotated = toCartesian(this.gnomonic.inverse(rotatedPolar));
-            Vec3.transformQuat(rotated, rotated, origin.quat());
+            final Vector2D.Double polar = toPolar(faceTriangle[i]);
+            final Vector2D.Double rotatedPolar = new Vector2D.Double(polar.x, polar.y + origin.angle());
+            final Vector3D.Double rotated = origin.quat().rotate(toCartesian(this.gnomonic.inverse(rotatedPolar)));
             sphericalTriangle[i] = crs.getVertex(rotated);
         }
         return sphericalTriangle;

@@ -16,18 +16,28 @@
 package org.geotoolkit.dggs.a5.internal.geometry;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import org.apache.sis.geometries.spherical.GreatCircleArc;
+import org.apache.sis.geometries.spherical.SphericalConvexPolygon;
+import org.apache.sis.maths.Vector;
+import org.apache.sis.maths.Vector3D;
 import org.geotoolkit.dggs.a5.internal.Fixtures;
-import org.geotoolkit.dggs.a5.internal.math.Vec3;
+import org.junit.jupiter.api.Test;
 import static org.geotoolkit.dggs.a5.internal.Fixtures.assertCloseTo;
 import static org.geotoolkit.dggs.a5.internal.Fixtures.assertCloseToArray;
+import static org.geotoolkit.dggs.a5.internal.Fixtures.closedRing;
 import static org.geotoolkit.dggs.a5.internal.Fixtures.doubles;
 import static org.geotoolkit.dggs.a5.internal.Fixtures.doubles2;
+import static org.geotoolkit.dggs.a5.internal.Fixtures.toArrays;
+import static org.geotoolkit.dggs.a5.internal.Fixtures.v3s;
+import static org.geotoolkit.dggs.a5.internal.Fixtures.vec3;
+import static org.geotoolkit.dggs.a5.internal.Fixtures.vec3Array;
+import static org.geotoolkit.dggs.a5.internal.core.Constants.UNIT_SPHERE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import org.junit.jupiter.api.Test;
 
 /**
- * Port of upstream {@code tests/geometry/spherical-polygon.test.ts}.
+ * Port of upstream {@code tests/geometry/spherical-polygon.test.ts}, applied to the SIS {@link SphericalConvexPolygon}.
+ * The area is unsigned in SIS, and {@code containsPoint} is {@code margin}.
  *
  * @author Felix Palmer - original source code in TypeScript
  * @author Johann Sorel (Geomatys) - code ported to Java
@@ -40,11 +50,12 @@ public class SphericalPolygonShapeTest {
     @Test
     void returns_boundary_points_with_different_segment_counts() {
         for (JsonNode fixture : fixtures) {
-            final SphericalPolygonShape polygon = new SphericalPolygonShape(doubles2(fixture.get("vertices")));
+            final Vector3D.Double[] vertices = vec3Array(fixture.get("vertices"));
+            final SphericalConvexPolygon polygon = polygon(vertices);
 
             // Test boundaries with 1-3 segments
             for (int nSegments = 1; nSegments <= 3; nSegments++) {
-                final double[][] boundary = polygon.getBoundary(nSegments, true);
+                final double[][] boundary = toArrays(polygon.getBoundary(nSegments));
                 final double[][] expectedBoundary = doubles2(fixture.get("boundary" + nSegments));
                 assertEquals(expectedBoundary.length, boundary.length);
                 for (int j = 0; j < boundary.length; j++) {
@@ -58,13 +69,14 @@ public class SphericalPolygonShapeTest {
     @Test
     void interpolates_between_vertices() {
         for (JsonNode fixture : fixtures) {
-            final SphericalPolygonShape polygon = new SphericalPolygonShape(doubles2(fixture.get("vertices")));
+            final Vector3D.Double[] vertices = vec3Array(fixture.get("vertices"));
+            final SphericalConvexPolygon polygon = polygon(vertices);
 
             for (JsonNode test : fixture.get("slerpTests")) {
-                final double[] actual = polygon.slerp(test.get("t").asDouble());
+                final Vector<?> actual = slerp(vertices, test.get("t").asDouble());
                 assertCloseToArray(doubles(test.get("result")), actual, 6);
                 // Should be normalized
-                assertTrue(Math.abs(Vec3.length(actual) - 1) < 1e-10);
+                assertTrue(Math.abs(actual.length() - 1) < 1e-10);
             }
         }
     }
@@ -73,10 +85,11 @@ public class SphericalPolygonShapeTest {
     @Test
     void correctly_identifies_points_inside_and_outside_polygon() {
         for (JsonNode fixture : fixtures) {
-            final SphericalPolygonShape polygon = new SphericalPolygonShape(doubles2(fixture.get("vertices")));
+            final Vector3D.Double[] vertices = vec3Array(fixture.get("vertices"));
+            final SphericalConvexPolygon polygon = polygon(vertices);
 
             for (JsonNode test : fixture.get("containsPointTests")) {
-                final double actual = polygon.containsPoint(doubles(test.get("point")));
+                final double actual = polygon.margin(vec3(test.get("point")));
                 assertCloseTo(test.get("result").asDouble(), actual, 6);
             }
         }
@@ -86,9 +99,10 @@ public class SphericalPolygonShapeTest {
     @Test
     void returns_correct_area_for_all_polygons() {
         for (JsonNode fixture : fixtures) {
-            final SphericalPolygonShape polygon = new SphericalPolygonShape(doubles2(fixture.get("vertices")));
+            final Vector3D.Double[] vertices = vec3Array(fixture.get("vertices"));
+            final SphericalConvexPolygon polygon = polygon(vertices);
             final double area = polygon.getArea();
-            assertCloseTo(fixture.get("area").asDouble(), area, 6);
+            assertCloseTo(Math.abs(fixture.get("area").asDouble()), area, 6);
             // Area can be negative for some winding orders, so check absolute value
             assertTrue(Math.abs(area) > 0);
             assertTrue(Math.abs(area) <= 2 * Math.PI);
@@ -97,8 +111,24 @@ public class SphericalPolygonShapeTest {
 
     @Test
     void returns_0_for_degenerate_polygons() {
-        assertEquals(0.0, new SphericalPolygonShape(new double[0][]).getArea());
-        assertEquals(0.0, new SphericalPolygonShape(new double[][] {{1, 0, 0}}).getArea());
-        assertEquals(0.0, new SphericalPolygonShape(new double[][] {{1, 0, 0}, {0, 1, 0}}).getArea());
+        assertEquals(0.0, polygon(v3s(new double[0][])).getArea());
+        assertEquals(0.0, polygon(v3s(new double[][] {{1, 0, 0}})).getArea());
+        assertEquals(0.0, polygon(v3s(new double[][] {{1, 0, 0}, {0, 1, 0}})).getArea());
+    }
+
+    /**
+     * The SIS polygon of the given vertices on the unit sphere.
+     */
+    private static SphericalConvexPolygon polygon(Vector3D.Double[] vertices) {
+        return new SphericalConvexPolygon(UNIT_SPHERE, closedRing(vertices));
+    }
+
+    /**
+     * Upstream {@code slerp(t)} along the boundary: t is in vertex index units.
+     */
+    static Vector<?> slerp(Vector<?>[] vertices, double t) {
+        final int n = vertices.length;
+        final int i = (int) Math.floor(t % n);
+        return GreatCircleArc.interpolate(vertices[i], vertices[(i + 1) % n], t % 1);
     }
 }

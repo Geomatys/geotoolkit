@@ -15,9 +15,15 @@
  */
 package org.geotoolkit.dggs.a5.internal.projections;
 
+import static org.geotoolkit.dggs.a5.internal.Fixtures.vec2;
+import static org.geotoolkit.dggs.a5.internal.Fixtures.vec3;
+import static org.geotoolkit.dggs.a5.internal.Fixtures.vec2Array;
+import static org.geotoolkit.dggs.a5.internal.Fixtures.vec3Array;
+import org.apache.sis.maths.Vector2D;
+import org.apache.sis.maths.Vector3D;
+import org.apache.sis.maths.Affine2D;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.geotoolkit.dggs.a5.internal.Fixtures;
-import org.geotoolkit.dggs.a5.internal.math.Vec3;
 import static org.geotoolkit.dggs.a5.internal.Fixtures.assertCloseTo;
 import static org.geotoolkit.dggs.a5.internal.Fixtures.assertCloseToArray;
 import static org.geotoolkit.dggs.a5.internal.Fixtures.doubles;
@@ -36,15 +42,15 @@ public class EqualAreaProjectionTest {
     private static final JsonNode TEST_DATA = Fixtures.load("projections/fixtures/equal-area.json");
 
     // Extract static data from test data
-    private static final double[][] TEST_SPHERICAL_TRIANGLE = doubles2(TEST_DATA.get("static").get("TEST_SPHERICAL_TRIANGLE"));
-    private static final double[][] TEST_FACE_TRIANGLE = doubles2(TEST_DATA.get("static").get("TEST_FACE_TRIANGLE"));
+    private static final Vector3D.Double[] TEST_SPHERICAL_TRIANGLE = vec3Array(TEST_DATA.get("static").get("TEST_SPHERICAL_TRIANGLE"));
+    private static final Vector2D.Double[] TEST_FACE_TRIANGLE = vec2Array(TEST_DATA.get("static").get("TEST_FACE_TRIANGLE"));
 
     private static final double AUTHALIC_RADIUS = 6371.0072; // km
     private static final double MAX_ANGLE = Math.max(
-            Vec3.angle(TEST_SPHERICAL_TRIANGLE[0], TEST_SPHERICAL_TRIANGLE[1]),
+            TEST_SPHERICAL_TRIANGLE[0].shortestAngle(TEST_SPHERICAL_TRIANGLE[1]),
             Math.max(
-                Vec3.angle(TEST_SPHERICAL_TRIANGLE[1], TEST_SPHERICAL_TRIANGLE[2]),
-                Vec3.angle(TEST_SPHERICAL_TRIANGLE[2], TEST_SPHERICAL_TRIANGLE[0])));
+                TEST_SPHERICAL_TRIANGLE[1].shortestAngle(TEST_SPHERICAL_TRIANGLE[2]),
+                TEST_SPHERICAL_TRIANGLE[2].shortestAngle(TEST_SPHERICAL_TRIANGLE[0])));
     private static final double MAX_ARC_LENGTH_MM = AUTHALIC_RADIUS * MAX_ANGLE * 1e9;
     private static final double DESIRED_MM_PRECISION = 0.0024;
 
@@ -54,7 +60,7 @@ public class EqualAreaProjectionTest {
     @Test
     void forward_projections() {
         for (JsonNode testCase : TEST_DATA.get("forward")) {
-            final double[] result = equalArea.forward(doubles(testCase.get("input")), TEST_SPHERICAL_TRIANGLE, TEST_FACE_TRIANGLE);
+            final Vector2D.Double result = equalArea.forward(vec3(testCase.get("input")), TEST_SPHERICAL_TRIANGLE, TEST_FACE_TRIANGLE);
             assertCloseToArray(doubles(testCase.get("expected")), result);
         }
     }
@@ -66,10 +72,10 @@ public class EqualAreaProjectionTest {
     private static double roundTripForward() {
         double largestError = 0;
         for (JsonNode testCase : TEST_DATA.get("forward")) {
-            final double[] spherical = doubles(testCase.get("input"));
-            final double[] polar = equalArea.forward(spherical, TEST_SPHERICAL_TRIANGLE, TEST_FACE_TRIANGLE);
-            final double[] result = equalArea.inverse(polar, TEST_FACE_TRIANGLE, TEST_SPHERICAL_TRIANGLE);
-            largestError = Math.max(largestError, Vec3.distance(result, spherical));
+            final Vector3D.Double spherical = vec3(testCase.get("input"));
+            final Vector2D.Double polar = equalArea.forward(spherical, TEST_SPHERICAL_TRIANGLE, TEST_FACE_TRIANGLE);
+            final Vector3D.Double result = equalArea.inverse(polar, TEST_FACE_TRIANGLE, TEST_SPHERICAL_TRIANGLE);
+            largestError = Math.max(largestError, result.distance(spherical));
             assertCloseToArray(spherical, result);
         }
         return largestError;
@@ -104,7 +110,7 @@ public class EqualAreaProjectionTest {
         for (int originId = 0; originId < 12; originId++) {
             for (int faceTriangleIndex = 0; faceTriangleIndex < 10; faceTriangleIndex++) {
                 for (final boolean reflected : new boolean[]{false, true}) {
-                    final double[][] triangle = dodecahedron.getSphericalTriangle(faceTriangleIndex, originId, reflected);
+                    final Vector3D.Double[] triangle = dodecahedron.getSphericalTriangle(faceTriangleIndex, originId, reflected);
                     final EqualAreaProjection.TriangleConstants c = EqualAreaProjection.computeConstants(triangle);
 
                     // Invariant on every face.
@@ -118,7 +124,7 @@ public class EqualAreaProjectionTest {
                         assertCloseTo(canonical.AdotB(), c.AdotB(), 12);
                         assertCloseTo(canonical.AdotC(), c.AdotC(), 12);
                         // The cached coefficient matrix matches exactly on even faces.
-                        assertCloseToArray(canonical.alphaTransform(), c.alphaTransform());
+                        assertCloseToArray(values(canonical.alphaTransform()), values(c.alphaTransform()));
                     } else {
                         // Mirror-image face: A·B and A·C swapped (inverse() swaps B↔C).
                         assertCloseTo(canonical.AdotC(), c.AdotB(), 12);
@@ -133,7 +139,7 @@ public class EqualAreaProjectionTest {
     @Test
     void inverse_projections() {
         for (JsonNode testCase : TEST_DATA.get("inverse")) {
-            final double[] result = equalArea.inverse(doubles(testCase.get("input")), TEST_FACE_TRIANGLE, TEST_SPHERICAL_TRIANGLE);
+            final Vector3D.Double result = equalArea.inverse(vec2(testCase.get("input")), TEST_FACE_TRIANGLE, TEST_SPHERICAL_TRIANGLE);
             assertCloseToArray(doubles(testCase.get("expected")), result);
         }
     }
@@ -141,10 +147,18 @@ public class EqualAreaProjectionTest {
     @Test
     void round_trip_inverse_projections() {
         for (JsonNode testCase : TEST_DATA.get("inverse")) {
-            final double[] facePoint = doubles(testCase.get("input"));
-            final double[] spherical = equalArea.inverse(facePoint, TEST_FACE_TRIANGLE, TEST_SPHERICAL_TRIANGLE);
-            final double[] result = equalArea.forward(spherical, TEST_SPHERICAL_TRIANGLE, TEST_FACE_TRIANGLE);
+            final Vector2D.Double facePoint = vec2(testCase.get("input"));
+            final Vector3D.Double spherical = equalArea.inverse(facePoint, TEST_FACE_TRIANGLE, TEST_SPHERICAL_TRIANGLE);
+            final Vector2D.Double result = equalArea.forward(spherical, TEST_SPHERICAL_TRIANGLE, TEST_FACE_TRIANGLE);
             assertCloseToArray(facePoint, result);
         }
+    }
+
+    /**
+     * The affine transform values in the order of the Affine2D constructor.
+     */
+    private static double[] values(Affine2D transform) {
+        return new double[]{transform.getM00(), transform.getM01(), transform.getM02(),
+                            transform.getM10(), transform.getM11(), transform.getM12()};
     }
 }

@@ -15,6 +15,8 @@
  */
 package org.geotoolkit.dggs.a5.internal.core;
 
+import org.apache.sis.maths.Matrix2D;
+import org.apache.sis.maths.Vector2D;
 import static org.geotoolkit.dggs.a5.internal.Fixtures.assertCloseToArray;
 import static org.geotoolkit.dggs.a5.internal.core.Pentagon.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -42,24 +44,24 @@ public class PentagonTest {
     @Test
     void pentagon_vertices_has_correct_vertex_coordinates() {
         // Vertex a
-        assertEquals(0, a[0]);
-        assertEquals(0, a[1]);
+        assertEquals(0, a.x);
+        assertEquals(0, a.y);
 
         // Vertex b
-        assertEquals(0.1993818474311588, b[0]);
-        assertEquals(0.3754138223914238, b[1]);
+        assertEquals(0.1993818474311588, b.x);
+        assertEquals(0.3754138223914238, b.y);
 
         // Vertex c
-        assertEquals(0.6180339887498949, c[0]);
-        assertEquals(0.4490279765795854, c[1]);
+        assertEquals(0.6180339887498949, c.x);
+        assertEquals(0.4490279765795854, c.y);
 
         // Vertex d
-        assertEquals(0.8174158361810537, d[0]);
-        assertEquals(0.0736141541881617, d[1]);
+        assertEquals(0.8174158361810537, d.x);
+        assertEquals(0.0736141541881617, d.y);
 
         // Vertex e
-        assertEquals(0.418652141318736, e[0]);
-        assertEquals(-0.07361415418816161, e[1]);
+        assertEquals(0.418652141318736, e.x);
+        assertEquals(-0.07361415418816161, e.y);
     }
 
     // ---- describe: PentagonShape ----
@@ -73,10 +75,10 @@ public class PentagonTest {
             {0.418652141318736, -0.07361415418816161}
         };
 
-        final double[][] vertices = PENTAGON.getVertices();
+        final Vector2D.Double[] vertices = PENTAGON.getVertices();
         for (int i = 0; i < vertices.length; i++) {
-            assertEquals(expected[i][0], vertices[i][0]);
-            assertEquals(expected[i][1], vertices[i][1]);
+            assertEquals(expected[i][0], vertices[i].x);
+            assertEquals(expected[i][1], vertices[i].y);
         }
     }
 
@@ -84,16 +86,16 @@ public class PentagonTest {
     @Test
     void triangle_vertices_has_correct_vertex_coordinates() {
         // Vertex u
-        assertEquals(0, u[0]);
-        assertEquals(0, u[1]);
+        assertEquals(0, u.x);
+        assertEquals(0, u.y);
 
         // Vertex v
-        assertEquals(0.6180339887498949, v[0]);
-        assertEquals(0.4490279765795854, v[1]);
+        assertEquals(0.6180339887498949, v.x);
+        assertEquals(0.4490279765795854, v.y);
 
         // Vertex w
-        assertEquals(0.6180339887498949, w[0]);
-        assertEquals(-0.4490279765795854, w[1]);
+        assertEquals(0.6180339887498949, w.x);
+        assertEquals(-0.4490279765795854, w.y);
 
         // Angle V
         assertEquals(0.6283185307179586, V);
@@ -108,10 +110,10 @@ public class PentagonTest {
             {0.6180339887498949, -0.4490279765795854}
         };
 
-        final double[][] vertices = TRIANGLE.getVertices();
+        final Vector2D.Double[] vertices = TRIANGLE.getVertices();
         for (int i = 0; i < vertices.length; i++) {
-            assertEquals(expected[i][0], vertices[i][0]);
-            assertEquals(expected[i][1], vertices[i][1]);
+            assertEquals(expected[i][0], vertices[i].x);
+            assertEquals(expected[i][1], vertices[i].y);
         }
     }
 
@@ -122,18 +124,24 @@ public class PentagonTest {
 
         final double[] expectedInverse = {0.8090169943749475, 0.8090169943749475, 1.1135163644116068, -1.1135163644116068};
 
-        for (int i = 0; i < BASIS.length; i++) {
-            assertEquals(expectedBasis[i], BASIS[i]);
+        final double[] basis = columnMajor(BASIS);
+        for (int i = 0; i < basis.length; i++) {
+            assertEquals(expectedBasis[i], basis[i]);
         }
 
-        for (int i = 0; i < BASIS_INVERSE.length; i++) {
-            assertEquals(expectedInverse[i], BASIS_INVERSE[i]);
+        final double[] inverse = columnMajor(BASIS_INVERSE);
+        for (int i = 0; i < inverse.length; i++) {
+            assertEquals(expectedInverse[i], inverse[i]);
         }
 
-        // Verify BASIS * BASIS_INVERSE = Identity (inline column-major 2x2 multiply)
-        final double a0 = BASIS[0], a1 = BASIS[1], a2 = BASIS[2], a3 = BASIS[3];
-        final double b0 = BASIS_INVERSE[0], b1 = BASIS_INVERSE[1], b2 = BASIS_INVERSE[2], b3 = BASIS_INVERSE[3];
-        final double[] product = {a0 * b0 + a2 * b1, a1 * b0 + a3 * b1, a0 * b2 + a2 * b3, a1 * b2 + a3 * b3};
-        assertCloseToArray(new double[]{1, 0, 0, 1}, product, 10);
+        // Verify BASIS * BASIS_INVERSE = Identity
+        assertCloseToArray(new double[]{1, 0, 0, 1}, columnMajor(BASIS.copy().multiply(BASIS_INVERSE)), 10);
+    }
+
+    /**
+     * The matrix values in the column-major order of upstream (gl-matrix).
+     */
+    private static double[] columnMajor(Matrix2D m) {
+        return new double[]{m.get(0, 0), m.get(1, 0), m.get(0, 1), m.get(1, 1)};
     }
 }

@@ -15,10 +15,11 @@
  */
 package org.geotoolkit.dggs.a5.internal.core;
 
+import static org.geotoolkit.dggs.a5.internal.Fixtures.v2;
+import org.apache.sis.maths.Vector2D;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.geotoolkit.dggs.a5.internal.Fixtures;
 import org.geotoolkit.dggs.a5.internal.lattice.Orientation;
-import org.geotoolkit.dggs.a5.internal.math.Vec3;
 import static org.geotoolkit.dggs.a5.internal.Fixtures.assertCloseTo;
 import static org.geotoolkit.dggs.a5.internal.Fixtures.assertCloseToArray;
 import static org.geotoolkit.dggs.a5.internal.core.Constants.PI_OVER_5;
@@ -67,7 +68,7 @@ public class OriginsTest {
             assertCloseToArray(Fixtures.doubles(expected.get("axis")), origin.axis());
 
             // Check quaternion
-            assertCloseToArray(Fixtures.doubles(expected.get("quat")), origin.quat());
+            assertCloseToArray(Fixtures.doubles(expected.get("quat")), origin.quat().toArrayDouble());
 
             // Check angle
             assertCloseTo(expected.get("angle").asDouble(), origin.angle());
@@ -93,12 +94,11 @@ public class OriginsTest {
             assertNotNull(origin.quat());
 
             // Check axis is unit vector when converted to cartesian
-            final double[] cartesian = toCartesian(origin.axis());
-            final double length = Vec3.length(cartesian);
+            final double length = toCartesian(origin.axis()).length();
             assertCloseTo(1, length);
 
             // Check quaternion is normalized
-            final double[] q = origin.quat();
+            final double[] q = origin.quat().toArrayDouble();
             final double qLength = Math.sqrt(q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3]);
             assertCloseTo(1, qLength);
         }
@@ -108,7 +108,7 @@ public class OriginsTest {
     @Test
     void finds_correct_origin_for_points_at_face_centers() {
         for (final Origin origin : origins) {
-            final double[] point = origin.axis();
+            final Vector2D.Double point = origin.axis();
             final Origin nearest = findNearestOrigin(point);
             assertSame(origin, nearest);
         }
@@ -128,7 +128,7 @@ public class OriginsTest {
         final int[][] expectedOrigins = {{0, 1}, {3, 4}, {9, 10}};
 
         for (int i = 0; i < points.length; i++) {
-            final Origin nearest = findNearestOrigin(points[i]);
+            final Origin nearest = findNearestOrigin(v2(points[i]));
             final int id = nearest.id();
             assertTrue(expectedOrigins[i][0] == id || expectedOrigins[i][1] == id, "nearest " + id);
         }
@@ -138,11 +138,11 @@ public class OriginsTest {
     void handles_antipodal_points() {
         // Test points opposite to face centers
         for (final Origin origin : origins) {
-            final double theta = origin.axis()[0], phi = origin.axis()[1];
+            final double theta = origin.axis().x, phi = origin.axis().y;
             // Add π to theta and π-phi to get antipodal point
             final double[] antipodal = {theta + Math.PI, Math.PI - phi};
 
-            final Origin nearest = findNearestOrigin(antipodal);
+            final Origin nearest = findNearestOrigin(v2(antipodal));
             // Should find one of the faces near the antipodal point
             assertNotSame(origin, nearest);
         }
@@ -152,10 +152,10 @@ public class OriginsTest {
     @Test
     void returns_0_for_identical_points() {
         final double[] point = {0, 0};
-        assertEquals(0.0, haversine(point, point));
+        assertEquals(0.0, haversine(v2(point), v2(point)));
 
         final double[] point2 = {Math.PI / 4, Math.PI / 3};
-        assertEquals(0.0, haversine(point2, point2));
+        assertEquals(0.0, haversine(v2(point2), v2(point2)));
     }
 
     @Test
@@ -163,8 +163,8 @@ public class OriginsTest {
         final double[] p1 = {0, Math.PI / 4};
         final double[] p2 = {Math.PI / 2, Math.PI / 3};
 
-        final double d1 = haversine(p1, p2);
-        final double d2 = haversine(p2, p1);
+        final double d1 = haversine(v2(p1), v2(p2));
+        final double d2 = haversine(v2(p2), v2(p1));
 
         assertCloseTo(d2, d1);
     }
@@ -181,7 +181,7 @@ public class OriginsTest {
 
         double lastDistance = 0;
         for (final double[] point : distances) {
-            final double distance = haversine(origin, point);
+            final double distance = haversine(v2(origin), v2(point));
             assertTrue(distance > lastDistance);
             lastDistance = distance;
         }
@@ -194,8 +194,8 @@ public class OriginsTest {
         final double[] p2 = {Math.PI, lat};
         final double[] p3 = {Math.PI / 2, lat};
 
-        final double d1 = haversine(p1, p2); // 180° separation
-        final double d2 = haversine(p1, p3); // 90° separation
+        final double d1 = haversine(v2(p1), v2(p2)); // 180° separation
+        final double d2 = haversine(v2(p1), v2(p3)); // 90° separation
 
         assertTrue(d1 > d2);
     }
@@ -203,8 +203,8 @@ public class OriginsTest {
     @Test
     void matches_expected_values_for_known_cases() {
         // Test against some pre-calculated values
-        assertCloseTo(0.5, haversine(new double[]{0, 0}, new double[]{0, Math.PI / 2}), 4); // sin²(π/4) = 0.5
-        assertCloseTo(0.25, haversine(new double[]{0, Math.PI / 4}, new double[]{Math.PI / 2, Math.PI / 4}), 4); // For points at same latitude
+        assertCloseTo(0.5, haversine(v2(new double[]{0, 0}), v2(new double[]{0, Math.PI / 2})), 4); // sin²(π/4) = 0.5
+        assertCloseTo(0.25, haversine(v2(new double[]{0, Math.PI / 4}), v2(new double[]{Math.PI / 2, Math.PI / 4})), 4); // For points at same latitude
     }
 
     // ---- describe: quintant conversion ----
@@ -241,7 +241,7 @@ public class OriginsTest {
         final Origin[] boundaryOrigins = {origins.get(0), origins.get(3), origins.get(9)};
 
         for (int i = 0; i < points.length; i++) {
-            assertFalse(isNearestOrigin(points[i], boundaryOrigins[i]));
+            assertFalse(isNearestOrigin(v2(points[i]), boundaryOrigins[i]));
         }
     }
 }

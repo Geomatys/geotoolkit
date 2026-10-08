@@ -15,10 +15,10 @@
  */
 package org.geotoolkit.dggs.a5.internal.core;
 
+import org.apache.sis.maths.Matrix2D;
+import org.apache.sis.maths.Vector2D;
 import org.geotoolkit.dggs.a5.internal.geometry.PentagonShape;
 import org.geotoolkit.dggs.a5.internal.lattice.Triple;
-import org.geotoolkit.dggs.a5.internal.math.Mat2;
-import org.geotoolkit.dggs.a5.internal.math.Vec2;
 import static org.geotoolkit.dggs.a5.internal.core.Constants.TWO_PI_OVER_5;
 import static org.geotoolkit.dggs.a5.internal.core.Pentagon.BASIS;
 import static org.geotoolkit.dggs.a5.internal.core.Pentagon.PENTAGON;
@@ -28,8 +28,8 @@ import static org.geotoolkit.dggs.a5.internal.core.Pentagon.v;
 /**
  * Pentagons of the cells in face coordinates.
  *
- * <p>Port of upstream {@code core/tiling.ts}. Tables are built in the static initialiser and the
- * module-level scratch vectors ({@code translation}, {@code refIJ}) are locals: thread-safe.</p>
+ * <p>Port of upstream {@code core/tiling.ts}. Tables are built in the static initialiser and
+ * vectors are immutable: thread-safe.</p>
  *
  * @author Felix Palmer - original source code in TypeScript
  * @author Johann Sorel (Geomatys) - code ported to Java
@@ -42,41 +42,27 @@ public final class Tiling {
      * Define transforms for each pentagon in the primitive unit
      * Using pentagon vertices and angle as the basis for the transform
      */
-    private static final double[][] QUINTANT_ROTATIONS = new double[5][];
+    private static final Matrix2D[] QUINTANT_ROTATIONS = new Matrix2D[5];
 
     // Center of the base PENTAGON under each flavor's orientation ops. The vertex
     // mean is linear, so an oriented pentagon's center is the transformed base
     // center — no need to construct the five vertices when only the center is
     // wanted (see getPentagonCenter).
-    private static final double[][] FLAVOR_CENTERS = new double[4][];
+    private static final Vector2D.Double[] FLAVOR_CENTERS = new Vector2D.Double[4];
 
-    // The base PENTAGON under each flavor's orientation ops, flattened to
-    // [x0,y0,...,x4,y4] for the allocation-free containment test below.
-    private static final double[][] FLAVOR_PENTAGONS = new double[4][];
+    // The base PENTAGON under each flavor's orientation ops, for the containment test below.
+    private static final Vector2D.Double[][] FLAVOR_PENTAGONS = new Vector2D.Double[4][];
 
     static {
         for (int quintant = 0; quintant < 5; quintant++) {
-            final double[] rotation = Mat2.create();
-            Mat2.fromRotation(rotation, TWO_PI_OVER_5 * quintant);
-            QUINTANT_ROTATIONS[quintant] = rotation;
+            QUINTANT_ROTATIONS[quintant] = new Matrix2D().setToRotation(TWO_PI_OVER_5 * quintant);
         }
         for (int flavor = 0; flavor < 4; flavor++) {
             final PentagonShape p = PENTAGON.clone();
             if ((flavor & 1) != 0) p.rotate180();
             if ((flavor & 2) != 0) p.reflectY();
             FLAVOR_CENTERS[flavor] = p.getCenter();
-        }
-        for (int flavor = 0; flavor < 4; flavor++) {
-            final PentagonShape p = PENTAGON.clone();
-            if ((flavor & 1) != 0) p.rotate180();
-            if ((flavor & 2) != 0) p.reflectY();
-            final double[][] verts = p.getVertices();
-            final double[] flat = new double[10];
-            for (int i = 0; i < 5; i++) {
-                flat[i * 2] = verts[i][0];
-                flat[i * 2 + 1] = verts[i][1];
-            }
-            FLAVOR_PENTAGONS[flavor] = flat;
+            FLAVOR_PENTAGONS[flavor] = p.getVertices();
         }
     }
 
@@ -101,18 +87,15 @@ public final class Tiling {
      * @return signed margin
      */
     public static double cellMarginScaled(double px, double py, double x, double y, int flavor) {
-        final double rx = x + y;
-        final double ry = -x + (flavor & 1);
-        final double tx = BASIS[0] * rx + BASIS[2] * ry;
-        final double ty = BASIS[1] * rx + BASIS[3] * ry;
-        final double[] pent = FLAVOR_PENTAGONS[flavor];
+        final Vector2D.Double t = BASIS.transform(new Vector2D.Double(x + y, -x + (flavor & 1)));
+        final Vector2D.Double[] pent = FLAVOR_PENTAGONS[flavor];
         double margin = Double.POSITIVE_INFINITY;
         for (int i = 0; i < 5; i++) {
             final int j = i == 4 ? 0 : i + 1;
-            final double v1x = pent[i * 2] + tx;
-            final double v1y = pent[i * 2 + 1] + ty;
-            final double v2x = pent[j * 2] + tx;
-            final double v2y = pent[j * 2 + 1] + ty;
+            final double v1x = pent[i].x + t.x;
+            final double v1y = pent[i].y + t.y;
+            final double v2x = pent[j].x + t.x;
+            final double v2y = pent[j].y + t.y;
             // (v1 - v2) × (p - v1): < 0 ⇒ strictly outside this edge
             final double cross = (v1x - v2x) * (py - v1y) - (v1y - v2y) * (px - v1x);
             if (cross < margin) margin = cross;
@@ -154,11 +137,8 @@ public final class Tiling {
         if ((flavor & 2) != 0) pentagon.reflectY();
 
         // Position within quintant: ref(triple), plus (0, 1) for the rotated flavors
-        final double[] refIJ = Vec2.create();
-        final double[] translation = Vec2.create();
-        Vec2.set(refIJ, triple.x() + triple.y(), -triple.x() + (flavor & 1));
-        Vec2.transformMat2(translation, refIJ, BASIS);
-        pentagon.translate(translation);
+        final Vector2D.Double refIJ = new Vector2D.Double(triple.x() + triple.y(), -triple.x() + (flavor & 1));
+        pentagon.translate(BASIS.transform(refIJ));
         pentagon.scale(1 / Math.pow(2, resolution));
         pentagon.transform(QUINTANT_ROTATIONS[quintant]);
 
@@ -166,35 +146,23 @@ public final class Tiling {
     }
 
     /**
-     * The center of a cell's pentagon, without constructing the pentagon.
-     *
-     * @see #getPentagonCenter(int, int, Triple, int, double[])
-     */
-    public static double[] getPentagonCenter(int resolution, int quintant, Triple triple, int flavor) {
-        return getPentagonCenter(resolution, quintant, triple, flavor, Vec2.create());
-    }
-
-    /**
      * The center of a cell's pentagon, without constructing the pentagon —
      * O(1) via the precomputed flavor centers. Equivalent to
      * {@code getPentagonVertices(...).getCenter()} (up to float associativity).
-     * Written to {@code out} when given.
      *
      * @param resolution The resolution level
      * @param quintant The quintant index (0-4)
      * @param triple The cell's triple coordinates
      * @param flavor The cell's pentagon flavor (0-3)
-     * @param out Face [x, y] receiving the result
-     * @return {@code out}
+     * @return Face [x, y]
      */
-    public static double[] getPentagonCenter(int resolution, int quintant, Triple triple, int flavor, double[] out) {
-        final double[] c = FLAVOR_CENTERS[flavor];
-        final double[] refIJ = Vec2.create();
-        final double[] translation = Vec2.create();
-        Vec2.set(refIJ, triple.x() + triple.y(), -triple.x() + (flavor & 1));
-        Vec2.transformMat2(translation, refIJ, BASIS);
-        Vec2.set(out, (c[0] + translation[0]) / Math.pow(2, resolution), (c[1] + translation[1]) / Math.pow(2, resolution));
-        return Vec2.transformMat2(out, out, QUINTANT_ROTATIONS[quintant]);
+    public static Vector2D.Double getPentagonCenter(int resolution, int quintant, Triple triple, int flavor) {
+        final Vector2D.Double c = FLAVOR_CENTERS[flavor];
+        final Vector2D.Double refIJ = new Vector2D.Double(triple.x() + triple.y(), -triple.x() + (flavor & 1));
+        final Vector2D.Double translation = BASIS.transform(refIJ);
+        final double scale = Math.pow(2, resolution);
+        final Vector2D.Double center = new Vector2D.Double((c.x + translation.x) / scale, (c.y + translation.y) / scale);
+        return QUINTANT_ROTATIONS[quintant].transform(center);
     }
 
     // TODO: memoize these two functions?
@@ -212,11 +180,10 @@ public final class Tiling {
      * @return the pentagon of the face
      */
     public static PentagonShape getFaceVertices() {
-        final double[][] vertices = new double[5][];
+        final Vector2D.Double[] vertices = new Vector2D.Double[5];
         for (int i = 0; i < 5; i++) {
-            final double[] rotation = QUINTANT_ROTATIONS[i];
             // Need to reverse to obtain correct winding order
-            vertices[4 - i] = Vec2.transformMat2(Vec2.create(), v, rotation);
+            vertices[4 - i] = QUINTANT_ROTATIONS[i].transform(v);
         }
         return new PentagonShape(vertices);
     }
@@ -225,8 +192,8 @@ public final class Tiling {
      * @param polar Polar [rho, gamma]
      * @return quintant (0-4)
      */
-    public static int getQuintantPolar(double[] polar) {
-        final double gamma = polar[1];
+    public static int getQuintantPolar(Vector2D.Double polar) {
+        final double gamma = polar.y;
         return (int) ((Math.round(gamma / TWO_PI_OVER_5) + 5) % 5);
     }
 }

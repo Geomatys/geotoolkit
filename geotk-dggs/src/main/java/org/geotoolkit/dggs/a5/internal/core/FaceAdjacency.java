@@ -15,6 +15,8 @@
  */
 package org.geotoolkit.dggs.a5.internal.core;
 
+import org.apache.sis.maths.Affine2D;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.IntPredicate;
@@ -76,24 +78,20 @@ public final class FaceAdjacency {
      *
      * @param originId face id (0-11)
      * @param quintant quintant (0-4)
-     * @return Mat2d [a, b, c, d, tx, ty]
+     * @return affine transform
      */
-    public static double[] seamTransform(int originId, int quintant) {
+    public static Affine2D seamTransform(int originId, int quintant) {
         final double angle = TWO_PI_OVER_5 * FACE_ADJACENCY[originId][quintant][1];
         final double cos = Math.cos(angle);
         final double sin = Math.sin(angle);
         // The linear part is R(q') R(-q) negated: a half-turn plus the change of quintant
         final double turn = angle - TWO_PI_OVER_5 * quintant;
-        final double ex = BASIS[0] + BASIS[2];
-        final double ey = BASIS[1] + BASIS[3];
-        return new double[]{
-            -Math.cos(turn),
-            -Math.sin(turn),
-            Math.sin(turn),
-            -Math.cos(turn),
-            cos * ex - sin * ey,
-            sin * ex + cos * ey
-        };
+        // Sum of the basis columns v + w
+        final double ex = BASIS.get(0, 0) + BASIS.get(0, 1);
+        final double ey = BASIS.get(1, 0) + BASIS.get(1, 1);
+        return new Affine2D(
+            -Math.cos(turn), Math.sin(turn), cos * ex - sin * ey,
+            -Math.sin(turn), -Math.cos(turn), sin * ex + cos * ey);
     }
 
     /**

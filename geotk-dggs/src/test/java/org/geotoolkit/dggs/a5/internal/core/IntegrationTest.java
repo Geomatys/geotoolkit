@@ -15,6 +15,7 @@
  */
 package org.geotoolkit.dggs.a5.internal.core;
 
+import static org.geotoolkit.dggs.a5.internal.Fixtures.toArrays;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.geotoolkit.dggs.a5.internal.Fixtures;
 import static org.geotoolkit.dggs.a5.internal.Fixtures.assertCloseToArray;
@@ -60,7 +61,7 @@ public class IntegrationTest {
 
             // Get the boundary from cellToBoundary
             final long cellId = hexToU64(cellIdHex);
-            final double[][] actualBoundary = cellToBoundary(cellId, new Cell.CellToBoundaryOptions(true, segments));
+            final double[][] actualBoundary = toArrays(cellToBoundary(cellId, new Cell.CellToBoundaryOptions(true, segments)));
 
             // Compare the boundaries
             compareCoordinates(actualBoundary, expectedBoundary, "cell " + cellIdHex);

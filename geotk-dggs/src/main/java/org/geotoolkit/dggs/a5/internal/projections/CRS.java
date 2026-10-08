@@ -17,8 +17,9 @@ package org.geotoolkit.dggs.a5.internal.projections;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.apache.sis.maths.Vector2D;
+import org.apache.sis.maths.Vector3D;
 import org.geotoolkit.dggs.a5.internal.core.Origin;
-import org.geotoolkit.dggs.a5.internal.math.Vec3;
 import static org.geotoolkit.dggs.a5.internal.core.Constants.distanceToEdge;
 import static org.geotoolkit.dggs.a5.internal.core.Constants.distanceToVertex;
 import static org.geotoolkit.dggs.a5.internal.core.CoordinateTransforms.toCartesian;
@@ -37,7 +38,7 @@ import static org.geotoolkit.dggs.a5.internal.core.Origins.origins;
  * and be sure of their correctness.</p>
  *
  * <p>Port of upstream {@code projections/crs.ts}. Instances are immutable once constructed
- * (vertices are Cartesian [x, y, z] unit vectors shared by reference: never modify them),
+ * (vertices are immutable Cartesian [x, y, z] unit vectors),
  * hence thread-safe.</p>
  *
  * @author Felix Palmer - original source code in TypeScript
@@ -46,7 +47,7 @@ import static org.geotoolkit.dggs.a5.internal.core.Origins.origins;
 public class CRS {
 
     // Upstream: a frozen array once constructed
-    private final List<double[]> vertices = new ArrayList<>();
+    private final List<Vector3D.Double> vertices = new ArrayList<>();
 
     /**
      * A canonical spherical face triangle (face center, edge midpoint, vertex)
@@ -61,10 +62,10 @@ public class CRS {
      * and midpoint are adjacent (π/5 apart), forming a genuine face triangle —
      * the constants-agreement test verifies this against every face triangle.</p>
      *
-     * @return spherical triangle, three Cartesian [x, y, z] unit vectors (shared, do not modify)
+     * @return spherical triangle, three Cartesian [x, y, z] unit vectors
      */
-    public double[][] getCanonicalTriangle() {
-        return new double[][]{this.vertices.get(0), this.vertices.get(32), this.vertices.get(12)};
+    public Vector3D.Double[] getCanonicalTriangle() {
+        return new Vector3D.Double[]{this.vertices.get(0), this.vertices.get(32), this.vertices.get(12)};
     }
 
     public CRS() {
@@ -79,20 +80,20 @@ public class CRS {
     /**
      * Package-private access to the vertices for tests (upstream tests read the private field).
      *
-     * @return the 62 vertices, in construction order (live arrays, do not modify)
+     * @return the 62 vertices, in construction order
      */
-    List<double[]> vertices() {
+    List<Vector3D.Double> vertices() {
         return java.util.Collections.unmodifiableList(vertices);
     }
 
     /**
      * @param point Cartesian [x, y, z]
-     * @return the CRS vertex within 1e-5 of the point (shared array, do not modify)
+     * @return the CRS vertex within 1e-5 of the point
      * @throws IllegalArgumentException if no vertex is close enough
      */
-    public double[] getVertex(double[] point) {
-        for (final double[] vertex : this.vertices) {
-            if (Vec3.distance(point, vertex) < 1e-5) {
+    public Vector3D.Double getVertex(Vector3D.Double point) {
+        for (final Vector3D.Double vertex : this.vertices) {
+            if (point.distance(vertex) < 1e-5) {
                 return vertex;
             }
         }
@@ -110,9 +111,8 @@ public class CRS {
         for (final Origin origin : origins) {
             for (int i = 0; i < 5; i++) {
                 final double thetaVertex = ((2 * i + 1) * Math.PI) / 5;
-                final double[] vertex = toCartesian(new double[]{thetaVertex + origin.angle(), phiVertex});
-                Vec3.transformQuat(vertex, vertex, origin.quat());
-                this.add(vertex);
+                final Vector3D.Double vertex = toCartesian(new Vector2D.Double(thetaVertex + origin.angle(), phiVertex));
+                this.add(origin.quat().rotate(vertex));
             }
         }
     }
@@ -123,17 +123,16 @@ public class CRS {
         for (final Origin origin : origins) {
             for (int i = 0; i < 5; i++) {
                 final double thetaMidpoint = (2 * i * Math.PI) / 5;
-                final double[] midpoint = toCartesian(new double[]{thetaMidpoint + origin.angle(), phiMidpoint});
-                Vec3.transformQuat(midpoint, midpoint, origin.quat());
-                this.add(midpoint);
+                final Vector3D.Double midpoint = toCartesian(new Vector2D.Double(thetaMidpoint + origin.angle(), phiMidpoint));
+                this.add(origin.quat().rotate(midpoint));
             }
         }
     }
 
-    private boolean add(double[] newVertex) {
-        final double[] normalized = Vec3.normalize(Vec3.create(), newVertex);
-        for (final double[] existingVertex : this.vertices) {
-            if (Vec3.distance(normalized, existingVertex) < 1e-5) {
+    private boolean add(Vector3D.Double newVertex) {
+        final Vector3D.Double normalized = newVertex.normalize();
+        for (final Vector3D.Double existingVertex : this.vertices) {
+            if (normalized.distance(existingVertex) < 1e-5) {
                 return false;
             }
         }

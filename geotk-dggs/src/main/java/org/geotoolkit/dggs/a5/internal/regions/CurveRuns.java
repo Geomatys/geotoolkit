@@ -15,6 +15,8 @@
  */
 package org.geotoolkit.dggs.a5.internal.regions;
 
+import org.apache.sis.maths.Vector3D;
+
 import java.util.HashMap;
 import org.geotoolkit.dggs.a5.internal.coverings.SlotRuns;
 import org.geotoolkit.dggs.a5.internal.lattice.Triple;
@@ -169,7 +171,7 @@ public final class CurveRuns {
             ringInside = new byte[ringCells.length() / 5];
             for (int c = 0, i = nBoundary; c < ringCells.length(); c += 5, i++) {
                 final IntList r = ringCells;
-                final double[] center = toCartesian(tripleCellCenter(r.get(c), r.get(c + 1), r.get(c + 2), r.get(c + 3), r.get(c + 4), curveLevel, maxRow));
+                final Vector3D.Double center = toCartesian(tripleCellCenter(r.get(c), r.get(c + 1), r.get(c + 2), r.get(c + 3), r.get(c + 4), curveLevel, maxRow));
                 final boolean inside = insideNextTo(boundary, center, parents.get(c / 5));
                 if (inside) ringInside[c / 5] = 1;
                 final long slot = withFlags(

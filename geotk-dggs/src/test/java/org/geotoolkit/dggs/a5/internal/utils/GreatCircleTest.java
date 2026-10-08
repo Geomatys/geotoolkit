@@ -16,18 +16,21 @@
 package org.geotoolkit.dggs.a5.internal.utils;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import org.apache.sis.geometries.spherical.GreatCircleArc;
+import org.apache.sis.maths.Vector3D;
 import org.geotoolkit.dggs.a5.internal.Fixtures;
+import org.junit.jupiter.api.Test;
 import static org.geotoolkit.dggs.a5.internal.Fixtures.assertCloseTo;
 import static org.geotoolkit.dggs.a5.internal.Fixtures.assertCloseToArray;
 import static org.geotoolkit.dggs.a5.internal.Fixtures.doubles;
-import static org.geotoolkit.dggs.a5.internal.utils.GreatCircle.greatCircleDistance;
-import static org.geotoolkit.dggs.a5.internal.utils.GreatCircle.sampleGreatCircleArc;
+import static org.geotoolkit.dggs.a5.internal.Fixtures.toArrays;
+import static org.geotoolkit.dggs.a5.internal.Fixtures.vec3;
+import static org.geotoolkit.dggs.a5.internal.core.Constants.AUTHALIC_SPHERE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import org.junit.jupiter.api.Test;
 
 /**
- * Port of upstream {@code tests/utils/great-circle.test.ts}.
+ * Port of upstream {@code tests/utils/great-circle.test.ts}, applied to the SIS {@link GreatCircleArc}.
  * Upstream generates one test per fixture entry; here each describe loops over its
  * fixtures, with the fixture name in assertion messages.
  *
@@ -49,7 +52,7 @@ public class GreatCircleTest {
         for (JsonNode f : fixtures.get("distances")) {
             final String name = f.get("name").asText();
             final double distance = f.get("distance").asDouble();
-            final double d = greatCircleDistance(doubles(f.get("aVec")), doubles(f.get("bVec")));
+            final double d = new GreatCircleArc(AUTHALIC_SPHERE, vec3(f.get("aVec")), vec3(f.get("bVec"))).getLength();
             final double tolerance = Math.max(1e-9, 1e-10 * distance);
             assertTrue(Math.abs(d - distance) <= tolerance, () -> name + ": " + d + " != " + distance);
             count++;
@@ -63,15 +66,15 @@ public class GreatCircleTest {
         int count = 0;
         for (JsonNode f : fixtures.get("sampleGreatCircleArc")) {
             final String name = f.get("name").asText();
-            final double[] aVec = doubles(f.get("aVec"));
-            final double[] bVec = doubles(f.get("bVec"));
+            final Vector3D.Double aVec = vec3(f.get("aVec"));
+            final Vector3D.Double bVec = vec3(f.get("bVec"));
 
             // Distance check is the cheapest signal that endpoints round-tripped.
-            assertCloseTo(f.get("distance").asDouble(), greatCircleDistance(aVec, bVec), 6);
+            assertCloseTo(f.get("distance").asDouble(), new GreatCircleArc(AUTHALIC_SPHERE, aVec, bVec).getLength(), 6);
 
             // Tolerance 6 matches the rest of the vector tests — gl-matrix defaults
             // to Float32 unless a sibling module has called setMatrixArrayType.
-            final double[][] samples = sampleGreatCircleArc(aVec, bVec, f.get("sampleInterval").asDouble());
+            final double[][] samples = toArrays(new GreatCircleArc(AUTHALIC_SPHERE, aVec, bVec).sample(f.get("sampleInterval").asDouble()));
             assertEquals(f.get("sampleCount").asInt(), samples.length, name);
             final JsonNode expected = f.get("samples");
             for (int i = 0; i < samples.length; i++) {

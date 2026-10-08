@@ -20,8 +20,8 @@ import java.util.List;
 import org.geotoolkit.dggs.a5.internal.geometry.PentagonShape;
 import org.geotoolkit.dggs.a5.internal.lattice.Orientation;
 import org.geotoolkit.dggs.a5.internal.lattice.Triple;
-import org.geotoolkit.dggs.a5.internal.math.Mat2;
-import org.geotoolkit.dggs.a5.internal.math.Vec2;
+import org.apache.sis.maths.Matrix2D;
+import org.apache.sis.maths.Vector2D;
 import org.geotoolkit.dggs.a5.internal.projections.DodecahedronProjection;
 import static org.geotoolkit.dggs.a5.internal.core.CompactionMarker.isCompactionMarker;
 import static org.geotoolkit.dggs.a5.internal.core.Constants.PI_OVER_5;
@@ -65,8 +65,8 @@ import static org.geotoolkit.dggs.a5.internal.traversal.Neighbors.NEIGHBOR_DELTA
  *
  * <p><b>Thread safety:</b> the upstream module-level single-entry cache of the most recent
  * lookup ({@code _lastResult}, {@code _lastPoint}, {@code _lastPointOrigin}, {@code _lastPointFace})
- * is held per thread in a {@link ThreadLocal}: {@link #lastProjection(double[], int)} and
- * {@link #lastCellShape(long)} answer for the most recent {@link #sphericalToCell(double[], int)}
+ * is held per thread in a {@link ThreadLocal}: {@link #lastProjection(Vector2D.Double, int)} and
+ * {@link #lastCellShape(long)} answer for the most recent {@link #sphericalToCell(Vector2D.Double, int)}
  * call <em>of the calling thread</em> (the reference-equality test on the input array works as
  * upstream within one thread). The module scratch buffers ({@code rotation}, {@code _scaledPoint})
  * are locals. The shared {@link DodecahedronProjection} is immutable.</p>
@@ -105,9 +105,9 @@ public final class Cell {
     private static final class LastState {
         CellShape _lastResult = null;
         // The most recent point sphericalToCell projected onto a face, and where it landed
-        double[] _lastPoint = null;
+        Vector2D.Double _lastPoint = null;
         int _lastPointOrigin = -1;
-        double[] _lastPointFace = null;
+        Vector2D.Double _lastPointFace = null;
     }
 
     private static final ThreadLocal<LastState> LAST = ThreadLocal.withInitial(LastState::new);
@@ -149,9 +149,9 @@ public final class Cell {
      *
      * @param spherical Spherical [theta, phi], compared by reference
      * @param originId origin id
-     * @return Face [x, y] (shared, do not modify) or null
+     * @return Face [x, y] or null
      */
-    public static double[] lastProjection(double[] spherical, int originId) {
+    public static Vector2D.Double lastProjection(Vector2D.Double spherical, int originId) {
         final LastState st = LAST.get();
         return spherical == st._lastPoint && originId == st._lastPointOrigin ? st._lastPointFace : null;
     }
@@ -174,7 +174,7 @@ public final class Cell {
      * @param resolution resolution (-1 for the world cell)
      * @return cell id
      */
-    public static long lonLatToCell(double[] lonLat, int resolution) {
+    public static long lonLatToCell(Vector2D.Double lonLat, int resolution) {
         return sphericalToCell(fromLonLat(lonLat), resolution);
     }
 
@@ -193,7 +193,7 @@ public final class Cell {
      * @param resolution resolution (-1 for the world cell)
      * @return cell id
      */
-    public static long sphericalToCell(double[] spherical, int resolution) {
+    public static long sphericalToCell(Vector2D.Double spherical, int resolution) {
         // Resolution -1 represents WORLD_CELL, which covers the entire world
         if (resolution == -1) {
             return WORLD_CELL;
@@ -202,7 +202,7 @@ public final class Cell {
         if (resolution == 0) {
             // The dodecahedron face containing the point is exact
             final Origin origin = findNearestOrigin(spherical);
-            final double[] dodecPoint = dodecahedron.forward(spherical, origin.id());
+            final Vector2D.Double dodecPoint = dodecahedron.forward(spherical, origin.id());
             final int quintant = getQuintantPolar(toPolar(dodecPoint));
             final int segment = quintantToSegment(quintant, origin).segment();
             return serialize(new A5Cell(origin, segment, 0L, resolution));
@@ -222,7 +222,7 @@ public final class Cell {
                 nearestOrigin = findNearestOrigin(spherical);
             }
             if (nearestOrigin == null || nearestOrigin.id() == _lastResult.originId()) {
-                final double[] projected = dodecahedron.forward(spherical, _lastResult.originId());
+                final Vector2D.Double projected = dodecahedron.forward(spherical, _lastResult.originId());
                 st._lastPoint = spherical;
                 st._lastPointOrigin = _lastResult.originId();
                 st._lastPointFace = projected;
@@ -237,7 +237,7 @@ public final class Cell {
         // or one of its fixed neighbor deltas (verified exhaustively), so at most
         // one 7-candidate walk resolves it — then a single curve encode.
         final Origin origin = nearestOrigin != null ? nearestOrigin : findNearestOrigin(spherical);
-        final double[] dodecPoint = dodecahedron.forward(spherical, origin.id());
+        final Vector2D.Double dodecPoint = dodecahedron.forward(spherical, origin.id());
         st._lastPoint = spherical;
         st._lastPointOrigin = origin.id();
         st._lastPointFace = dodecPoint;
@@ -266,7 +266,7 @@ public final class Cell {
             int resolution) {
     }
 
-    private static CellCandidate lookupInQuintant(double[] dodecPoint, Origin origin, int quintant, int resolution) {
+    private static CellCandidate lookupInQuintant(Vector2D.Double dodecPoint, Origin origin, int quintant, int resolution) {
         // Inlined quintantToSegment (see origin.ts)
         final Orientation[] layout = origin.orientation();
         final int step = layout == clockwiseJump || layout == clockwiseStep ? -1 : 1;
@@ -285,19 +285,16 @@ public final class Cell {
             resolution = MAX_RESOLUTION - 1;
         }
 
-        // Scratch for the fast path's scaled quintant-frame point (upstream module scratch)
-        final double[] _scaledPoint = Vec2.create();
-        Vec2.copy(_scaledPoint, dodecPoint);
+        // The point in the quintant-0 frame
+        Vector2D.Double quintantPoint = dodecPoint;
         if (quintant != 0) {
-            final double[] rotation = Mat2.create();
-            Mat2.fromRotation(rotation, -2 * PI_OVER_5 * quintant);
-            Vec2.transformMat2(_scaledPoint, _scaledPoint, rotation);
+            quintantPoint = new Matrix2D().setToRotation(-2 * PI_OVER_5 * quintant).transform(quintantPoint);
         }
         final int curveLevel = 1 + resolution - FIRST_CURVE_RESOLUTION;
         final double scale = Math.pow(2, curveLevel);
-        final double px = _scaledPoint[0] * scale;
-        final double py = _scaledPoint[1] * scale;
-        final double[] ij = FaceToIJ(new double[]{px, py});
+        final double px = quintantPoint.x * scale;
+        final double py = quintantPoint.y * scale;
+        final Vector2D.Double ij = FaceToIJ(new Vector2D.Double(px, py));
 
         final Triple base = roundToTriple(ij, curveLevel);
         Triple triple = base;
@@ -359,7 +356,7 @@ public final class Cell {
      */
     private static long sphericalToCellBoundary(
             LastState st,
-            double[] spherical,
+            Vector2D.Double spherical,
             int resolution,
             Origin firstOrigin,
             int firstQuintant,
@@ -367,7 +364,7 @@ public final class Cell {
         final List<CellCandidate> candidates = new ArrayList<>();
         if (first != null) candidates.add(first);
         for (final Origin origin : findNearestOrigins(spherical, 3)) {
-            final double[] dodecPoint = dodecahedron.forward(spherical, origin.id());
+            final Vector2D.Double dodecPoint = dodecahedron.forward(spherical, origin.id());
             // Try this origin's assigned quintant first, then its gamma-adjacent
             // neighbors: seam points resolve in the adjacent frame, so this order
             // finds the strict container in 1-2 lookups instead of scanning all 5.
@@ -411,7 +408,7 @@ public final class Cell {
             final int quintant = qo.quintant();
             final int curveLevel = a5cell.resolution() - FIRST_CURVE_RESOLUTION + 1;
             final org.geotoolkit.dggs.a5.internal.lattice.lsystem.Cell tf = sToCell(a5cell.S(), curveLevel, qo.orientation());
-            final double[] center = getPentagonCenter(curveLevel, quintant, tf.triple(), tf.flavor());
+            final Vector2D.Double center = getPentagonCenter(curveLevel, quintant, tf.triple(), tf.flavor());
             final CellCandidate best = lookupInQuintant(center, a5cell.origin(), getQuintantPolar(toPolar(center)), resolution);
             if (best != null && best.margin() > TIE_EPS * Math.pow(2, best.curveLevel())) return best.cellId();
         }
@@ -445,7 +442,7 @@ public final class Cell {
      * @param cell cell id
      * @return Spherical [theta, phi] of the cell center, in radians
      */
-    public static double[] cellToSpherical(long cell) {
+    public static Vector2D.Double cellToSpherical(long cell) {
         final A5Cell a5cell = deserialize(cell);
         final long S = a5cell.S();
         final int segment = a5cell.segment();
@@ -457,7 +454,7 @@ public final class Cell {
             final Origins.QuintantOrientation qo = segmentToQuintant(segment, origin);
             final int curveLevel = resolution - FIRST_CURVE_RESOLUTION + 1;
             final org.geotoolkit.dggs.a5.internal.lattice.lsystem.Cell tf = sToCell(S, curveLevel, qo.orientation());
-            final double[] center = getPentagonCenter(curveLevel, qo.quintant(), tf.triple(), tf.flavor());
+            final Vector2D.Double center = getPentagonCenter(curveLevel, qo.quintant(), tf.triple(), tf.flavor());
             return dodecahedron.inverse(center, origin.id());
         }
         final PentagonShape pentagon = getPentagon(a5cell);
@@ -468,10 +465,10 @@ public final class Cell {
      * @param cell cell id
      * @return LonLat [longitude, latitude] of the cell center, in degrees
      */
-    public static double[] cellToLonLat(long cell) {
+    public static Vector2D.Double cellToLonLat(long cell) {
         // WORLD_CELL represents the entire world, return [0, 0] as a reasonable default
         if (cell == WORLD_CELL) {
-            return new double[]{0, 0};
+            return new Vector2D.Double(0, 0);
         }
 
         return toLonLat(cellToSpherical(cell));
@@ -483,7 +480,7 @@ public final class Cell {
      * @param cellId cell id
      * @return boundary as LonLat [longitude, latitude] points in degrees, counter-clockwise
      */
-    public static double[][] cellToBoundary(long cellId) {
+    public static Vector2D.Double[] cellToBoundary(long cellId) {
         return cellToBoundary(cellId, CellToBoundaryOptions.DEFAULT);
     }
 
@@ -491,15 +488,15 @@ public final class Cell {
      * @param cellId cell id
      * @param options closed ring and segments options
      * @return boundary as LonLat [longitude, latitude] points in degrees, counter-clockwise.
-     *         When the ring is closed, the last point is the same array instance as the first.
+     *         When the ring is closed, the last point is the same instance as the first.
      */
-    public static double[][] cellToBoundary(long cellId, CellToBoundaryOptions options) {
+    public static Vector2D.Double[] cellToBoundary(long cellId, CellToBoundaryOptions options) {
         final boolean closedRing = options.closedRing();
         int segments = options.segments();
         if (cellId == WORLD_CELL || isCompactionMarker(cellId)) {
             // WORLD_CELL represents the entire world and is unbounded; a compaction marker
             // (recording a covering's resolution) is not a cell at all
-            return new double[0][];
+            return new Vector2D.Double[0];
         }
 
         final A5Cell cell = deserialize(cellId);
@@ -512,20 +509,20 @@ public final class Cell {
         // Split each edge into segments before projection
         // Important to do before projection to obtain equal area cells
         final PentagonShape splitPentagon = pentagon.splitEdges(segments);
-        final double[][] vertices = splitPentagon.getVertices();
+        final Vector2D.Double[] vertices = splitPentagon.getVertices();
 
         // Unproject to obtain lon/lat coordinates. Fused loop avoids the
         // intermediate `unprojectedVertices` allocation.
-        final double[][] boundary = new double[vertices.length][];
+        final Vector2D.Double[] boundary = new Vector2D.Double[vertices.length];
         for (int i = 0; i < vertices.length; i++) {
             boundary[i] = toLonLat(dodecahedron.inverse(vertices[i], cell.origin().id()));
         }
 
         // Normalize longitudes to handle antimeridian crossing
-        double[][] normalizedBoundary = normalizeLongitudes(boundary);
+        Vector2D.Double[] normalizedBoundary = normalizeLongitudes(boundary);
 
         if (closedRing) {
-            final double[][] closed = new double[normalizedBoundary.length + 1][];
+            final Vector2D.Double[] closed = new Vector2D.Double[normalizedBoundary.length + 1];
             System.arraycopy(normalizedBoundary, 0, closed, 0, normalizedBoundary.length);
             closed[normalizedBoundary.length] = normalizedBoundary[0];
             normalizedBoundary = closed;
@@ -533,7 +530,7 @@ public final class Cell {
         // TODO: This is a patch to make the boundary CCW, but we should fix the winding order of the pentagon
         // throughout the whole codebase
         for (int i = 0, j = normalizedBoundary.length - 1; i < j; i++, j--) {
-            final double[] tmp = normalizedBoundary[i];
+            final Vector2D.Double tmp = normalizedBoundary[i];
             normalizedBoundary[i] = normalizedBoundary[j];
             normalizedBoundary[j] = tmp;
         }
@@ -543,12 +540,12 @@ public final class Cell {
     /**
      * @param cell the cell
      * @param spherical Spherical [theta, phi] in radians
-     * @return value of {@link PentagonShape#containsPoint(double[])} in the cell face frame
+     * @return value of {@link PentagonShape#containsPoint(Vector2D.Double)} in the cell face frame
      *         (positive inside)
      */
-    public static double a5cellContainsPoint(A5Cell cell, double[] spherical) {
+    public static double a5cellContainsPoint(A5Cell cell, Vector2D.Double spherical) {
         final PentagonShape pentagon = getPentagon(cell);
-        final double[] projectedPoint = dodecahedron.forward(spherical, cell.origin().id());
+        final Vector2D.Double projectedPoint = dodecahedron.forward(spherical, cell.origin().id());
         return pentagon.containsPoint(projectedPoint);
     }
 
@@ -567,12 +564,12 @@ public final class Cell {
      * @param b LonLat [longitude, latitude] in degrees
      * @return true if the segment intersects the cell
      */
-    public static boolean cellIntersectsSegment(long cellId, double[] a, double[] b) {
+    public static boolean cellIntersectsSegment(long cellId, Vector2D.Double a, Vector2D.Double b) {
         if (cellId == WORLD_CELL) return true;
         final A5Cell cell = deserialize(cellId);
         final PentagonShape pentagon = getPentagon(cell);
-        final double[] aFace = dodecahedron.forward(fromLonLat(a), cell.origin().id());
-        final double[] bFace = dodecahedron.forward(fromLonLat(b), cell.origin().id());
+        final Vector2D.Double aFace = dodecahedron.forward(fromLonLat(a), cell.origin().id());
+        final Vector2D.Double bFace = dodecahedron.forward(fromLonLat(b), cell.origin().id());
         return pentagon.intersectsSegment(aFace, bFace);
     }
 }

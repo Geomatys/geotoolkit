@@ -16,20 +16,26 @@
 package org.geotoolkit.dggs.a5.internal.geometry;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import org.apache.sis.geometries.spherical.SphericalTriangle;
+import org.apache.sis.maths.Vector;
+import org.apache.sis.maths.Vector3D;
 import org.geotoolkit.dggs.a5.internal.Fixtures;
-import org.geotoolkit.dggs.a5.internal.math.Vec3;
+import org.junit.jupiter.api.Test;
 import static org.geotoolkit.dggs.a5.internal.Fixtures.assertCloseTo;
 import static org.geotoolkit.dggs.a5.internal.Fixtures.assertCloseToArray;
 import static org.geotoolkit.dggs.a5.internal.Fixtures.doubles;
 import static org.geotoolkit.dggs.a5.internal.Fixtures.doubles2;
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.geotoolkit.dggs.a5.internal.Fixtures.toArrays;
+import static org.geotoolkit.dggs.a5.internal.Fixtures.vec3;
+import static org.geotoolkit.dggs.a5.internal.Fixtures.vec3Array;
+import static org.geotoolkit.dggs.a5.internal.core.Constants.UNIT_SPHERE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import org.junit.jupiter.api.Test;
 
 /**
- * Port of upstream {@code tests/geometry/spherical-triangle.test.ts}.
+ * Port of upstream {@code tests/geometry/spherical-triangle.test.ts}, applied to the SIS {@link SphericalTriangle}.
+ * The constructor tests are not ported: the SIS constructor takes exactly three corners.
+ * The area is unsigned in SIS, and {@code containsPoint} is {@code margin}.
  *
  * @author Felix Palmer - original source code in TypeScript
  * @author Johann Sorel (Geomatys) - code ported to Java
@@ -38,37 +44,16 @@ public class SphericalTriangleShapeTest {
 
     private static final JsonNode fixtures = Fixtures.load("geometry/fixtures/spherical-triangle.json");
 
-    // ---- describe: constructor ----
-    @Test
-    void requires_exactly_3_vertices() {
-        final String message = "SphericalTriangleShape requires exactly 3 vertices";
-        assertEquals(message, assertThrows(IllegalArgumentException.class,
-                () -> new SphericalTriangleShape(new double[0][])).getMessage());
-        assertEquals(message, assertThrows(IllegalArgumentException.class,
-                () -> new SphericalTriangleShape(new double[][] {{1, 0, 0}, {0, 1, 0}})).getMessage());
-        assertEquals(message, assertThrows(IllegalArgumentException.class,
-                () -> new SphericalTriangleShape(new double[][] {
-                    {1, 0, 0},
-                    {0, 1, 0},
-                    {0, 0, 1},
-                    {1, 1, 1}
-                })).getMessage());
-    }
-
-    @Test
-    void accepts_exactly_3_vertices() {
-        assertDoesNotThrow(() -> new SphericalTriangleShape(new double[][] {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}}));
-    }
-
     // ---- describe: getBoundary ----
     @Test
     void returns_boundary_points_with_different_segment_counts() {
         for (JsonNode fixture : fixtures) {
-            final SphericalTriangleShape triangle = new SphericalTriangleShape(doubles2(fixture.get("vertices")));
+            final Vector3D.Double[] vertices = vec3Array(fixture.get("vertices"));
+            final SphericalTriangle triangle = new SphericalTriangle(UNIT_SPHERE, vertices[0], vertices[1], vertices[2]);
 
             // Test boundaries with 1-3 segments
             for (int nSegments = 1; nSegments <= 3; nSegments++) {
-                final double[][] boundary = triangle.getBoundary(nSegments, true);
+                final double[][] boundary = toArrays(triangle.getBoundary(nSegments));
                 final double[][] expectedBoundary = doubles2(fixture.get("boundary" + nSegments));
                 assertEquals(expectedBoundary.length, boundary.length);
                 for (int j = 0; j < boundary.length; j++) {
@@ -82,13 +67,14 @@ public class SphericalTriangleShapeTest {
     @Test
     void interpolates_between_vertices() {
         for (JsonNode fixture : fixtures) {
-            final SphericalTriangleShape triangle = new SphericalTriangleShape(doubles2(fixture.get("vertices")));
+            final Vector3D.Double[] vertices = vec3Array(fixture.get("vertices"));
+            final SphericalTriangle triangle = new SphericalTriangle(UNIT_SPHERE, vertices[0], vertices[1], vertices[2]);
 
             for (JsonNode test : fixture.get("slerpTests")) {
-                final double[] actual = triangle.slerp(test.get("t").asDouble());
+                final Vector<?> actual = SphericalPolygonShapeTest.slerp(vertices, test.get("t").asDouble());
                 assertCloseToArray(doubles(test.get("result")), actual, 6);
                 // Should be normalized
-                assertTrue(Math.abs(Vec3.length(actual) - 1) < 1e-10);
+                assertTrue(Math.abs(actual.length() - 1) < 1e-10);
             }
         }
     }
@@ -97,10 +83,11 @@ public class SphericalTriangleShapeTest {
     @Test
     void correctly_identifies_points_inside_and_outside_triangle() {
         for (JsonNode fixture : fixtures) {
-            final SphericalTriangleShape triangle = new SphericalTriangleShape(doubles2(fixture.get("vertices")));
+            final Vector3D.Double[] vertices = vec3Array(fixture.get("vertices"));
+            final SphericalTriangle triangle = new SphericalTriangle(UNIT_SPHERE, vertices[0], vertices[1], vertices[2]);
 
             for (JsonNode test : fixture.get("containsPointTests")) {
-                final double actual = triangle.containsPoint(doubles(test.get("point")));
+                final double actual = triangle.margin(vec3(test.get("point")));
                 assertCloseTo(test.get("result").asDouble(), actual, 6);
             }
         }
@@ -110,9 +97,10 @@ public class SphericalTriangleShapeTest {
     @Test
     void returns_correct_area_for_all_triangles() {
         for (JsonNode fixture : fixtures) {
-            final SphericalTriangleShape triangle = new SphericalTriangleShape(doubles2(fixture.get("vertices")));
+            final Vector3D.Double[] vertices = vec3Array(fixture.get("vertices"));
+            final SphericalTriangle triangle = new SphericalTriangle(UNIT_SPHERE, vertices[0], vertices[1], vertices[2]);
             final double area = triangle.getArea();
-            assertCloseTo(fixture.get("area").asDouble(), area, 6);
+            assertCloseTo(Math.abs(fixture.get("area").asDouble()), area, 6);
             // Area can be negative for some winding orders, so check absolute value
             assertTrue(Math.abs(area) > 0);
             assertTrue(Math.abs(area) <= 2 * Math.PI);

@@ -15,11 +15,20 @@
  */
 package org.geotoolkit.dggs.a5.internal;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.apache.sis.maths.Array;
+import org.apache.sis.maths.DataType;
+import org.apache.sis.maths.NDArrays;
+import org.apache.sis.maths.Vector;
+import org.apache.sis.maths.Vector2D;
+import org.apache.sis.maths.Vector3D;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -122,6 +131,159 @@ public final class Fixtures {
             result[i] = doubles2(array.get(i));
         }
         return result;
+    }
+
+    /**
+     * Converts a JSON array of 2 numbers to a vector.
+     */
+    public static Vector2D.Double vec2(JsonNode array) {
+        return new Vector2D.Double(array.get(0).asDouble(), array.get(1).asDouble());
+    }
+
+    /**
+     * Converts a JSON array of 3 numbers to a vector.
+     */
+    public static Vector3D.Double vec3(JsonNode array) {
+        return new Vector3D.Double(array.get(0).asDouble(), array.get(1).asDouble(), array.get(2).asDouble());
+    }
+
+    /**
+     * Converts a JSON array of 2 number arrays to vectors.
+     */
+    public static Vector2D.Double[] vec2Array(JsonNode array) {
+        final Vector2D.Double[] result = new Vector2D.Double[array.size()];
+        for (int i = 0; i < result.length; i++) {
+            result[i] = vec2(array.get(i));
+        }
+        return result;
+    }
+
+    /**
+     * Converts a JSON array of 3 number arrays to vectors.
+     */
+    public static Vector3D.Double[] vec3Array(JsonNode array) {
+        final Vector3D.Double[] result = new Vector3D.Double[array.size()];
+        for (int i = 0; i < result.length; i++) {
+            result[i] = vec3(array.get(i));
+        }
+        return result;
+    }
+
+    /**
+     * Converts a JSON array of rings of 2 number arrays (e.g. polygon rings) to vectors.
+     */
+    public static Vector2D.Double[][] vec2Rings(JsonNode array) {
+        final Vector2D.Double[][] result = new Vector2D.Double[array.size()][];
+        for (int i = 0; i < result.length; i++) {
+            result[i] = vec2Array(array.get(i));
+        }
+        return result;
+    }
+
+    /**
+     * Converts an array [x, y] to a vector.
+     */
+    public static Vector2D.Double v2(double[] array) {
+        return new Vector2D.Double(array);
+    }
+
+    /**
+     * Converts an array [x, y, z] to a vector.
+     */
+    public static Vector3D.Double v3(double[] array) {
+        return new Vector3D.Double(array);
+    }
+
+    /**
+     * Converts arrays [x, y] to vectors.
+     */
+    public static Vector2D.Double[] v2s(double[][] arrays) {
+        final Vector2D.Double[] result = new Vector2D.Double[arrays.length];
+        for (int i = 0; i < result.length; i++) {
+            result[i] = v2(arrays[i]);
+        }
+        return result;
+    }
+
+    /**
+     * Converts arrays [x, y, z] to vectors.
+     */
+    public static Vector3D.Double[] v3s(double[][] arrays) {
+        final Vector3D.Double[] result = new Vector3D.Double[arrays.length];
+        for (int i = 0; i < result.length; i++) {
+            result[i] = v3(arrays[i]);
+        }
+        return result;
+    }
+
+    /**
+     * Converts rings of arrays [x, y] to rings of vectors.
+     */
+    public static Vector2D.Double[][] v2r(double[][][] rings) {
+        final Vector2D.Double[][] result = new Vector2D.Double[rings.length][];
+        for (int i = 0; i < result.length; i++) {
+            result[i] = v2s(rings[i]);
+        }
+        return result;
+    }
+
+    /**
+     * The ring with its first point repeated at the end, as expected by the SIS spherical polygons.
+     */
+    public static Array closedRing(Vector<?>[] vertices) {
+        final List<Vector<?>> points = new ArrayList<>(Arrays.asList(vertices));
+        if (vertices.length > 0) points.add(vertices[0]);
+        return NDArrays.of(points, 3, DataType.DOUBLE);
+    }
+
+    /**
+     * Converts the points of an array to arrays, for comparisons with the array matchers.
+     */
+    public static double[][] toArrays(Array points) {
+        final double[][] result = new double[Math.toIntExact(points.getLength())][];
+        for (int i = 0; i < result.length; i++) {
+            result[i] = points.get(i).toArrayDouble();
+        }
+        return result;
+    }
+
+    /**
+     * Converts vectors to arrays, for comparisons with the array matchers.
+     */
+    public static double[][] toArrays(Vector<?>[] vectors) {
+        final double[][] result = new double[vectors.length][];
+        for (int i = 0; i < result.length; i++) {
+            result[i] = vectors[i].toArrayDouble();
+        }
+        return result;
+    }
+
+    /**
+     * {@link #assertCloseToArray(double[], double[])} on vectors.
+     */
+    public static void assertCloseToArray(double[] expected, Vector<?> received) {
+        assertCloseToArray(expected, received.toArrayDouble());
+    }
+
+    /**
+     * {@link #assertCloseToArray(double[], double[], int)} on vectors.
+     */
+    public static void assertCloseToArray(double[] expected, Vector<?> received, int tolerance) {
+        assertCloseToArray(expected, received.toArrayDouble(), tolerance);
+    }
+
+    /**
+     * {@link #assertCloseToArray(double[], double[], int)} on vectors.
+     */
+    public static void assertCloseToArray(Vector<?> expected, Vector<?> received, int tolerance) {
+        assertCloseToArray(expected.toArrayDouble(), received.toArrayDouble(), tolerance);
+    }
+
+    /**
+     * {@link #assertCloseToArray(double[], double[])} on vectors.
+     */
+    public static void assertCloseToArray(Vector<?> expected, Vector<?> received) {
+        assertCloseToArray(expected.toArrayDouble(), received.toArrayDouble());
     }
 
     /**

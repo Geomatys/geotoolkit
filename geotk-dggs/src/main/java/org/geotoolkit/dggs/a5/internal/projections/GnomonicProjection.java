@@ -15,6 +15,8 @@
  */
 package org.geotoolkit.dggs.a5.internal.projections;
 
+import org.apache.sis.maths.Vector2D;
+
 /**
  * Gnomonic projection between spherical and polar coordinates.
  *
@@ -30,9 +32,9 @@ public class GnomonicProjection {
      * @param spherical Spherical coordinates [theta, phi]
      * @return Polar coordinates [rho, gamma]
      */
-    public double[] forward(double[] spherical) {
-        final double theta = spherical[0], phi = spherical[1];
-        return new double[]{Math.tan(phi), theta};
+    public Vector2D.Double forward(Vector2D.Double spherical) {
+        final double theta = spherical.x, phi = spherical.y;
+        return new Vector2D.Double(Math.tan(phi), theta);
     }
 
     /**
@@ -40,8 +42,8 @@ public class GnomonicProjection {
      * @param polar Polar coordinates [rho, gamma]
      * @return Spherical coordinates [theta, phi]
      */
-    public double[] inverse(double[] polar) {
-        final double rho = polar[0], gamma = polar[1];
-        return new double[]{gamma, Math.atan(rho)};
+    public Vector2D.Double inverse(Vector2D.Double polar) {
+        final double rho = polar.x, gamma = polar.y;
+        return new Vector2D.Double(gamma, Math.atan(rho));
     }
 }

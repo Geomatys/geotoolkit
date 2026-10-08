@@ -15,6 +15,8 @@
  */
 package org.geotoolkit.dggs.a5.internal.traversal;
 
+import org.apache.sis.maths.Vector2D;
+
 import java.util.HashSet;
 import org.geotoolkit.dggs.a5.internal.core.A5Cell;
 import org.geotoolkit.dggs.a5.internal.core.Origin;
@@ -182,11 +184,11 @@ public final class TripleCells {
     /**
      * The center of a cell given in triple space, on the sphere.
      *
-     * @return Spherical [theta, phi] in radians (new array)
+     * @return Spherical [theta, phi] in radians
      */
-    public static double[] tripleCellCenter(int originId, int quintant, int x, int y, int z, int curveLevel, int maxRow) {
+    public static Vector2D.Double tripleCellCenter(int originId, int quintant, int x, int y, int z, int curveLevel, int maxRow) {
         final Triple triple = new Triple(x, y, z);
-        final double[] face = getPentagonCenter(curveLevel, quintant, triple, tripleFlavor(triple, maxRow));
+        final Vector2D.Double face = getPentagonCenter(curveLevel, quintant, triple, tripleFlavor(triple, maxRow));
         return dodecahedron.inverse(face, originId);
     }
 

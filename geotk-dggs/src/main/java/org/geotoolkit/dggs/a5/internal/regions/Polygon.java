@@ -15,6 +15,9 @@
  */
 package org.geotoolkit.dggs.a5.internal.regions;
 
+import org.apache.sis.maths.Vector2D;
+import org.apache.sis.maths.Vector3D;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -47,7 +50,7 @@ import static org.geotoolkit.dggs.a5.internal.traversal.TripleCells.cellIdsToTri
  * Polygon to cells.
  *
  * <p>Port of upstream {@code regions/polygon.ts}. The TS {@code LonLat[] | LonLat[][]} union
- * is two overloads ({@code double[][]} single ring, {@code double[][][]} rings
+ * is two overloads ({@code Vector2D.Double[]} single ring, {@code Vector2D.Double[][]} rings
  * {@code [outer, ...holes]}), the options object {@code {containment}} an optional
  * {@link PolygonContainment} argument (default {@link PolygonContainment#center}).
  * Results are {@code long[]} of unsigned 64 bits cell ids. Stateless, thread-safe.</p>
@@ -79,9 +82,9 @@ public final class Polygon {
      * @param ring a single ring of [longitude, latitude] vertices in degrees
      * @param resolution Target resolution (0..30)
      * @return Compacted cells sorted in curve order, then the compaction marker
-     * @see #polygonToCells(double[][][], int, PolygonContainment)
+     * @see #polygonToCells(Vector2D.Double[][], int, PolygonContainment)
      */
-    public static long[] polygonToCells(double[][] ring, int resolution) {
+    public static long[] polygonToCells(Vector2D.Double[] ring, int resolution) {
         return polygonToCells(ring, resolution, PolygonContainment.center);
     }
 
@@ -92,11 +95,11 @@ public final class Polygon {
      * @param resolution Target resolution (0..30)
      * @param containment {@code center} or {@code overlapping}
      * @return Compacted cells sorted in curve order, then the compaction marker
-     * @see #polygonToCells(double[][][], int, PolygonContainment)
+     * @see #polygonToCells(Vector2D.Double[][], int, PolygonContainment)
      */
-    public static long[] polygonToCells(double[][] ring, int resolution, PolygonContainment containment) {
+    public static long[] polygonToCells(Vector2D.Double[] ring, int resolution, PolygonContainment containment) {
         // Normalize: a flat ring is shorthand for a polygon with no holes.
-        return polygonToCells(new double[][][]{ring}, resolution, containment);
+        return polygonToCells(new Vector2D.Double[][]{ring}, resolution, containment);
     }
 
     /**
@@ -105,9 +108,9 @@ public final class Polygon {
      * @param polygon GeoJSON-style rings {@code [outer, ...holes]} of [longitude, latitude] vertices
      * @param resolution Target resolution (0..30)
      * @return Compacted cells sorted in curve order, then the compaction marker
-     * @see #polygonToCells(double[][][], int, PolygonContainment)
+     * @see #polygonToCells(Vector2D.Double[][], int, PolygonContainment)
      */
-    public static long[] polygonToCells(double[][][] polygon, int resolution) {
+    public static long[] polygonToCells(Vector2D.Double[][] polygon, int resolution) {
         return polygonToCells(polygon, resolution, PolygonContainment.center);
     }
 
@@ -119,32 +122,32 @@ public final class Polygon {
      *        vertices in degrees, where cells inside a hole are excluded. Rings may be open or
      *        closed (GeoJSON-style, first vertex repeated at the end) — closure is automatic
      *        either way. Holes with fewer than 3 distinct vertices are ignored.
-     *        (Upstream also accepts a single ring: see {@link #polygonToCells(double[][], int, PolygonContainment)}.)
+     *        (Upstream also accepts a single ring: see {@link #polygonToCells(Vector2D.Double[], int, PolygonContainment)}.)
      * @param resolution Target resolution (0..30)
      * @param containment selects {@code center} (default, cell center inside the polygon) or
      *        {@code overlapping} (any cell touching the polygon, for gap-free coverage).
      * @return Compacted cells sorted in curve order, then the compaction marker
      */
-    public static long[] polygonToCells(double[][][] polygon, int resolution, PolygonContainment containment) {
-        final double[][][] inputRings = polygon;
+    public static long[] polygonToCells(Vector2D.Double[][] polygon, int resolution, PolygonContainment containment) {
+        final Vector2D.Double[][] inputRings = polygon;
 
         if (inputRings.length == 0) return toCovering(new long[0], resolution);
-        final double[][] outer = stripClosing(inputRings[0]);
+        final Vector2D.Double[] outer = stripClosing(inputRings[0]);
         if (outer.length < 3) return toCovering(new long[0], resolution);
-        final List<double[][]> ringList = new ArrayList<>();
+        final List<Vector2D.Double[]> ringList = new ArrayList<>();
         ringList.add(outer);
         for (int r = 1; r < inputRings.length; r++) {
-            final double[][] hole = stripClosing(inputRings[r]);
+            final Vector2D.Double[] hole = stripClosing(inputRings[r]);
             if (hole.length >= 3) ringList.add(hole);
         }
-        final double[][][] rings = ringList.toArray(new double[0][][]);
+        final Vector2D.Double[][] rings = ringList.toArray(new Vector2D.Double[0][]);
 
         // Authalic-sphere ring vectors — A5's internal sphere, so cell centers
         // compare directly with no geodetic↔authalic round-trip.
-        final double[][][] ringVecsList = new double[rings.length][][];
+        final Vector3D.Double[][] ringVecsList = new Vector3D.Double[rings.length][];
         for (int r = 0; r < rings.length; r++) {
-            final double[][] ring = rings[r];
-            final double[][] ringVecs = new double[ring.length][];
+            final Vector2D.Double[] ring = rings[r];
+            final Vector3D.Double[] ringVecs = new Vector3D.Double[ring.length];
             for (int i = 0; i < ring.length; i++) {
                 ringVecs[i] = toCartesian(fromLonLat(ring[i]));
             }
@@ -195,8 +198,8 @@ public final class Polygon {
     }
 
     // GeoJSON rings repeat the first vertex at the end — drop the duplicate.
-    private static double[][] stripClosing(double[][] ring) {
+    private static Vector2D.Double[] stripClosing(Vector2D.Double[] ring) {
         final int last = ring.length - 1;
-        return last > 0 && ring[0][0] == ring[last][0] && ring[0][1] == ring[last][1] ? Arrays.copyOf(ring, last) : ring;
+        return last > 0 && ring[0].x == ring[last].x && ring[0].y == ring[last].y ? Arrays.copyOf(ring, last) : ring;
     }
 }

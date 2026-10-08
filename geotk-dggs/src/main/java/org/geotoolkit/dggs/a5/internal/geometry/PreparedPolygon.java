@@ -16,10 +16,9 @@
 package org.geotoolkit.dggs.a5.internal.geometry;
 
 import java.util.Arrays;
-import org.geotoolkit.dggs.a5.internal.math.Vec3;
-import static org.geotoolkit.dggs.a5.internal.geometry.SphericalPolygon.pointInSphericalPolygon;
-import static org.geotoolkit.dggs.a5.internal.geometry.SphericalPolygon.ringSegmentNormals;
-import static org.geotoolkit.dggs.a5.internal.geometry.SphericalPolygon.ringWindingSign;
+import org.apache.sis.geometries.spherical.SphericalPolygon;
+import org.apache.sis.maths.Vector;
+import org.apache.sis.maths.Vector3D;
 
 /**
  * Polygon prepared for repeated containment tests: rings, per-edge great-circle
@@ -38,7 +37,7 @@ import static org.geotoolkit.dggs.a5.internal.geometry.SphericalPolygon.ringWind
  * are its static methods. Instances are immutable (arrays must not be modified) and thread-safe.</p>
  *
  * @param ringVecsList rings of Cartesian [x, y, z] unit vectors, outer ring first, then holes (not closed)
- * @param ringNormals per ring, great-circle plane normal of every segment (see {@link SphericalPolygon#ringSegmentNormals(double[][])})
+ * @param ringNormals per ring, great-circle plane normal of every segment (see {@link SphericalPolygon#edgeNormals(Vector[])})
  * @param cap bounding cap of the polygon
  * @param ref Cartesian [x, y, z] reference point outside the polygon for the crossing-number test
  * @param useFast whether the crossing-number test against {@code ref} can be used
@@ -48,21 +47,21 @@ import static org.geotoolkit.dggs.a5.internal.geometry.SphericalPolygon.ringWind
  * @author Felix Palmer - original source code in TypeScript
  * @author Johann Sorel (Geomatys) - code ported to Java
  */
-public record PreparedPolygon(double[][][] ringVecsList, double[][][] ringNormals, BoundingCap cap,
-        double[] ref, boolean useFast, double[][] insideRefs) {
+public record PreparedPolygon(Vector3D.Double[][] ringVecsList, Vector<?>[][] ringNormals, BoundingCap cap,
+        Vector3D.Double ref, boolean useFast, Vector3D.Double[] insideRefs) {
 
-    private static final double[] Z_AXIS = Vec3.fromValues(0, 0, 1);
-    private static final double[] X_AXIS = Vec3.fromValues(1, 0, 0);
+    private static final Vector3D.Double Z_AXIS = new Vector3D.Double(0, 0, 1);
+    private static final Vector3D.Double X_AXIS = new Vector3D.Double(1, 0, 0);
 
     /**
      * Point-in-polygon for a polygon with holes: inside the outer ring and
      * outside every hole ring. Winding-number test — robust but O(atan2) per
      * edge; used as the fallback for the crossing-number fast path below.
      */
-    private static boolean pointInPolygonRings(double[] point, double[][][] ringVecsList) {
-        if (!pointInSphericalPolygon(point, ringVecsList[0])) return false;
+    private static boolean pointInPolygonRings(Vector3D.Double point, Vector3D.Double[][] ringVecsList) {
+        if (!SphericalPolygon.ringContains(ringVecsList[0], point)) return false;
         for (int r = 1; r < ringVecsList.length; r++) {
-            if (pointInSphericalPolygon(point, ringVecsList[r])) return false;
+            if (SphericalPolygon.ringContains(ringVecsList[r], point)) return false;
         }
         return true;
     }
@@ -78,26 +77,26 @@ public record PreparedPolygon(double[][][] ringVecsList, double[][][] ringNormal
      * @param angle Cap half-angle in radians; kept alongside minDot so no lossy acos(minDot) round-trip is needed
      * @param minDot cosine of the cap half-angle
      */
-    public record BoundingCap(double[] center, double angle, double minDot) {
+    public record BoundingCap(Vector3D.Double center, double angle, double minDot) {
     }
 
-    private static BoundingCap boundingCap(double[][][] ringVecsList) {
-        final double[] center = Vec3.create();
-        for (double[] v : ringVecsList[0]) {
-            Vec3.add(center, center, v);
+    private static BoundingCap boundingCap(Vector3D.Double[][] ringVecsList) {
+        Vector3D.Double center = new Vector3D.Double();
+        for (Vector3D.Double v : ringVecsList[0]) {
+            center = center.add(v);
         }
-        final double len = Vec3.length(center);
-        if (len < 1e-12) return new BoundingCap(Vec3.clone(Z_AXIS), Math.PI, -1);
-        Vec3.scale(center, center, 1 / len);
+        final double len = center.length();
+        if (len < 1e-12) return new BoundingCap(Z_AXIS, Math.PI, -1);
+        center = center.scale(1 / len);
 
         double maxAngle = 0;
         double maxEdge = 0;
-        for (double[][] ringVecs : ringVecsList) {
+        for (Vector3D.Double[] ringVecs : ringVecsList) {
             for (int i = 0; i < ringVecs.length; i++) {
-                final double[] v = ringVecs[i];
-                final double[] w = ringVecs[(i + 1) % ringVecs.length];
-                maxAngle = Math.max(maxAngle, Vec3.angle(center, v));
-                maxEdge = Math.max(maxEdge, Vec3.angle(v, w));
+                final Vector3D.Double v = ringVecs[i];
+                final Vector3D.Double w = ringVecs[(i + 1) % ringVecs.length];
+                maxAngle = Math.max(maxAngle, center.shortestAngle(v));
+                maxEdge = Math.max(maxEdge, v.shortestAngle(w));
             }
         }
         final double capAngle = Math.min(Math.PI, maxAngle + maxEdge / 2);
@@ -108,27 +107,24 @@ public record PreparedPolygon(double[][][] ringVecsList, double[][][] ringNormal
      * @param ringVecsList rings of Cartesian [x, y, z] unit vectors, outer ring first, then holes (not closed)
      * @return prepared polygon
      */
-    public static PreparedPolygon preparePolygon(double[][][] ringVecsList) {
+    public static PreparedPolygon preparePolygon(Vector3D.Double[][] ringVecsList) {
         final BoundingCap cap = boundingCap(ringVecsList);
-        final double[][][] ringNormals = new double[ringVecsList.length][][];
+        final Vector<?>[][] ringNormals = new Vector<?>[ringVecsList.length][];
         for (int r = 0; r < ringVecsList.length; r++) {
-            ringNormals[r] = ringSegmentNormals(ringVecsList[r]);
+            ringNormals[r] = SphericalPolygon.edgeNormals(ringVecsList[r]);
         }
         final double capAngle = cap.angle;
         final boolean useFast = cap.minDot > -1 && capAngle < 1.37;
-        final double[] c = cap.center;
+        final Vector3D.Double c = cap.center;
         // unit vector perpendicular to the cap center
-        final double[] perp = Vec3.create();
-        Vec3.cross(perp, c, Math.abs(c[2]) < 0.9 ? Z_AXIS : X_AXIS);
-        final double perpLen = Vec3.length(perp);
+        final Vector3D.Double perp = c.cross(Math.abs(c.z) < 0.9 ? Z_AXIS : X_AXIS);
+        final double perpLen = perp.length();
         final double dLen = (perpLen == 0 || Double.isNaN(perpLen)) ? 1 : perpLen; // JS `|| 1`
         final double theta = capAngle + 0.2;
         final double cosT = Math.cos(theta);
         final double sinT = Math.sin(theta) / dLen;
-        final double[] ref = Vec3.create();
-        Vec3.scale(ref, c, cosT);
-        Vec3.scaleAndAdd(ref, ref, perp, sinT);
-        final double[][] insideRefs = capAngle >= Math.PI / 2 ? interiorRefs(ringVecsList[0], ringNormals[0]) : new double[0][];
+        final Vector3D.Double ref = c.combine(cosT,perp, sinT);
+        final Vector3D.Double[] insideRefs = capAngle >= Math.PI / 2 ? interiorRefs(ringVecsList[0], ringNormals[0]) : new Vector3D.Double[0];
         return new PreparedPolygon(ringVecsList, ringNormals, cap, ref, useFast, insideRefs);
     }
 
@@ -145,42 +141,37 @@ public record PreparedPolygon(double[][][] ringVecsList, double[][][] ringNormal
      * contain the point's own antipode", which is only containment when the
      * polygon lies within a hemisphere. For larger polygons a crossing test is
      * needed, and that needs a reference point whose containment is known. The
-     * interior side of each edge follows the ring's winding ({@code ringWindingSign}),
+     * interior side of each edge follows the ring's winding ({@code SphericalPolygon.orientation}),
      * the same convention the boundary-cell filter uses. Several are kept in case
      * a probe falls near-degenerately against one.
      */
-    private static double[][] interiorRefs(double[][] ring, double[][] normals) {
-        final int side = ringWindingSign(ring);
+    private static Vector3D.Double[] interiorRefs(Vector3D.Double[] ring, Vector<?>[] normals) {
+        final int side = SphericalPolygon.orientation(ring);
         final double[] lengths = new double[ring.length];
         final Integer[] edges = new Integer[ring.length];
         for (int i = 0; i < ring.length; i++) {
             edges[i] = i;
-            lengths[i] = Vec3.angle(ring[i], ring[(i + 1) % ring.length]);
+            lengths[i] = ring[i].shortestAngle(ring[(i + 1) % ring.length]);
         }
         // stable sort, descending length (same as JS `b.length - a.length` comparator)
         Arrays.sort(edges, (a, b) -> {
             final double d = lengths[b] - lengths[a];
             return d < 0 ? -1 : (d > 0 ? 1 : 0);
         });
-        final double[][] refs = new double[Math.min(INTERIOR_REF_COUNT, edges.length)][];
-        for (int k = 0; k < Math.min(INTERIOR_REF_COUNT, edges.length); k++) {
+        final Vector3D.Double[] refs = new Vector3D.Double[Math.min(INTERIOR_REF_COUNT, edges.length)];
+        for (int k = 0; k < refs.length; k++) {
             final int i = edges[k];
-            final double[] mid = Vec3.create();
-            Vec3.add(mid, ring[i], ring[(i + 1) % ring.length]);
-            Vec3.normalize(mid, mid);
+            final Vector3D.Double mid = ring[i].add(ring[(i + 1) % ring.length]).normalize();
             // For a counter-clockwise ring, each edge's normal points to its interior side
-            final double[] inward = Vec3.normalize(Vec3.create(), normals[i]);
-            final double[] refPoint = Vec3.create();
-            Vec3.scaleAndAdd(refPoint, mid, inward, side * INTERIOR_REF_OFFSET);
-            Vec3.normalize(refPoint, refPoint);
-            refs[k] = refPoint;
+            final Vector<?> inward = normals[i].normalize();
+            refs[k] = mid.combine(1.0, inward, side * INTERIOR_REF_OFFSET).normalize();
         }
         return refs;
     }
 
     private static final double CROSSING_EPS = 1e-14;
 
-    private static Boolean crossingParity(double[] p, PreparedPolygon prep) {
+    private static Boolean crossingParity(Vector3D.Double p, PreparedPolygon prep) {
         return crossingParity(p, prep, prep.ref);
     }
 
@@ -191,23 +182,16 @@ public record PreparedPolygon(double[][][] ringVecsList, double[][][] ringNormal
      * free). Returns null (upstream undefined) on any near-degenerate sign (probe or a vertex on
      * an arc plane) — the caller falls back to the winding test, which also keeps
      * on-edge tie-breaking identical to the previous implementation.
-     *
-     * The per-vertex loop deliberately uses scalar component math, not vec3: the
-     * shared vec3.dot/cross see both plain arrays and Float64Arrays across the
-     * codebase, so V8 keeps them polymorphic here (+17% on country-scale
-     * polygonToCells, measured with both Float64Array and plain-array scratch).
      */
-    private static Boolean crossingParity(double[] p, PreparedPolygon prep, double[] r) {
+    private static Boolean crossingParity(Vector3D.Double p, PreparedPolygon prep, Vector3D.Double r) {
         // normal of the probe->ref arc plane
-        final double abx = p[1] * r[2] - p[2] * r[1];
-        final double aby = p[2] * r[0] - p[0] * r[2];
-        final double abz = p[0] * r[1] - p[1] * r[0];
+        final Vector3D.Double ab = p.cross(r);
         int crossings = 0;
         for (int ri = 0; ri < prep.ringVecsList.length; ri++) {
-            final double[][] verts = prep.ringVecsList[ri];
-            final double[][] norms = prep.ringNormals[ri];
+            final Vector3D.Double[] verts = prep.ringVecsList[ri];
+            final Vector<?>[] norms = prep.ringNormals[ri];
             final int n = verts.length;
-            final double sFirst = abx * verts[0][0] + aby * verts[0][1] + abz * verts[0][2];
+            final double sFirst = ab.dot(verts[0]);
             if (Math.abs(sFirst) < CROSSING_EPS) return null;
             double sPrev = sFirst;
             for (int i = 0; i < n; i++) {
@@ -215,16 +199,15 @@ public record PreparedPolygon(double[][][] ringVecsList, double[][][] ringNormal
                 if (i + 1 == n) {
                     sNext = sFirst;
                 } else {
-                    final double[] v = verts[i + 1];
-                    sNext = abx * v[0] + aby * v[1] + abz * v[2];
+                    sNext = ab.dot(verts[i + 1]);
                     if (Math.abs(sNext) < CROSSING_EPS) return null;
                 }
                 if (sPrev * sNext < 0) {
                     // edge endpoints straddle the probe arc's plane: test whether the
                     // probe arc straddles the edge's plane on the matching side
-                    final double[] cd = norms[i];
-                    final double cbd = -(cd[0] * r[0] + cd[1] * r[1] + cd[2] * r[2]);
-                    final double dac = cd[0] * p[0] + cd[1] * p[1] + cd[2] * p[2];
+                    final Vector<?> cd = norms[i];
+                    final double cbd = -cd.dot(r);
+                    final double dac = cd.dot(p);
                     if (Math.abs(cbd) < CROSSING_EPS || Math.abs(dac) < CROSSING_EPS) return null;
                     final double acb = -sPrev;
                     if (acb * cbd > 0 && acb * dac > 0) crossings++;
@@ -242,9 +225,9 @@ public record PreparedPolygon(double[][][] ringVecsList, double[][][] ringNormal
      * @param prep prepared polygon
      * @return true if the point is inside the polygon
      */
-    public static boolean pointInPreparedPolygon(double[] p, PreparedPolygon prep) {
+    public static boolean pointInPreparedPolygon(Vector3D.Double p, PreparedPolygon prep) {
         final BoundingCap cap = prep.cap;
-        if (p[0] * cap.center[0] + p[1] * cap.center[1] + p[2] * cap.center[2] < cap.minDot) return false;
+        if (p.dot(cap.center) < cap.minDot) return false;
         // Polygons reaching a hemisphere: crossing parity against a point known to
         // be inside (even parity = same side = inside)
         for (int i = 0; i < prep.insideRefs.length; i++) {

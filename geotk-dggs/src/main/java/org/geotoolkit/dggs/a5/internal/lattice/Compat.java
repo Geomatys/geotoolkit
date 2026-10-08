@@ -15,6 +15,8 @@
  */
 package org.geotoolkit.dggs.a5.internal.lattice;
 
+import org.apache.sis.maths.Vector2D;
+
 import java.util.EnumMap;
 import java.util.Map;
 import org.geotoolkit.dggs.a5.internal.lattice.lsystem.Cell;
@@ -349,9 +351,9 @@ public final class Compat {
     };
 
     /**
-     * {@link #compatIJToS(double[], int, Orientation)} with the default {@code uv} orientation.
+     * {@link #compatIJToS(Vector2D.Double, int, Orientation)} with the default {@code uv} orientation.
      */
-    public static long compatIJToS(double[] ij, int resolution) {
+    public static long compatIJToS(Vector2D.Double ij, int resolution) {
         return compatIJToS(ij, resolution, Orientation.uv);
     }
 
@@ -360,11 +362,11 @@ public final class Compat {
      *
      * @param ij IJ coordinates [i, j]
      */
-    public static long compatIJToS(double[] ij, int resolution, Orientation orientation) {
+    public static long compatIJToS(Vector2D.Double ij, int resolution, Orientation orientation) {
         final long N = 1L << (2 * resolution);
         final CompatRecipe rec = COMPAT_ORIENT.get(orientation);
-        double i = ij[0],
-               j = ij[1];
+        double i = ij.x,
+               j = ij.y;
         if (rec.flipIJ) {
             final double tmp = i;
             i = j;

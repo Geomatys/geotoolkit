@@ -33,7 +33,9 @@ import java.util.List;
 import java.util.function.LongFunction;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
+import org.apache.sis.geometry.wrapper.s2.S2;
 import org.apache.sis.maths.SampleSystem;
+import org.apache.sis.maths.Vector;
 import org.apache.sis.maths.Vector2D;
 import org.apache.sis.maths.Vectors;
 import org.apache.sis.referencing.CommonCRS;
@@ -41,7 +43,6 @@ import org.apache.sis.storage.dggs.DiscreteGlobalGridSystems;
 import org.apache.sis.referencing.dggs.RefinementLevel;
 import org.apache.sis.referencing.dggs.Zone;
 import org.apache.sis.referencing.dggs.internal.shared.AbstractZone;
-import org.apache.sis.storage.rs.internal.shared.s2.S2;
 import org.opengis.geometry.DirectPosition;
 import org.opengis.metadata.extent.BoundingPolygon;
 import org.opengis.metadata.extent.GeographicExtent;
@@ -215,7 +216,7 @@ public final class HealpixZone extends AbstractZone<HealpixDggrs> {
     public DirectPosition getPosition() {
         final VerticesAndPathComputer nested = Healpix.getNested(level).newVerticesAndPathComputer();
         final double[] center = nested.center(npixel);
-        return Vectors.asDirectPostion(toLonLat(center));
+        return toLonLat(center).asDirectPostion(null);
     }
 
     @Override
@@ -255,9 +256,7 @@ public final class HealpixZone extends AbstractZone<HealpixDggrs> {
      */
     private Vector2D.Double toLonLat(double[] radPoint) {
         Vector2D.Double v = toLonLatRad(radPoint);
-        v.x = Math.toDegrees(v.x);
-        v.y = Math.toDegrees(v.y);
-        return v;
+        return Vector.of(Math.toDegrees(v.x), Math.toDegrees(v.y));
     }
 
     /**
@@ -269,10 +268,7 @@ public final class HealpixZone extends AbstractZone<HealpixDggrs> {
         double lon = radPoint[0];
         if (lon >= Math.PI) lon -= (Math.PI + Math.PI);
         double lat = radPoint[1];
-        return new Vector2D.Double(CRS84,
-                lon,
-                lat
-        );
+        return new Vector2D.Double(lon, lat);
     }
 
 }

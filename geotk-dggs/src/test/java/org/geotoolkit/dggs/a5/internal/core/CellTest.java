@@ -15,6 +15,8 @@
  */
 package org.geotoolkit.dggs.a5.internal.core;
 
+import static org.geotoolkit.dggs.a5.internal.Fixtures.v2;
+import static org.geotoolkit.dggs.a5.internal.Fixtures.toArrays;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -54,19 +56,19 @@ public class CellTest {
     // ---- describe: Cell ID Validation Tests ----
     @Test
     void should_return_WORLD_CELL_for_resolution_minus_1() {
-        final long cellId = lonLatToCell(new double[]{0, 0}, -1);
+        final long cellId = lonLatToCell(v2(new double[]{0, 0}), -1);
         assertEquals(0L, cellId);
     }
 
     @Test
     void should_return_0_0_for_WORLD_CELL_center() {
-        final double[] lonLat = cellToLonLat(0L);
+        final double[] lonLat = cellToLonLat(0L).toArrayDouble();
         assertArrayEquals(new double[]{0, 0}, lonLat);
     }
 
     @Test
     void should_return_empty_array_for_WORLD_CELL_boundary() {
-        final double[][] boundary = cellToBoundary(0L);
+        final double[][] boundary = toArrays(cellToBoundary(0L));
         assertEquals(0, boundary.length);
     }
 
@@ -78,7 +80,7 @@ public class CellTest {
         for (final String cellId : antimeridianCells) {
             for (final int segment : segments) {
                 final long cellIdBigInt = hexToU64(cellId);
-                final double[][] boundary = cellToBoundary(cellIdBigInt, new Cell.CellToBoundaryOptions(segment));
+                final double[][] boundary = toArrays(cellToBoundary(cellIdBigInt, new Cell.CellToBoundaryOptions(segment)));
 
                 // Check for antimeridian crossing
                 double minLon = Double.POSITIVE_INFINITY, maxLon = Double.NEGATIVE_INFINITY;
@@ -117,14 +119,14 @@ public class CellTest {
                 String failure = null;
                 try {
                     // Get cell ID for the coordinates
-                    final long cellId = lonLatToCell(testLonlat, resolution);
+                    final long cellId = lonLatToCell(v2(testLonlat), resolution);
 
                     // Get cell boundary
-                    cellToBoundary(cellId);
+                    toArrays(cellToBoundary(cellId));
 
                     // Verify the original point is contained within the cell
                     final A5Cell cell = deserialize(cellId);
-                    if (a5cellContainsPoint(cell, fromLonLat(testLonlat)) < 0) {
+                    if (a5cellContainsPoint(cell, v2(fromLonLat(v2(testLonlat)).toArrayDouble())) < 0) {
                         failure = "Cell " + u64ToHex(cellId) + " does not contain the original point";
                     }
                 } catch (RuntimeException e) {
@@ -154,7 +156,7 @@ public class CellTest {
     void should_return_longitude_in_minus_180_180_range() {
         for (final JsonNode fixture : cellToLonLatFixtures) {
             final long cell = hexToU64(fixture.get("cell_id").asText());
-            final double[] lonLat = cellToLonLat(cell);
+            final double[] lonLat = cellToLonLat(cell).toArrayDouble();
             final double lon = lonLat[0], lat = lonLat[1];
             assertTrue(lon >= -180);
             assertTrue(lon <= 180);
@@ -167,7 +169,7 @@ public class CellTest {
     void should_match_fixture_values() {
         for (final JsonNode fixture : cellToLonLatFixtures) {
             final long cell = hexToU64(fixture.get("cell_id").asText());
-            final double[] lonLat = cellToLonLat(cell);
+            final double[] lonLat = cellToLonLat(cell).toArrayDouble();
             final double[] expected = doubles(fixture.get("center_lonlat"));
             assertCloseTo(expected[0], lonLat[0], 10);
             assertCloseTo(expected[1], lonLat[1], 10);
@@ -185,7 +187,7 @@ public class CellTest {
             final JsonNode lookups = sequence.get("lookups");
             final JsonNode cells = sequence.get("cells");
             for (int i = 0; i < lookups.size(); i++) {
-                final long cell = lonLatToCell(doubles(points.get(lookups.get(i).asInt())), resolution);
+                final long cell = lonLatToCell(v2(doubles(points.get(lookups.get(i).asInt()))), resolution);
                 assertEquals(cells.get(i).asText(), u64ToHex(cell), "resolution " + resolution + ", lookup " + i);
             }
         }

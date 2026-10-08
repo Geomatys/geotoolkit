@@ -15,6 +15,9 @@
  */
 package org.geotoolkit.dggs.a5.internal.core;
 
+import org.apache.sis.geometries.GeometryFactory;
+import org.apache.sis.geometries.surface.Sphere;
+
 /**
  * Mathematical constants of the A5 DGGS (all angles in radians).
  *
@@ -70,4 +73,14 @@ public final class Constants {
      * Authalic surface area of Earth (square meters)
      */
     public static final double AUTHALIC_AREA_EARTH = 4 * Math.PI * AUTHALIC_RADIUS_EARTH * AUTHALIC_RADIUS_EARTH; // m^2
+
+    /**
+     * Authalic sphere of Earth, distances in meters (Java only).
+     */
+    public static final Sphere AUTHALIC_SPHERE = GeometryFactory.DEFAULT.createSphere(GeometryFactory.DEFAULT.createDataPoints(3, 0, 0, 0), AUTHALIC_RADIUS_EARTH);
+
+    /**
+     * Sphere of radius 1, areas in steradians (Java only).
+     */
+    public static final Sphere UNIT_SPHERE = GeometryFactory.DEFAULT.createSphere(GeometryFactory.DEFAULT.createDataPoints(3, 0, 0, 0), 1);
 }

@@ -20,6 +20,7 @@ import java.awt.image.RenderedImage;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 import javax.measure.IncommensurableException;
 import org.apache.sis.coverage.BandedCoverage;
@@ -30,7 +31,7 @@ import org.apache.sis.coverage.grid.GridOrientation;
 import org.apache.sis.geometries.curve.LinearRing;
 import org.apache.sis.geometries.DataPoints;
 import org.apache.sis.geometries.surface.Polygon;
-import org.apache.sis.maths.Tuple;
+import org.apache.sis.maths.Vector;
 import org.apache.sis.maths.Vector2D;
 import org.apache.sis.referencing.GeodeticCalculator;
 import org.apache.sis.maths.NDArrays;
@@ -192,7 +193,6 @@ public abstract class AbstractDggrsTest {
 
             //check the coder can find the zone using points inside the cell polygon
             for (Zone z : candidates) {
-                System.out.println(z.getGeographicIdentifier());
                 coder.setPrecisionLevel(z.getLocationType().getRefinementLevel());
 
                 final Polygon geometry = (Polygon) DiscreteGlobalGridSystems.toSISPolygon(z.getGeographicExtent());
@@ -200,23 +200,24 @@ public abstract class AbstractDggrsTest {
                 final LinearRing exterior = (LinearRing) geometry.getExteriorRing();
                 final DataPoints ps = exterior.getDataPoints();
                 for (int i = 0; i < ps.size(); i++) {
-                    final Tuple corner = ps.getPosition(i);
+                    final Vector corner = ps.getPosition(i);
 
                     calculator.setStartPoint(center);
-                    calculator.setEndPoint(Vectors.asDirectPostion(corner));
+                    calculator.setEndPoint(corner.asDirectPostion(null));
                     double distance = calculator.getGeodesicDistance();
                     calculator.setGeodesicDistance(distance * 0.99);
                     final Vector2D.Double candidateInside = new Vector2D.Double(calculator.getEndPoint().getCoordinates());
                     calculator.setGeodesicDistance(distance * 1.01);
                     final Vector2D.Double candidateOutside = new Vector2D.Double(calculator.getEndPoint().getCoordinates());
 
-                    final String candidateInsideHash = coder.encode(Vectors.asDirectPostion(candidateInside));
-                    final String candidateOutsideHash = coder.encode(Vectors.asDirectPostion(candidateOutside));
-                    System.out.println(z.getGeographicExtent().toString());
-                    System.out.println(candidateInside + " " +candidateOutside);
-                    System.out.println(candidateInsideHash + " " +candidateOutsideHash);
-                    assertEquals(z.getGeographicIdentifier().toString(), candidateInsideHash);
-                    assertNotEquals(z.getGeographicIdentifier().toString(), candidateOutsideHash);
+                    final String candidateInsideHash = coder.encode(candidateInside.asDirectPostion(null));
+                    final String candidateOutsideHash = coder.encode(candidateOutside.asDirectPostion(null));
+                    final Supplier<String> message = () -> "Zone " + z.getGeographicIdentifier()
+                            + ", extent " + z.getGeographicExtent()
+                            + ", inside " + candidateInside + " -> " + candidateInsideHash
+                            + ", outside " + candidateOutside + " -> " + candidateOutsideHash;
+                    assertEquals(z.getGeographicIdentifier().toString(), candidateInsideHash, message);
+                    assertNotEquals(z.getGeographicIdentifier().toString(), candidateOutsideHash, message);
                 }
             }
         }
