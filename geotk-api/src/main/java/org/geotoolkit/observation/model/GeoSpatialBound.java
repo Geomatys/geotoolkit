@@ -29,7 +29,6 @@ import java.util.UUID;
 import org.apache.sis.geometry.GeneralEnvelope;
 import org.apache.sis.referencing.CommonCRS;
 import org.apache.sis.temporal.TemporalObjects;
-import org.geotoolkit.temporal.object.TemporalUtilities;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Envelope;
 import org.locationtech.jts.geom.Geometry;
@@ -98,7 +97,7 @@ public class GeoSpatialBound {
      */
     public Date addTime(final TemporalPrimitive time) {
         if (time instanceof Instant i) {
-            Date p = TemporalUtilities.toDate(i);
+            Date p = TemporalObjects.getAnyDate(i);
             if (p != null) {
                 return addDate(p);
             }
