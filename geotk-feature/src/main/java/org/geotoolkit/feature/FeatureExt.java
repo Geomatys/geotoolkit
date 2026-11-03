@@ -960,6 +960,61 @@ public final class FeatureExt {
      * @throws RuntimeException See {@link #getDefaultGeometry(FeatureType)}.
      */
     public static Function<Feature, Geometry> prepareGeometryExtractor(final FeatureType targetType) {
+        final GeometryProperty property = defaultGeometryProperty(targetType);
+        if (!Geometry.class.isAssignableFrom(property.attribute().getValueClass())) {
+            throw new UnsupportedOperationException("Only JTS geometries are supported for now.");
+        }
+        final Function<Feature, Object> extractor = property.extractor();
+        return f -> (Geometry) extractor.apply(f);
+    }
+
+    /**
+     * Same as {@link #prepareGeometryExtractor(FeatureType)}, but accepts the geometries of any library
+     * known to Apache SIS: JTS, ESRI, Java2D and Apache SIS geometries. The values are returned as stored
+     * in the features, without conversion. When a read geometry does not define any CRS, the one extracted
+     * from the related property type is assigned to it.
+     *
+     * @param targetType Type of the features that will be passed as input to the resulting function. Cannot be null.
+     * @return A function for geometry extraction from features whose is or inherits from input type. Never null.
+     * @throws UnsupportedOperationException if the geometry property value class is not a known geometry type.
+     * @throws RuntimeException See {@link #getDefaultGeometry(FeatureType)}.
+     */
+    public static Function<Feature, Object> prepareAnyGeometryExtractor(final FeatureType targetType) {
+        final GeometryProperty property = defaultGeometryProperty(targetType);
+        final Class<?> vClass = property.attribute().getValueClass();
+        if (!Geometries.isKnownType(vClass)) {
+            throw new UnsupportedOperationException("Unsupported geometry type: " + vClass.getName());
+        }
+        return property.extractor();
+    }
+
+    /**
+     * The default geometry property of a feature type, with the attribute holding its values.
+     *
+     * @param name      name of the property, to read from the features.
+     * @param attribute attribute holding the geometries, which may be the target of a link.
+     * @param crs       CRS characteristic of the attribute, or {@code null} if none.
+     */
+    private record GeometryProperty(String name, AttributeType<?> attribute, CoordinateReferenceSystem crs) {
+        /**
+         * Returns a function reading the geometry, assigning the CRS characteristic to geometries without CRS.
+         */
+        Function<Feature, Object> extractor() {
+            if (crs == null) {
+                return f -> f.getPropertyValue(name);
+            }
+            return f -> {
+                final Object value = f.getPropertyValue(name);
+                if (value != null) setDefaultCRS(value, crs);
+                return value;
+            };
+        }
+    }
+
+    /**
+     * Finds the default geometry property of the given feature type.
+     */
+    private static GeometryProperty defaultGeometryProperty(final FeatureType targetType) {
         ensureNonNull("Target type", targetType);
         PropertyType geom = getDefaultGeometry(targetType);
         // Minor optimisation : directly use geometry attribute in case a link convention has been set.
@@ -969,32 +1024,35 @@ public final class FeatureExt {
         final AttributeType<?> attr = Features.toAttribute(geom)
                 .orElseThrow(() -> new IllegalStateException("Cannot extract geometries when associate type is not an attribute"));
 
-        final Class<?> vClass = attr.getValueClass();
-        if (!Geometry.class.isAssignableFrom(vClass)) {
-            throw new UnsupportedOperationException("Only JTS geometries are supported for now.");
-        }
-
         // Name is built from geom, not attr, because attr can be a virtual result property, not present in source type.
         // For example, if you've got two numeric attributes x and y, then add a concatenation operation, you've got no
         // geometric attribute, but a geometric operation.
         final String name = geom.getName().toString();
-        final CoordinateReferenceSystem crs = AttributeConvention.getCRSCharacteristic(targetType, attr);
-        if (crs == null) {
-            return f -> (Geometry) f.getPropertyValue(name);
-        } else {
-            return f -> {
-                final Object value = f.getPropertyValue(name);
-                if (value == null) return null;
-                final Geometry geometry = (Geometry) value;
-                final CoordinateReferenceSystem currentCrs;
-                try {
-                    currentCrs = JTS.findCoordinateReferenceSystem(geometry);
-                } catch (FactoryException e) {
-                    throw new BackingStoreException(e);
-                }
-                if (currentCrs == null) JTS.setCRS(geometry, crs);
-                return geometry;
-            };
+        return new GeometryProperty(name, attr, AttributeConvention.getCRSCharacteristic(targetType, attr));
+    }
+
+    /**
+     * Assigns the given CRS to the given geometry if it does not define one.
+     *
+     * @param geometry a JTS, Apache SIS or wrapped geometry. Other values are left unchanged.
+     * @param crs the CRS to assign if the geometry has none.
+     */
+    private static void setDefaultCRS(final Object geometry, final CoordinateReferenceSystem crs) {
+        if (geometry instanceof Geometry jts) {
+            final CoordinateReferenceSystem currentCrs;
+            try {
+                currentCrs = JTS.findCoordinateReferenceSystem(jts);
+            } catch (FactoryException e) {
+                throw new BackingStoreException(e);
+            }
+            if (currentCrs == null) JTS.setCRS(jts, crs);
+        } else if (geometry instanceof org.apache.sis.geometries.Geometry sis) {
+            final CoordinateReferenceSystem currentCrs = sis.getCoordinateReferenceSystem();
+            if (currentCrs == null || org.apache.sis.geometries.Geometries.isUndefined(currentCrs)) {
+                sis.setCoordinateReferenceSystem(crs);
+            }
+        } else if (geometry instanceof GeometryWrapper wrapper) {
+            if (wrapper.getCoordinateReferenceSystem() == null) wrapper.setCoordinateReferenceSystem(crs);
         }
     }
 

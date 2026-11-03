@@ -243,4 +243,34 @@ public class FeatureExtTest {
         assertTrue("Tested types should not be equal as conventions are checked.", FeatureExt.sameProperties(withConvention, withoutConvention, true, true));
         assertFalse("Tested types should not be equal as super-types are ignored.", FeatureExt.sameProperties(withConvention, withoutConvention, false, true));
     }
+
+    /**
+     * Tests that the extracted geometries get the CRS characteristic when they have none.
+     */
+    @Test
+    public void prepareAnyGeometryExtractorTest() throws Exception {
+        final FeatureTypeBuilder ftb = new FeatureTypeBuilder();
+        ftb.setName("test");
+        ftb.addAttribute(Point.class).setName("geom").setCRS(CommonCRS.WGS84.normalizedGeographic())
+                .addRole(AttributeRole.DEFAULT_GEOMETRY);
+        final FeatureType type = ftb.build();
+
+        final Point point = GF.createPoint(new Coordinate(1, 2));
+        final Feature feature = type.newInstance();
+        feature.setPropertyValue("geom", point);
+
+        final Object value = FeatureExt.prepareAnyGeometryExtractor(type).apply(feature);
+        assertSame(point, value);
+        assertEquals(CommonCRS.WGS84.normalizedGeographic(), JTS.findCoordinateReferenceSystem(point));
+
+        // The JTS only extractor gives the same result.
+        assertSame(point, FeatureExt.prepareGeometryExtractor(type).apply(feature));
+
+        // A geometry CRS has precedence over the characteristic.
+        final Point other = GF.createPoint(new Coordinate(3, 4));
+        JTS.setCRS(other, CommonCRS.WGS84.geographic());
+        feature.setPropertyValue("geom", other);
+        FeatureExt.prepareAnyGeometryExtractor(type).apply(feature);
+        assertEquals(CommonCRS.WGS84.geographic(), JTS.findCoordinateReferenceSystem(other));
+    }
 }
