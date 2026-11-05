@@ -16,7 +16,6 @@
  */
 package org.geotoolkit.dggs.h3;
 
-import org.geotoolkit.dggs.h3.internal.shared.H3Index;
 import com.google.common.geometry.S2LatLng;
 import com.google.common.geometry.S2Loop;
 import com.google.common.geometry.S2Point;
@@ -28,15 +27,16 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Stream;
-import org.apache.sis.maths.SampleSystem;
 import org.apache.sis.geometry.DirectPosition2D;
+import org.apache.sis.geometry.wrapper.s2.S2;
+import org.apache.sis.maths.SampleSystem;
 import org.apache.sis.referencing.CommonCRS;
-import org.geotoolkit.dggs.h3.internal.shared.Constants;
 import org.apache.sis.referencing.dggs.DiscreteGlobalGrid;
 import org.apache.sis.referencing.dggs.RefinementLevel;
 import org.apache.sis.referencing.dggs.Zone;
 import org.apache.sis.referencing.dggs.internal.shared.AbstractZone;
-import org.apache.sis.storage.rs.internal.shared.s2.S2;
+import org.geotoolkit.dggs.h3.internal.shared.Constants;
+import org.geotoolkit.dggs.h3.internal.shared.H3Index;
 import org.opengis.geometry.DirectPosition;
 import org.opengis.metadata.extent.BoundingPolygon;
 import org.opengis.referencing.operation.TransformException;
