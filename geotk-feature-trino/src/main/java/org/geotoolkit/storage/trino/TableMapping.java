@@ -1,0 +1,249 @@
+/*
+ *    Geotoolkit - An Open Source Java GIS Toolkit
+ *    http://www.geotoolkit.org
+ *
+ *    (C) 2026, Geomatys
+ *
+ *    This library is free software; you can redistribute it and/or
+ *    modify it under the terms of the GNU Lesser General Public
+ *    License as published by the Free Software Foundation;
+ *    version 2.1 of the License.
+ *
+ *    This library is distributed in the hope that it will be useful,
+ *    but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *    Lesser General Public License for more details.
+ */
+package org.geotoolkit.storage.trino;
+
+import java.math.BigDecimal;
+import java.sql.Date;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import org.apache.sis.feature.builder.AttributeRole;
+import org.apache.sis.feature.builder.AttributeTypeBuilder;
+import org.apache.sis.feature.builder.FeatureTypeBuilder;
+import org.apache.sis.referencing.CommonCRS;
+import org.locationtech.jts.geom.Geometry;
+import org.locationtech.jts.io.ParseException;
+import org.locationtech.jts.io.WKBReader;
+import org.opengis.feature.Feature;
+import org.opengis.feature.FeatureType;
+import org.opengis.referencing.crs.CoordinateReferenceSystem;
+
+import static org.geotoolkit.storage.trino.TableStructure.quote;
+
+/**
+ * How one Trino table maps to features: which columns are the geometries, the identifier and the
+ * primary time, the feature type, and how a result row becomes a feature.
+ *
+ * @author Quentin Bialota (Geomatys)
+ */
+final class TableMapping {
+
+    // every geometry is CRS84 (lon/lat), add SRID detection when other projections show up.
+    static final CoordinateReferenceSystem CRS = CommonCRS.defaultGeographic();
+
+    /** One feature property, in select order. */
+    private record Property(String name, String sql, Class<?> type, GeometrySource geometry) {
+        String select() {
+            return geometry != null ? "ST_AsBinary(" + sql + ')' : sql;
+        }
+    }
+
+    private final TableStructure structure;
+    private final List<Property> properties;
+    private final GeometrySource primaryGeometry;
+    private final String timeColumn;
+    private final String idColumn;
+    private final FeatureType type;
+
+    private TableMapping(TableStructure structure, GeometryDetection.Resolved geometries, String timeColumn, String idColumn) {
+        this.structure = structure;
+        this.primaryGeometry = geometries.primary();
+        this.timeColumn = timeColumn;
+        this.idColumn = idColumn;
+        // A geometry takes the place of its first column; the columns it is read from are not repeated.
+        final Map<String, GeometrySource> byFirstColumn = new HashMap<>();
+        final Set<String> consumed = new HashSet<>();
+        for (GeometrySource g : geometries.all()) {
+            byFirstColumn.put(g.columns().get(0).name(), g);
+            g.columns().forEach(c -> consumed.add(c.name()));
+        }
+        properties = new ArrayList<>();
+        for (TableStructure.Column c : structure.columns()) {
+            final GeometrySource g = byFirstColumn.get(c.name());
+            if (g != null) {
+                properties.add(new Property(g.name(), g.sql(), Geometry.class, g));
+            } else if (!consumed.contains(c.name())) {
+                properties.add(new Property(c.name(), quote(c.name()), javaType(c.type()), null));
+            }
+        }
+        final FeatureTypeBuilder builder = new FeatureTypeBuilder().setName(structure.table());
+        for (Property p : properties) {
+            final AttributeTypeBuilder<?> attribute = builder.addAttribute(p.type).setName(p.name);
+            if (p.geometry != null) {
+                attribute.setCRS(CRS);
+                if (p.geometry == primaryGeometry) attribute.addRole(AttributeRole.DEFAULT_GEOMETRY);
+            } else if (p.name.equals(idColumn)) {
+                attribute.addRole(AttributeRole.IDENTIFIER_COMPONENT);
+            }
+        }
+        type = builder.build();
+    }
+
+    /**
+     * Resolves the mapping of a table.
+     *
+     * @param structure        columns of the table
+     * @param geometryOverride geometry notation, see {@link GeometryDetection#detect}, or {@code null}
+     * @param timeOverride     primary time column, or {@code null} to detect
+     * @param idOverride       identifier column, or {@code null} to detect
+     * @throws IllegalArgumentException if an override names a missing column
+     */
+    static TableMapping of(TableStructure structure, String geometryOverride, String timeOverride, String idOverride) {
+        final GeometryDetection.Resolved geometries = GeometryDetection.detect(structure, geometryOverride);
+        String time = existing(structure, timeOverride);
+        if (time == null) {
+            final List<TableStructure.Column> temporal = structure.columns().stream().filter(c -> isTemporal(c.type())).toList();
+            if (temporal.size() == 1) time = temporal.get(0).name();
+        }
+        String id = existing(structure, idOverride);
+        if (id == null) id = structure.column("id").map(TableStructure.Column::name).orElse(null);
+        return new TableMapping(structure, geometries, time, id);
+    }
+
+    private static String existing(TableStructure structure, String name) {
+        if (name == null || name.isBlank()) return null;
+        return structure.column(name.trim()).map(TableStructure.Column::name).orElseThrow(() ->
+                new IllegalArgumentException("Unknown column '" + name + "' in table " + structure.table()));
+    }
+
+    private static boolean isTemporal(String type) {
+        final String t = type.toLowerCase(Locale.ROOT);
+        return t.startsWith("date") || t.startsWith("timestamp");
+    }
+
+    /**
+     * Java class of the values of a Trino type. Types without a mapping are read as text.
+     */
+    static Class<?> javaType(String trinoType) {
+        final String t = trinoType.toLowerCase(Locale.ROOT);
+        if (t.startsWith("timestamp")) return t.contains("with time zone") ? Instant.class : LocalDateTime.class;
+        if (t.equals("date")) return LocalDate.class;
+        if (t.equals("boolean")) return Boolean.class;
+        if (t.equals("bigint")) return Long.class;
+        if (t.equals("integer") || t.equals("smallint") || t.equals("tinyint")) return Integer.class;
+        if (t.equals("double")) return Double.class;
+        if (t.equals("real")) return Float.class;
+        if (t.startsWith("decimal")) return BigDecimal.class;
+        if (t.startsWith("varbinary")) return byte[].class;
+        return String.class;
+    }
+
+    TableStructure structure() {
+        return structure;
+    }
+
+    FeatureType type() {
+        return type;
+    }
+
+    /** Primary time column, or {@code null}. */
+    String timeColumn() {
+        return timeColumn;
+    }
+
+    /** Identifier column, or {@code null}. */
+    String idColumn() {
+        return idColumn;
+    }
+
+    /** Default geometry, or {@code null}. */
+    GeometrySource primaryGeometry() {
+        return primaryGeometry;
+    }
+
+    /** Geometry of a property, or {@code null} if the property is not a geometry. */
+    GeometrySource geometry(String property) {
+        for (Property p : properties) {
+            if (p.name.equals(property)) return p.geometry;
+        }
+        return "sis:geometry".equals(property) ? primaryGeometry : null;
+    }
+
+    /** SQL select items, in property order. */
+    List<String> selectList() {
+        return properties.stream().map(Property::select).toList();
+    }
+
+    /**
+     * Property name to SQL expression, a Trino {@code Geometry} for geometries. Includes the
+     * {@code sis:geometry} and {@code sis:identifier} aliases when they exist.
+     */
+    Map<String, String> propertyToSql() {
+        final Map<String, String> map = new LinkedHashMap<>();
+        properties.forEach(p -> map.put(p.name, p.sql));
+        if (primaryGeometry != null) map.put("sis:geometry", primaryGeometry.sql());
+        if (idColumn != null) map.put("sis:identifier", quote(idColumn));
+        return map;
+    }
+
+    /**
+     * Reads the current row, selected with {@link #selectList()}, as a feature.
+     *
+     * @throws SQLException if a value cannot be read, including an invalid WKB geometry
+     */
+    Feature read(ResultSet rs) throws SQLException {
+        final Feature feature = type.newInstance();
+        for (int i = 0; i < properties.size(); i++) {
+            final Property p = properties.get(i);
+            final int c = i + 1;
+            final Object value;
+            if (p.geometry != null) {
+                final byte[] wkb = rs.getBytes(c);
+                value = wkb == null ? null : geometry(wkb, p.name);
+            } else if (p.type == Instant.class) {
+                final Timestamp ts = rs.getTimestamp(c);
+                value = ts == null ? null : ts.toInstant();
+            } else if (p.type == LocalDateTime.class) {
+                final Timestamp ts = rs.getTimestamp(c);
+                value = ts == null ? null : ts.toLocalDateTime();
+            } else if (p.type == LocalDate.class) {
+                final Date d = rs.getDate(c);
+                value = d == null ? null : d.toLocalDate();
+            } else if (p.type == Integer.class) {
+                final Object n = rs.getObject(c);
+                value = n == null ? null : ((Number) n).intValue();
+            } else if (p.type == String.class) {
+                value = rs.getString(c);
+            } else {
+                value = rs.getObject(c);
+            }
+            feature.setPropertyValue(p.name, value);
+        }
+        return feature;
+    }
+
+    private static Geometry geometry(byte[] wkb, String property) throws SQLException {
+        try {
+            final Geometry g = new WKBReader().read(wkb);
+            g.setUserData(CRS);
+            return g;
+        } catch (ParseException | RuntimeException e) {
+            throw new SQLException("Invalid WKB geometry in column " + property, e);
+        }
+    }
+}
