@@ -93,6 +93,16 @@ final class WMSTags {
     static final String MIN_SCALE_DENOMINATOR = "MinScaleDenominator";
     static final String MAX_SCALE_DENOMINATOR = "MaxScaleDenominator";
 
+    // WMS 1.1.1 only
+    static final String SRS = "SRS";
+    static final String LAT_LON_BOUNDING_BOX = "LatLonBoundingBox";
+    static final String EXTENT = "Extent";
+    static final String SCALE_HINT = "ScaleHint";
+    static final String USER_DEFINED_SYMBOLIZATION = "UserDefinedSymbolization";
+    static final String VENDOR_SPECIFIC_CAPABILITIES = "VendorSpecificCapabilities";
+    static final String MIN = "min";
+    static final String MAX = "max";
+
     // Attributes
     static final String VERSION = "version";
     static final String UPDATE_SEQUENCE = "updateSequence";

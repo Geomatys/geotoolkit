@@ -111,7 +111,7 @@ public final class WMSReader implements AutoCloseable {
         }
         final String root = reader.getLocalName();
         if (WMT_MS_CAPABILITIES.equals(root)) {
-            return new Root(reader, WMSVersion.v111, null, false);     // 1.1.1 reader not implemented yet.
+            return new Root(reader, WMSVersion.v111, new WMS111Reader(reader), false);
         } else if (WMS_CAPABILITIES.equals(root)) {
             return new Root(reader, WMSVersion.v130, new WMS130Reader(reader), false);
         } else if (SERVICE_EXCEPTION_REPORT.equals(root)) {
@@ -160,7 +160,6 @@ public final class WMSReader implements AutoCloseable {
      */
     public Capabilities readCapabilities() throws XMLStreamException, WMSServiceException {
         if (report) throw new WMSServiceException(readExceptionReport());
-        if (delegate == null) throw new UnsupportedOperationException("WMS 1.1.1 not supported yet");
         return delegate.readCapabilities();
     }
 
