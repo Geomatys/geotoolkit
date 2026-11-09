@@ -105,7 +105,7 @@ public final class TrinoProvider extends DataStoreProvider {
 
     @Override
     public DataStore open(ParameterValueGroup parameters) throws DataStoreException {
-        throw new DataStoreException("not yet");
+        return new TrinoStore(this, parameters);
     }
 
     /**

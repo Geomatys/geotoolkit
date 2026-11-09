@@ -1,0 +1,295 @@
+/*
+ *    Geotoolkit - An Open Source Java GIS Toolkit
+ *    http://www.geotoolkit.org
+ *
+ *    (C) 2026, Geomatys
+ *
+ *    This library is free software; you can redistribute it and/or
+ *    modify it under the terms of the GNU Lesser General Public
+ *    License as published by the Free Software Foundation;
+ *    version 2.1 of the License.
+ *
+ *    This library is distributed in the hope that it will be useful,
+ *    but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *    Lesser General Public License for more details.
+ */
+package org.geotoolkit.storage.trino;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.sql.Timestamp;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.Spliterator;
+import java.util.Spliterators;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
+import org.apache.sis.geometry.GeneralEnvelope;
+import org.apache.sis.referencing.CRS;
+import org.apache.sis.referencing.CommonCRS;
+import org.apache.sis.storage.AbstractFeatureSet;
+import org.apache.sis.storage.DataStoreException;
+import org.apache.sis.storage.FeatureQuery;
+import org.apache.sis.storage.FeatureSet;
+import org.apache.sis.storage.Query;
+import org.apache.sis.util.collection.BackingStoreException;
+import org.apache.sis.util.iso.Names;
+import org.opengis.feature.Feature;
+import org.opengis.feature.FeatureType;
+import org.opengis.filter.Filter;
+import org.opengis.geometry.Envelope;
+import org.opengis.util.GenericName;
+
+import static org.geotoolkit.storage.trino.TableStructure.quote;
+
+/**
+ * One Trino table as a feature set. A {@link FeatureQuery} subset keeps the query and runs it as
+ * one SQL statement; results are streamed from the JDBC result set.
+ *
+ * @author Quentin Bialota (Geomatys)
+ */
+final class TrinoFeatureSet extends AbstractFeatureSet {
+
+    /** How long a computed envelope is reused, so that rows added to the table show up. */
+    private static final Duration ENVELOPE_EXPIRY = Duration.ofHours(1);
+
+    private final TrinoStore store;
+    private final TableMapping mapping;
+    private final FeatureQuery query;
+    private Optional<Envelope> envelope;
+    private long envelopeTime;
+
+    TrinoFeatureSet(TrinoStore store, TableMapping mapping) {
+        this(store, mapping, null);
+    }
+
+    private TrinoFeatureSet(TrinoStore store, TableMapping mapping, FeatureQuery query) {
+        super(store);
+        this.store = store;
+        this.mapping = mapping;
+        this.query = query;
+    }
+
+    @Override
+    public Optional<GenericName> getIdentifier() {
+        return query == null ? Optional.of(Names.createLocalName(null, null, mapping.structure().table())) : Optional.empty();
+    }
+
+    @Override
+    public FeatureType getType() {
+        return mapping.type();
+    }
+
+    /**
+     * Pushes a {@link FeatureQuery} to Trino. The projection, and any query on an already
+     * filtered set, are applied in Java by SIS.
+     */
+    @Override
+    public FeatureSet subset(Query q) throws DataStoreException {
+        if (query != null || !(q instanceof FeatureQuery fq)) {
+            return super.subset(q);
+        }
+        final FeatureQuery pushed = fq.clone();
+        final FeatureQuery.NamedExpression[] projection = pushed.getProjection();
+        pushed.setProjection((FeatureQuery.NamedExpression[]) null);
+        final TrinoFeatureSet base = new TrinoFeatureSet(store, mapping, pushed);
+        if (projection == null) return base;
+        // projection applied in Java, every column is still read; push column pruning if it matters.
+        final FeatureQuery project = new FeatureQuery();
+        project.setProjection(projection);
+        return base.subset(project);
+    }
+
+    @Override
+    public Stream<Feature> features(boolean parallel) throws DataStoreException {
+        final SqlBuilder.Sql sql = SqlBuilder.select(mapping.structure(), mapping, query);
+        Connection c = null;
+        PreparedStatement ps = null;
+        ResultSet rs = null;
+        try {
+            c = store.connect();
+            ps = c.prepareStatement(sql.text());
+            for (int i = 0; i < sql.params().size(); i++) {
+                final Object v = sql.params().get(i);
+                if (v instanceof byte[] b) ps.setBytes(i + 1, b);
+                else ps.setObject(i + 1, v);
+            }
+            rs = ps.executeQuery();
+        } catch (SQLException e) {
+            closeAll(rs, ps, c);
+            throw new DataStoreException("Query on " + mapping.structure().qualifiedName() + " failed: " + e.getMessage(), e);
+        }
+        final ResultSet results = rs;
+        final AutoCloseable[] resources = {rs, ps, c};
+        final Stream<Feature> stream = StreamSupport.stream(new Spliterators.AbstractSpliterator<Feature>(
+                Long.MAX_VALUE, Spliterator.ORDERED | Spliterator.NONNULL) {
+            @Override public boolean tryAdvance(Consumer<? super Feature> action) {
+                try {
+                    if (!results.next()) return false;
+                    action.accept(mapping.read(results));
+                    return true;
+                } catch (SQLException e) {
+                    throw new BackingStoreException(e);
+                }
+            }
+        }, false).onClose(() -> closeAll(resources));
+        return postProcess(stream, sql, query);
+    }
+
+    /**
+     * Applies in Java what the SQL could not: the residual filter, the sort, the paging.
+     */
+    static Stream<Feature> postProcess(Stream<Feature> stream, SqlBuilder.Sql sql, FeatureQuery query) {
+        if (query == null) return stream;
+        if (sql.residual() != Filter.include()) stream = stream.filter(sql.residual());
+        if (!sql.sorted() && query.getSortBy() != null) stream = stream.sorted(query.getSortBy());
+        if (!sql.paged()) {
+            if (query.getOffset() > 0) stream = stream.skip(query.getOffset());
+            if (query.getLimit().isPresent()) stream = stream.limit(query.getLimit().getAsLong());
+        }
+        return stream;
+    }
+
+    private static void closeAll(AutoCloseable... resources) {
+        for (AutoCloseable r : resources) {
+            if (r != null) {
+                try {
+                    r.close();
+                } catch (Exception e) {
+                    // Nothing more to release.
+                }
+            }
+        }
+    }
+
+    // ---- Envelope ------------------------------------------------------------------------
+
+    /**
+     * Spatial extent of the default geometry and temporal extent of the primary time column,
+     * from Trino statistics when available, otherwise from {@code min}/{@code max} aggregates
+     * (a full scan). Cached for {@link #ENVELOPE_EXPIRY}. Empty for a subset.
+     */
+    @Override
+    public synchronized Optional<Envelope> getEnvelope() throws DataStoreException {
+        if (query != null) return Optional.empty();
+        if (envelope == null || System.nanoTime() - envelopeTime > ENVELOPE_EXPIRY.toNanos()) {
+            envelope = computeEnvelope();
+            envelopeTime = System.nanoTime();
+        }
+        return envelope;
+    }
+
+    private Optional<Envelope> computeEnvelope() throws DataStoreException {
+        final GeometrySource geometry = mapping.primaryGeometry();
+        final String timeColumn = mapping.timeColumn();
+        if (geometry == null && timeColumn == null) return Optional.empty();
+        final String table = mapping.structure().qualifiedName();
+        double[] xy = null;
+        Instant[] t = null;
+        try (Connection c = store.connect(); Statement st = c.createStatement()) {
+            final List<Object[]> stats = new ArrayList<>();
+            try (ResultSet rs = st.executeQuery("SHOW STATS FOR " + table)) {
+                final int n = rs.getMetaData().getColumnCount();
+                while (rs.next()) {
+                    final Object[] row = new Object[n];
+                    for (int i = 0; i < n; i++) row[i] = rs.getObject(i + 1);
+                    stats.add(row);
+                }
+            } catch (SQLException e) {
+                // Statistics unsupported by the connector: fall back to aggregates.
+            }
+            if (geometry instanceof GeometrySource.Point p) {
+                final Optional<String[]> x = statsRange(stats, p.x().name()), y = statsRange(stats, p.y().name());
+                if (x.isPresent() && y.isPresent()) {
+                    xy = new double[] {Double.parseDouble(x.get()[0]), Double.parseDouble(y.get()[0]),
+                                       Double.parseDouble(x.get()[1]), Double.parseDouble(y.get()[1])};
+                }
+            }
+            if (timeColumn != null) {
+                t = statsRange(stats, timeColumn).map(r -> new Instant[] {parseInstant(r[0]), parseInstant(r[1])}).orElse(null);
+            }
+            if (xy == null && geometry != null) {
+                final String g = geometry.sql();
+                try (ResultSet rs = st.executeQuery(SqlBuilder.aggregate(mapping.structure(),
+                        "min(ST_XMin(" + g + ")), min(ST_YMin(" + g + ")), max(ST_XMax(" + g + ")), max(ST_YMax(" + g + "))").text())) {
+                    if (rs.next() && rs.getObject(1) != null) {
+                        xy = new double[] {rs.getDouble(1), rs.getDouble(2), rs.getDouble(3), rs.getDouble(4)};
+                    }
+                }
+            }
+            if (t == null && timeColumn != null) {
+                final String col = quote(timeColumn);
+                try (ResultSet rs = st.executeQuery(SqlBuilder.aggregate(mapping.structure(), "min(" + col + "), max(" + col + ")").text())) {
+                    if (rs.next() && rs.getObject(1) != null) {
+                        t = new Instant[] {instant(rs.getObject(1)), instant(rs.getObject(2))};
+                    }
+                }
+            }
+        } catch (SQLException | RuntimeException e) {
+            throw new DataStoreException("Cannot compute the envelope of " + table + ": " + e.getMessage(), e);
+        }
+        if (xy == null && t == null) return Optional.empty();
+        final GeneralEnvelope env;
+        if (t == null) {
+            env = new GeneralEnvelope(TableMapping.CRS);
+        } else if (xy == null) {
+            env = new GeneralEnvelope(CommonCRS.Temporal.JAVA.crs());
+        } else {
+            try {
+                env = new GeneralEnvelope(CRS.compound(TableMapping.CRS, CommonCRS.Temporal.JAVA.crs()));
+            } catch (Exception e) {
+                throw new DataStoreException(e);
+            }
+        }
+        int dim = 0;
+        if (xy != null) {
+            env.setRange(dim++, xy[0], xy[2]);
+            env.setRange(dim++, xy[1], xy[3]);
+        }
+        if (t != null) env.setRange(dim, t[0].toEpochMilli(), t[1].toEpochMilli());
+        return Optional.of(env);
+    }
+
+    /**
+     * Low and high values of a column in {@code SHOW STATS} rows
+     * ({@code column_name, data_size, distinct_values_count, nulls_fraction, row_count, low_value, high_value}).
+     */
+    static Optional<String[]> statsRange(List<Object[]> rows, String column) {
+        for (Object[] row : rows) {
+            if (row.length >= 7 && column.equals(row[0]) && row[5] != null && row[6] != null) {
+                return Optional.of(new String[] {row[5].toString(), row[6].toString()});
+            }
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * Parses a Trino date or timestamp as printed by {@code SHOW STATS}: {@code 2026-01-02},
+     * {@code 2026-01-02 03:04:05.123} or {@code 2026-01-02 03:04:05.123 UTC}. Without a zone, UTC.
+     */
+    static Instant parseInstant(String text) {
+        final String[] parts = text.trim().split(" ", 3);
+        if (parts.length == 1) return LocalDate.parse(parts[0]).atStartOfDay(ZoneOffset.UTC).toInstant();
+        final LocalDateTime local = LocalDateTime.parse(parts[0] + 'T' + parts[1]);
+        return local.atZone(parts.length == 3 ? ZoneId.of(parts[2]) : ZoneOffset.UTC).toInstant();
+    }
+
+    private static Instant instant(Object value) {
+        if (value instanceof Timestamp ts) return ts.toInstant();
+        if (value instanceof java.sql.Date d) return d.toLocalDate().atStartOfDay(ZoneOffset.UTC).toInstant();
+        if (value instanceof java.time.temporal.TemporalAccessor ta) return Instant.from(ta);
+        return parseInstant(value.toString());
+    }
+}
