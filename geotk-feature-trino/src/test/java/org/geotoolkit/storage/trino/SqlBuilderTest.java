@@ -108,7 +108,30 @@ public class SqlBuilderTest {
     @Test
     public void logical() {
         final var f = ff.or(ff.equal(ff.property("name"), ff.literal("a")), ff.not(ff.isNull(ff.property("id"))));
-        assertEquals(SELECT + " WHERE (\"name\" = ? OR NOT (\"id\" IS NULL))", select(where(f)).text());
+        assertEquals(SELECT + " WHERE (\"name\" = ? OR NOT COALESCE(\"id\" IS NULL, FALSE))", select(where(f)).text());
+    }
+
+    @Test
+    public void notKeepsNullRows() {
+        assertEquals(SELECT + " WHERE NOT COALESCE(\"name\" = ?, FALSE)", select(where(ff.not(ff.equal(ff.property("name"), ff.literal("a"))))).text());
+    }
+
+    @Test
+    public void likeOnNonTextNotPushed() {
+        final Filter<Feature> f = ff.like(ff.property("id"), "4%");
+        assertEquals(f, select(where(f)).residual());
+    }
+
+    @Test
+    public void numberLiteralOnVarcharBoundAsText() {
+        assertEquals(List.of("42"), select(where(ff.equal(ff.property("name"), ff.literal(42)))).params());
+    }
+
+    @Test
+    public void unmappedTypeNotPushed() {
+        final TableStructure table = t("u:uuid");
+        final Filter<Feature> f = ff.equal(ff.property("u"), ff.literal("x"));
+        assertEquals(f, SqlBuilder.select(table, TableMapping.of(table, null, null, null), where(f)).residual());
     }
 
     @Test

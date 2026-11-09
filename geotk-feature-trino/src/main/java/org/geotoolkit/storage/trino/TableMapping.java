@@ -93,7 +93,8 @@ final class TableMapping {
         }
         final FeatureTypeBuilder builder = new FeatureTypeBuilder().setName(structure.table());
         for (Property p : properties) {
-            final AttributeTypeBuilder<?> attribute = builder.addAttribute(p.type).setName(p.name);
+            // Trino columns are nullable, and information_schema nullability is not reliable across connectors.
+            final AttributeTypeBuilder<?> attribute = builder.addAttribute(p.type).setName(p.name).setMinimumOccurs(0);
             if (p.geometry != null) {
                 attribute.setCRS(CRS);
                 if (p.geometry == primaryGeometry) attribute.addRole(AttributeRole.DEFAULT_GEOMETRY);
@@ -182,6 +183,22 @@ final class TableMapping {
             if (p.name.equals(property)) return p.geometry;
         }
         return "sis:geometry".equals(property) ? primaryGeometry : null;
+    }
+
+    /** Names of the geometry properties, in property order. */
+    List<String> geometryNames() {
+        return properties.stream().filter(p -> p.geometry != null).map(Property::name).toList();
+    }
+
+    /**
+     * Whether a property is a Trino character column ({@code varchar} or {@code char}).
+     * Columns of unmapped types are also read as text, but Trino does not compare them with text.
+     */
+    boolean isText(String property) {
+        if ("sis:identifier".equals(property)) property = idColumn;
+        if (property == null || geometry(property) != null) return false;
+        final String type = structure.column(property).map(c -> c.type().toLowerCase(Locale.ROOT)).orElse("");
+        return type.startsWith("varchar") || type.startsWith("char");
     }
 
     /** SQL select items, in property order. */

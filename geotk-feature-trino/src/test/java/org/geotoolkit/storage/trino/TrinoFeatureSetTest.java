@@ -98,6 +98,17 @@ public class TrinoFeatureSetTest {
     }
 
     @Test
+    public void readErrorNamesTableAndGeometryColumns() {
+        final TableMapping m = TableMapping.of(t("id:bigint", "geom_wkt:varchar"), null, null, null);
+        final java.sql.ResultSet failing = (java.sql.ResultSet) java.lang.reflect.Proxy.newProxyInstance(
+                java.sql.ResultSet.class.getClassLoader(), new Class<?>[] {java.sql.ResultSet.class},
+                (p, method, a) -> { throw new java.sql.SQLException("Invalid WKT: POINT(1"); });
+        final RuntimeException e = assertThrows(RuntimeException.class, () -> TrinoFeatureSet.rows(failing, m).count());
+        final String message = e.getCause().getMessage();
+        assertTrue(message, message.contains("\"c\".\"s\".\"t\"") && message.contains("geom_wkt") && message.contains("Invalid WKT"));
+    }
+
+    @Test
     public void postProcessAppliesResidualSortAndPaging() throws Exception {
         final TableMapping m = TableMapping.of(t("id:bigint", "name:varchar"), null, null, null);
         final List<Feature> all = Stream.of(1L, 2L, 3L, 4L, 5L).map(i -> {

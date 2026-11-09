@@ -90,6 +90,14 @@ public class TableMappingTest {
     }
 
     @Test
+    public void attributesAreOptional() {
+        final FeatureType type = TableMapping.of(t("id:bigint", "name:varchar", "geom:geometry"), null, null, null).type();
+        for (String name : List.of("id", "name", "geom")) {
+            assertEquals(name, 0, ((org.opengis.feature.AttributeType<?>) type.getProperty(name)).getMinimumOccurs());
+        }
+    }
+
+    @Test
     public void overrides() {
         final TableMapping m = TableMapping.of(t("key:varchar", "a:date", "b:timestamp(3)", "geom:geometry"), null, "b", "key");
         assertEquals("b", m.timeColumn());

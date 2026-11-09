@@ -218,7 +218,8 @@ final class SqlBuilder {
             parts.add(s.get().isEmpty() ? "TRUE" : s.get());
         }
         final LogicalOperatorName op = l.getOperatorType();
-        if (op == LogicalOperatorName.NOT) return Optional.of("NOT (" + parts.get(0) + ')');
+        // SIS evaluates a predicate on null as false, SQL as unknown: NOT must not drop those rows.
+        if (op == LogicalOperatorName.NOT) return Optional.of("NOT COALESCE(" + parts.get(0) + ", FALSE)");
         return Optional.of('(' + String.join(op == LogicalOperatorName.AND ? " AND " : " OR ", parts) + ')');
     }
 
@@ -239,7 +240,7 @@ final class SqlBuilder {
         }
         final String column = column(property);
         final Object v = literal(value);
-        if (column == null || v == null || mapping.geometry(name(property)) != null) return Optional.empty();
+        if (column == null || v == null) return Optional.empty();
         final Object bound = coerce(v, type(name(property)));
         if (!c.isMatchingCase() && bound instanceof String) {
             return Optional.of("lower(" + column + ") " + sqlOp + " lower(" + param(bound) + ')');
@@ -250,7 +251,7 @@ final class SqlBuilder {
     private Optional<String> like(LikeOperator<?> l) {
         final String column = column(l.getExpressions().get(0));
         final Object pattern = literal(l.getExpressions().get(1));
-        if (column == null || !(pattern instanceof String p)) return Optional.empty();
+        if (column == null || !(pattern instanceof String p) || !mapping.isText(name(l.getExpressions().get(0)))) return Optional.empty();
         final StringBuilder sql = new StringBuilder();
         for (int i = 0; i < p.length(); i++) {
             final char ch = p.charAt(i);
@@ -352,10 +353,15 @@ final class SqlBuilder {
         return e instanceof ValueReference<?, ?> r ? r.getXPath() : null;
     }
 
-    /** Quoted column or SQL expression of a non-geometry property, or {@code null}. */
+    /**
+     * Quoted column of a non-geometry property, or {@code null}. Columns of unmapped Trino types
+     * (read as text but not comparable with text in Trino) are not translated.
+     */
     private String column(Expression<?, ?> e) {
         final String name = name(e);
-        return name == null || mapping.geometry(name) != null ? null : properties.get(name);
+        if (name == null || mapping.geometry(name) != null) return null;
+        if (type(name) == String.class && !mapping.isText(name)) return null;
+        return properties.get(name);
     }
 
     private String column(String name) {
@@ -403,6 +409,7 @@ final class SqlBuilder {
             }
             return s;
         }
+        if (type == String.class && (value instanceof Number || value instanceof Boolean)) return value.toString();
         if (value instanceof Instant i) return Timestamp.from(i);
         if (value instanceof OffsetDateTime o) return Timestamp.from(o.toInstant());
         if (value instanceof ZonedDateTime z) return Timestamp.from(z.toInstant());

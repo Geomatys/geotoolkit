@@ -129,11 +129,18 @@ final class TrinoFeatureSet extends AbstractFeatureSet {
             rs = ps.executeQuery();
         } catch (SQLException e) {
             closeAll(rs, ps, c);
-            throw new DataStoreException("Query on " + mapping.structure().qualifiedName() + " failed: " + e.getMessage(), e);
+            throw new DataStoreException(failure(mapping, e), e);
         }
-        final ResultSet results = rs;
         final AutoCloseable[] resources = {rs, ps, c};
-        final Stream<Feature> stream = StreamSupport.stream(new Spliterators.AbstractSpliterator<Feature>(
+        final Stream<Feature> stream = rows(rs, mapping).onClose(() -> closeAll(resources));
+        return postProcess(stream, sql, query);
+    }
+
+    /**
+     * Streams the features of a result set selected with {@link TableMapping#selectList()}.
+     */
+    static Stream<Feature> rows(ResultSet results, TableMapping mapping) {
+        return StreamSupport.stream(new Spliterators.AbstractSpliterator<Feature>(
                 Long.MAX_VALUE, Spliterator.ORDERED | Spliterator.NONNULL) {
             @Override public boolean tryAdvance(Consumer<? super Feature> action) {
                 try {
@@ -141,11 +148,19 @@ final class TrinoFeatureSet extends AbstractFeatureSet {
                     action.accept(mapping.read(results));
                     return true;
                 } catch (SQLException e) {
-                    throw new BackingStoreException(e);
+                    throw new BackingStoreException(new DataStoreException(failure(mapping, e), e));
                 }
             }
-        }, false).onClose(() -> closeAll(resources));
-        return postProcess(stream, sql, query);
+        }, false);
+    }
+
+    /**
+     * Error message naming the table and its geometry columns: a malformed WKT or WKB is reported
+     * by Trino without naming its column.
+     */
+    private static String failure(TableMapping mapping, SQLException e) {
+        return "Reading " + mapping.structure().qualifiedName() + " failed (geometry columns: "
+                + String.join(", ", mapping.geometryNames()) + "): " + e.getMessage();
     }
 
     /**
