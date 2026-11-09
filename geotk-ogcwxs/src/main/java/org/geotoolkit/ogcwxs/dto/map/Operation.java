@@ -200,7 +200,6 @@ public final class Operation {
         return this;
     }
 
-
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;

@@ -42,6 +42,20 @@ public class CapabilitiesTest {
     }
 
     @Test
+    public void nullAndEmpty() {
+        Layer child = new Layer().name("BlueMarble");
+        Layer root = new Layer().title("unnamed root");
+        root.getLayers().add(child);
+        Capabilities caps = new Capabilities().capability(new Capability().layer(root));
+        assertNull(caps.getLayerFromName(null));
+        assertTrue(caps.getLayerStackFromName(null).isEmpty());
+        Capabilities none = new Capabilities();
+        assertTrue(none.getLayers().isEmpty());
+        assertNull(none.getLayerFromName("x"));
+        assertTrue(none.getLayerStackFromName("x").isEmpty());
+    }
+
+    @Test
     public void serviceExceptionCode() {
         ServiceExceptionReport r = new ServiceExceptionReport();
         r.getExceptions().add(new ServiceExceptionItem().code("CurrentUpdateSequence").message("same"));

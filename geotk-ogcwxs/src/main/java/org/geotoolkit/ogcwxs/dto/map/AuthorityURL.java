@@ -113,7 +113,6 @@ public final class AuthorityURL {
         return this;
     }
 
-
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;

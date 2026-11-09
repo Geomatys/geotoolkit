@@ -241,7 +241,6 @@ public final class Capability {
         return this;
     }
 
-
     private static boolean sameNodes(List<org.w3c.dom.Element> a, List<org.w3c.dom.Element> b) {
         if (a.size() != b.size()) return false;
         for (int i = 0; i < a.size(); i++) {
@@ -249,6 +248,7 @@ public final class Capability {
         }
         return true;
     }
+
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;

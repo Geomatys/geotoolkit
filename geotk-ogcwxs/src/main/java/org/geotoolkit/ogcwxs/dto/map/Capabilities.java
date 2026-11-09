@@ -203,7 +203,6 @@ public final class Capabilities {
         return this;
     }
 
-
     /**
      * Flattens the layer tree depth-first, the root layer included.
      *
@@ -231,8 +230,9 @@ public final class Capabilities {
      * @return the first layer with that name, or {@code null} if absent
      */
     public Layer getLayerFromName(String name) {
+        if (name == null) return null;
         for (Layer layer : getLayers()) {
-            if (Objects.equals(name, layer.getName())) return layer;
+            if (name.equals(layer.getName())) return layer;
         }
         return null;
     }
@@ -245,7 +245,7 @@ public final class Capabilities {
      */
     public List<Layer> getLayerStackFromName(String name) {
         final List<Layer> stack = new ArrayList<>();
-        if (capability != null && capability.getLayer() != null && find(capability.getLayer(), name, stack)) {
+        if (name != null && capability != null && capability.getLayer() != null && find(capability.getLayer(), name, stack)) {
             return stack;
         }
         return new ArrayList<>();
@@ -253,13 +253,14 @@ public final class Capabilities {
 
     private static boolean find(Layer layer, String name, List<Layer> stack) {
         stack.add(layer);
-        if (Objects.equals(name, layer.getName())) return true;
+        if (name.equals(layer.getName())) return true;
         for (Layer child : layer.getLayers()) {
             if (find(child, name, stack)) return true;
         }
         stack.remove(stack.size() - 1);
         return false;
     }
+
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
