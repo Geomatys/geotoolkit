@@ -31,6 +31,8 @@ import org.geotoolkit.ogcwxs.dto.map.Layer;
 import org.geotoolkit.ogcwxs.dto.map.Operation;
 import org.geotoolkit.ogcwxs.dto.map.ResourceURL;
 import org.geotoolkit.ogcwxs.dto.map.Service;
+import org.geotoolkit.ogcwxs.dto.map.ServiceExceptionItem;
+import org.geotoolkit.ogcwxs.dto.map.ServiceExceptionReport;
 import org.geotoolkit.ogcwxs.dto.map.Style;
 import org.w3c.dom.Element;
 import org.w3c.dom.NamedNodeMap;
@@ -108,6 +110,33 @@ abstract class AbstractWMSWriter {
         writer.writeEndElement();
         writer.writeEndDocument();
         writer.flush();
+    }
+
+    /**
+     * Writes a whole service exception report. In 1.3.0 the elements are in the {@code ogc} namespace
+     * (default namespace), in 1.1.1 they have none. A report without version gets the written version.
+     */
+    final void writeExceptionReport(ServiceExceptionReport r) throws XMLStreamException {
+        final String ns = version() == WMSVersion.v130 ? OGC : "";
+        writer.writeStartDocument("UTF-8", "1.0");
+        reportStart(SERVICE_EXCEPTION_REPORT, ns);
+        if (!ns.isEmpty()) writer.writeDefaultNamespace(ns);
+        writer.writeAttribute(VERSION, r.getVersion() != null ? r.getVersion() : version().getCode());
+        for (ServiceExceptionItem e : r.getExceptions()) {
+            reportStart(SERVICE_EXCEPTION, ns);
+            attr(CODE, e.getCode());
+            attr(LOCATOR, e.getLocator());
+            if (e.getMessage() != null) writer.writeCharacters(e.getMessage());
+            end();
+        }
+        end();
+        writer.writeEndDocument();
+        writer.flush();
+    }
+
+    private void reportStart(String name, String ns) throws XMLStreamException {
+        if (ns.isEmpty()) writer.writeStartElement(name);
+        else writer.writeStartElement("", name, ns);
     }
 
     // ---- Low level helpers ----

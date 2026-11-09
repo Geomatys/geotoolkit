@@ -115,7 +115,8 @@ public final class WMSReader implements AutoCloseable {
         } else if (WMS_CAPABILITIES.equals(root)) {
             return new Root(reader, WMSVersion.v130, new WMS130Reader(reader), false);
         } else if (SERVICE_EXCEPTION_REPORT.equals(root)) {
-            return new Root(reader, WMSVersion.fromCode(reader.getAttributeValue(null, VERSION)), null, true);
+            // the delegate is only a carrier of the shared reading code, the namespace is chosen in readExceptionReport()
+            return new Root(reader, WMSVersion.fromCode(reader.getAttributeValue(null, VERSION)), new WMS130Reader(reader), true);
         }
         throw new XMLStreamException("Not a WMS document: " + root, reader.getLocation());
     }
@@ -171,11 +172,17 @@ public final class WMSReader implements AutoCloseable {
      * exception report.
      * </q><i><small><a href="https://portal.ogc.org/files/?artifact_id=14416#page=20">; OGC WMS 1.3.0</a></small></i></blockquote>
      *
+     * <p>The {@code ServiceException} elements are expected in the {@code http://www.opengis.net/ogc} namespace
+     * for a 1.3.0 report and in no namespace for a 1.1.1 report. If the version is unknown, any namespace is accepted.
+     * The message is trimmed.</p>
+     *
      * @return the report
-     * @throws XMLStreamException if the document is not well-formed
+     * @throws XMLStreamException if the document is not well-formed or is not a service exception report
      */
     public ServiceExceptionReport readExceptionReport() throws XMLStreamException {
-        throw new UnsupportedOperationException("Not implemented yet");
+        if (!report) throw new XMLStreamException("Not a service exception report", reader.getLocation());
+        final String ns = version == null ? null : version == WMSVersion.v130 ? OGC : "";
+        return delegate.readExceptionReport(ns);
     }
 
     /** Closes the stream, and the underlying input if it was given to the constructor. */

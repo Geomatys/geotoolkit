@@ -28,11 +28,16 @@ final class WMSTags {
     static final String WMS = "http://www.opengis.net/wms";
     static final String XLINK = "http://www.w3.org/1999/xlink";
     static final String SLD = "http://www.opengis.net/sld";
+    /** Namespace of the WMS 1.3.0 service exception reports. WMS 1.1.1 reports have no namespace. */
+    static final String OGC = "http://www.opengis.net/ogc";
 
     // Roots
     static final String WMS_CAPABILITIES = "WMS_Capabilities";
     static final String WMT_MS_CAPABILITIES = "WMT_MS_Capabilities";
     static final String SERVICE_EXCEPTION_REPORT = "ServiceExceptionReport";
+    static final String SERVICE_EXCEPTION = "ServiceException";
+    static final String CODE = "code";
+    static final String LOCATOR = "locator";
 
     // Elements
     static final String SERVICE = "Service";

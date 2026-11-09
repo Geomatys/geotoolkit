@@ -104,11 +104,14 @@ public final class WMSWriter implements AutoCloseable {
      * exception report.
      * </q><i><small><a href="https://portal.ogc.org/files/?artifact_id=14416#page=20">; OGC WMS 1.3.0</a></small></i></blockquote>
      *
+     * <p>In 1.3.0 the elements are in the {@code http://www.opengis.net/ogc} namespace, in 1.1.1 they have no
+     * namespace. If the report has no version, the written version is used.</p>
+     *
      * @param r the report
      * @throws XMLStreamException if the stream cannot be written
      */
     public void writeExceptionReport(ServiceExceptionReport r) throws XMLStreamException {
-        throw new UnsupportedOperationException("Not implemented yet");
+        delegate.writeExceptionReport(r);
     }
 
     /** Closes the stream, and the underlying output if it was given to the constructor. */

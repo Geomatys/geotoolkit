@@ -32,6 +32,8 @@ import org.geotoolkit.ogcwxs.dto.map.Layer;
 import org.geotoolkit.ogcwxs.dto.map.Operation;
 import org.geotoolkit.ogcwxs.dto.map.ResourceURL;
 import org.geotoolkit.ogcwxs.dto.map.Service;
+import org.geotoolkit.ogcwxs.dto.map.ServiceExceptionItem;
+import org.geotoolkit.ogcwxs.dto.map.ServiceExceptionReport;
 import org.geotoolkit.ogcwxs.dto.map.Style;
 import org.geotoolkit.ogcwxs.dto.map.WMSServiceException;
 import org.w3c.dom.Document;
@@ -277,6 +279,27 @@ abstract class AbstractWMSReader {
     }
 
     // ---- Readers shared by both versions ----
+
+    /**
+     * Reads a {@code ServiceExceptionReport}. The stream is on the root element.
+     *
+     * @param ns namespace of the {@code ServiceException} elements, empty for none, {@code null} for any
+     */
+    final ServiceExceptionReport readExceptionReport(String ns) throws XMLStreamException {
+        ServiceExceptionReport r = new ServiceExceptionReport();
+        r.setVersion(string(VERSION));
+        while (nextChild()) {
+            String u = reader.getNamespaceURI();
+            if (SERVICE_EXCEPTION.equals(reader.getLocalName()) && (ns == null || ns.equals(u == null ? "" : u))) {
+                ServiceExceptionItem e = new ServiceExceptionItem();
+                e.setCode(string(CODE));
+                e.setLocator(string(LOCATOR));
+                e.setMessage(text());
+                r.getExceptions().add(e);
+            } else skipElement();
+        }
+        return r;
+    }
 
     /** Reads a {@code Service} element. Version-specific children go through {@link #readServiceChild}. */
     final Service readService() throws XMLStreamException {

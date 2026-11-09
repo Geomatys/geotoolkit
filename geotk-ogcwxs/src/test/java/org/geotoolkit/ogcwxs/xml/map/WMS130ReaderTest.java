@@ -102,7 +102,7 @@ public final class WMS130ReaderTest {
         }
         try (WMSReader r = new WMSReader(new ByteArrayInputStream("<ServiceExceptionReport version='1.1.1'/>".getBytes(UTF_8)))) {
             assertEquals(WMSVersion.v111, r.getVersion());
-            assertThrows(UnsupportedOperationException.class, r::readCapabilities);   // report branch, not capabilities
+            assertThrows(org.geotoolkit.ogcwxs.dto.map.WMSServiceException.class, r::readCapabilities);   // report branch, not capabilities
         }
     }
 
