@@ -95,4 +95,15 @@ public class ServiceExceptionReportTest {
         ServiceExceptionReport r = reader(SE130.replace("1.3.0", "9.9")).readExceptionReport();
         assertEquals(1, r.getExceptions().size());
     }
+
+    @Test
+    public void exceptionNamespaceIsLenient() throws Exception {
+        for (String xml : new String[] {
+                "<ServiceExceptionReport version='1.3.0'><ServiceException code='C'>m</ServiceException></ServiceExceptionReport>",
+                "<ServiceExceptionReport xmlns='http://www.opengis.net/ogc' version='1.1.1'><ServiceException code='C'>m</ServiceException></ServiceExceptionReport>"}) {
+            WMSServiceException e = assertThrows(WMSServiceException.class, () -> reader(xml).readCapabilities());
+            assertEquals("C", e.getCode());
+            assertEquals("m", e.getReport().getExceptions().get(0).getMessage());
+        }
+    }
 }

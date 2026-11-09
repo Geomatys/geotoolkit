@@ -108,9 +108,23 @@ abstract class AbstractWMSReader {
         }
     }
 
-    /** Reads the text of the current element, trimmed. Returns {@code null} if empty. */
+    /** Reads the text of the current element, trimmed, child elements included without their markup. Returns {@code null} if empty. */
     final String text() throws XMLStreamException {
-        String t = reader.getElementText().trim();
+        StringBuilder sb = new StringBuilder();
+        int depth = 1;
+        while (depth > 0) {
+            switch (reader.next()) {
+                case XMLStreamConstants.START_ELEMENT: depth++; break;
+                case XMLStreamConstants.END_ELEMENT: depth--; break;
+                case XMLStreamConstants.CHARACTERS:
+                case XMLStreamConstants.CDATA:
+                case XMLStreamConstants.SPACE:
+                case XMLStreamConstants.ENTITY_REFERENCE: sb.append(reader.getText()); break;
+                case XMLStreamConstants.END_DOCUMENT: throw new XMLStreamException("Unexpected end of document", reader.getLocation());
+                default: break;
+            }
+        }
+        String t = sb.toString().trim();
         return t.isEmpty() ? null : t;
     }
 
@@ -282,15 +296,13 @@ abstract class AbstractWMSReader {
 
     /**
      * Reads a {@code ServiceExceptionReport}. The stream is on the root element.
-     *
-     * @param ns namespace of the {@code ServiceException} elements, empty for none, {@code null} for any
+     * The {@code ServiceException} children are matched by local name, in any namespace.
      */
-    final ServiceExceptionReport readExceptionReport(String ns) throws XMLStreamException {
+    final ServiceExceptionReport readExceptionReport() throws XMLStreamException {
         ServiceExceptionReport r = new ServiceExceptionReport();
         r.setVersion(string(VERSION));
         while (nextChild()) {
-            String u = reader.getNamespaceURI();
-            if (SERVICE_EXCEPTION.equals(reader.getLocalName()) && (ns == null || ns.equals(u == null ? "" : u))) {
+            if (SERVICE_EXCEPTION.equals(reader.getLocalName())) {
                 ServiceExceptionItem e = new ServiceExceptionItem();
                 e.setCode(string(CODE));
                 e.setLocator(string(LOCATOR));

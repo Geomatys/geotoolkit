@@ -103,6 +103,24 @@ public final class WMSWriterTest {
     }
 
     @Test
+    public void overflowingScaleDenominatorIsOmitted() throws Exception {
+        Layer l = new Layer().name("L").scaleHintMax(Double.MAX_VALUE);
+        Capabilities c = new Capabilities().service(new Service().title("T")).capability(new Capability().layer(l));
+        String xml = write(c, WMSVersion.v130);
+        assertFalse(xml, xml.contains("MaxScaleDenominator"));
+        assertNull(roundTrip(c, WMSVersion.v130).getCapability().getLayer().getMaxScaleDenominator());
+    }
+
+    @Test
+    public void boundingBoxAxisOrderNotConverted() throws Exception {
+        // Pins a documented limitation: values are written as stored, even when the version changes.
+        Layer l = new Layer().name("L");
+        l.getBoundingBoxes().add(new org.geotoolkit.ogcwxs.dto.map.BoundingBox().crs("EPSG:4326").minx(-90.0).miny(-180.0).maxx(90.0).maxy(180.0));
+        Capabilities c = new Capabilities().service(new Service().title("T")).capability(new Capability().layer(l));
+        assertEquals(-90.0, roundTrip(c, WMSVersion.v111).getCapability().getLayer().getBoundingBoxes().get(0).getMinx(), 0);
+    }
+
+    @Test
     public void explicitDenominatorWinsOverScaleHint() throws Exception {
         Layer l = new Layer().name("L").minScaleDenominator(42.0).scaleHintMin(1.0);
         Capabilities c = new Capabilities().service(new Service().title("T")).capability(new Capability().layer(l));

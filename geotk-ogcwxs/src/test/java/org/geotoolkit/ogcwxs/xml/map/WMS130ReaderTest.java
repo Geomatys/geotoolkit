@@ -115,6 +115,32 @@ public final class WMS130ReaderTest {
     }
 
     @Test
+    public void rootNamespaceIsChecked() {
+        assertThrows(javax.xml.stream.XMLStreamException.class, () -> read("<WMS_Capabilities version='1.3.0'/>"));
+        assertThrows(javax.xml.stream.XMLStreamException.class, () -> read("<WMT_MS_Capabilities xmlns='" + NS + "' version='1.1.1'/>"));
+    }
+
+    @Test
+    public void textSkipsChildMarkup() throws Exception {
+        Capabilities c = read("<WMS_Capabilities xmlns='" + NS + "' version='1.3.0'><Service><Abstract>a <b>bold</b> c</Abstract></Service></WMS_Capabilities>");
+        String a = c.getService().getAbstract();
+        assertTrue(a, a.contains("a") && a.contains("c"));
+    }
+
+    @Test
+    public void inputClosedWhenNotWms() {
+        boolean[] closed = new boolean[1];
+        java.io.InputStream in = new ByteArrayInputStream("<html/>".getBytes(UTF_8)) {
+            @Override public void close() throws java.io.IOException {
+                closed[0] = true;
+                super.close();
+            }
+        };
+        assertThrows(javax.xml.stream.XMLStreamException.class, () -> new WMSReader(in));
+        assertTrue(closed[0]);
+    }
+
+    @Test
     public void badNumber() {
         assertThrows(javax.xml.stream.XMLStreamException.class, () -> read("<WMS_Capabilities xmlns='" + NS + "' version='1.3.0'>"
                 + "<Capability><Layer><BoundingBox CRS='CRS:84' minx='abc' miny='2' maxx='3' maxy='4'/></Layer></Capability></WMS_Capabilities>"));

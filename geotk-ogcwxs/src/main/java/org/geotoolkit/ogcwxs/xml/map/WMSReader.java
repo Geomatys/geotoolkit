@@ -83,13 +83,19 @@ public final class WMSReader implements AutoCloseable {
     }
 
     private static Root open(InputStream in) throws XMLStreamException {
-        XMLStreamReader r = inputFactory().createXMLStreamReader(in);
+        XMLStreamReader r = null;
         try {
+            r = inputFactory().createXMLStreamReader(in);
             return detect(r);
         } catch (XMLStreamException | RuntimeException e) {
             try {
-                r.close();
+                if (r != null) r.close();
             } catch (XMLStreamException s) {
+                e.addSuppressed(s);
+            }
+            try {
+                in.close();
+            } catch (IOException s) {
                 e.addSuppressed(s);
             }
             throw e;
@@ -110,9 +116,10 @@ public final class WMSReader implements AutoCloseable {
             reader.next();
         }
         final String root = reader.getLocalName();
-        if (WMT_MS_CAPABILITIES.equals(root)) {
+        final String ns = reader.getNamespaceURI() == null ? "" : reader.getNamespaceURI();
+        if (WMT_MS_CAPABILITIES.equals(root) && ns.isEmpty()) {
             return new Root(reader, WMSVersion.v111, new WMS111Reader(reader), false);
-        } else if (WMS_CAPABILITIES.equals(root)) {
+        } else if (WMS_CAPABILITIES.equals(root) && WMS.equals(ns)) {
             return new Root(reader, WMSVersion.v130, new WMS130Reader(reader), false);
         } else if (SERVICE_EXCEPTION_REPORT.equals(root)) {
             // the delegate is only a carrier of the shared reading code, the namespace is chosen in readExceptionReport()
@@ -172,8 +179,7 @@ public final class WMSReader implements AutoCloseable {
      * exception report.
      * </q><i><small><a href="https://portal.ogc.org/files/?artifact_id=14416#page=20">; OGC WMS 1.3.0</a></small></i></blockquote>
      *
-     * <p>The {@code ServiceException} elements are expected in the {@code http://www.opengis.net/ogc} namespace
-     * for a 1.3.0 report and in no namespace for a 1.1.1 report. If the version is unknown, any namespace is accepted.
+     * <p>The {@code ServiceException} elements are matched by local name, in any namespace.
      * The message is trimmed.</p>
      *
      * @return the report
@@ -181,8 +187,7 @@ public final class WMSReader implements AutoCloseable {
      */
     public ServiceExceptionReport readExceptionReport() throws XMLStreamException {
         if (!report) throw new XMLStreamException("Not a service exception report", reader.getLocation());
-        final String ns = version == null ? null : version == WMSVersion.v130 ? OGC : "";
-        return delegate.readExceptionReport(ns);
+        return delegate.readExceptionReport();
     }
 
     /** Closes the stream, and the underlying input if it was given to the constructor. */

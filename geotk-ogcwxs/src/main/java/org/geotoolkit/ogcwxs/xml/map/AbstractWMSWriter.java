@@ -152,14 +152,14 @@ abstract class AbstractWMSWriter {
 
     /** Writes {@code <name>value</name>}, nothing if the value is {@code null}. */
     final void text(String name, Object value) throws XMLStreamException {
-        if (value == null) return;
+        if (value == null || value instanceof Double d && !Double.isFinite(d)) return;   // never write Infinity/NaN
         start(name);
         writer.writeCharacters(value.toString());
         end();
     }
 
     final void attr(String name, Object value) throws XMLStreamException {
-        if (value != null) writer.writeAttribute(name, value.toString());
+        if (value != null && !(value instanceof Double d && !Double.isFinite(d))) writer.writeAttribute(name, value.toString());
     }
 
     final void flag(String name, Boolean value) throws XMLStreamException {

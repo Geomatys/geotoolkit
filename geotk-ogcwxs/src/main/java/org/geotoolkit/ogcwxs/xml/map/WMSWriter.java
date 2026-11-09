@@ -31,6 +31,11 @@ import org.geotoolkit.ogcwxs.dto.map.ServiceExceptionReport;
  * not {@link Capabilities#getVersion()}, so a document read in one version can be converted to the other.
  * Raw extensions of the capabilities are written only if they were read from the same version.
  *
+ * <p>Bounding box values are written as stored. When a model is written in a version other than the one it was
+ * read from, the boxes of CRSs whose authority axis order is latitude (northing) first, such as {@code EPSG:4326},
+ * are <strong>not</strong> reordered: callers converting between 1.1.1 and 1.3.0 must reorder them.
+ * Non-finite numbers (for example an overflowing scale denominator) are never written.</p>
+ *
  * <blockquote><q>
  * All service metadata shall include a protocol version number and shall comply with the XML DTD or Schema
  * </q><i><small><a href="https://portal.ogc.org/files/?artifact_id=14416#page=10">; OGC WMS 1.3.0</a></small></i></blockquote>
