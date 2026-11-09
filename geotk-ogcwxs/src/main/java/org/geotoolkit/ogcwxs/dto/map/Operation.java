@@ -39,7 +39,6 @@ public final class Operation {
 
     private String name;
     private List<String> formats = new ArrayList<>();
-    // ponytail: first DCPType only, add a list if a server ever declares several
     private String getHref;
     private String postHref;
 
