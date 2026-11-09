@@ -23,7 +23,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.SortedSet;
 import java.util.TimeZone;
 import java.util.logging.Level;
@@ -37,8 +39,10 @@ import org.apache.sis.referencing.internal.shared.GeodeticObjectBuilder;
 import org.apache.sis.measure.Units;
 import org.apache.sis.referencing.CRS;
 import org.apache.sis.referencing.CommonCRS;
+import org.apache.sis.referencing.crs.AbstractCRS;
 import org.apache.sis.referencing.crs.DefaultEngineeringCRS;
 import org.apache.sis.referencing.cs.AbstractCS;
+import org.apache.sis.referencing.cs.AxesConvention;
 import org.apache.sis.referencing.cs.DefaultCoordinateSystemAxis;
 import org.apache.sis.referencing.datum.DefaultEngineeringDatum;
 import org.apache.sis.temporal.LenientDateFormat;
@@ -48,10 +52,13 @@ import org.geotoolkit.coverage.grid.EstimatedGridGeometry;
 import org.geotoolkit.referencing.ReferencingUtilities;
 import org.geotoolkit.temporal.object.ISODateParser;
 import org.geotoolkit.temporal.util.PeriodUtilities;
-import org.geotoolkit.wms.xml.AbstractDimension;
-import org.geotoolkit.wms.xml.AbstractLayer;
-import org.geotoolkit.wms.xml.AbstractWMSCapabilities;
-import org.geotoolkit.wms.xml.Style;
+import org.geotoolkit.ogcwxs.dto.map.BoundingBox;
+import org.geotoolkit.ogcwxs.dto.map.Capabilities;
+import org.geotoolkit.ogcwxs.dto.map.Dimension;
+import org.geotoolkit.ogcwxs.dto.map.GeographicBoundingBox;
+import org.geotoolkit.ogcwxs.dto.map.Layer;
+import org.geotoolkit.ogcwxs.dto.map.Style;
+import org.geotoolkit.ogcwxs.xml.map.WMSVersion;
 import org.opengis.referencing.crs.CoordinateReferenceSystem;
 import org.opengis.referencing.cs.AxisDirection;
 import org.opengis.referencing.cs.CoordinateSystemAxis;
@@ -90,9 +97,9 @@ public final class WMSUtilities {
         ArgumentChecks.ensureNonNull("server", server);
         ArgumentChecks.ensureNonNull("layer name", layername);
 
-        final AbstractLayer[] stack = server.getServiceCapabilities().getLayerStackFromName(layername);
+        final List<Layer> stack = server.getServiceCapabilities().getLayerStackFromName(layername);
 
-        if(stack != null){
+        if(!stack.isEmpty()){
             final String srid = ReferencingUtilities.lookupIdentifier(crs, true);
             if(srid == null){
                 //current crs has no knowned id, we can ask the server for this crs
@@ -100,8 +107,8 @@ public final class WMSUtilities {
             }
 
             //start by the most accurate layer
-            for(int i=stack.length-1; i>=0; i--){
-                for (String str : stack[i].getCRS()) {
+            for(int i=stack.size()-1; i>=0; i--){
+                for (String str : stack.get(i).getCrs()) {
                     if (srid.equalsIgnoreCase(str)) {
                         return true;
                     }
@@ -128,12 +135,12 @@ public final class WMSUtilities {
         ArgumentChecks.ensureNonNull("server", server);
         ArgumentChecks.ensureNonNull("layer name", layername);
 
-        final AbstractLayer[] stack = server.getServiceCapabilities().getLayerStackFromName(layername);
+        final List<Layer> stack = server.getServiceCapabilities().getLayerStackFromName(layername);
 
-        if(stack != null){
+        if(!stack.isEmpty()){
             //start by the most accurate layer
-            for(int i=stack.length-1; i>=0; i--){
-                for (final String srid : stack[i].getCRS()) {
+            for(int i=stack.size()-1; i>=0; i--){
+                for (final String srid : stack.get(i).getCrs()) {
                     //search and return the first crs that we succesfuly parsed.
                     try{
                         CoordinateReferenceSystem crs = CRS.forCode(srid);
@@ -166,11 +173,11 @@ public final class WMSUtilities {
         ArgumentChecks.ensureNonNull("server", server);
         ArgumentChecks.ensureNonNull("layer name", layername);
 
-        final AbstractLayer layer = server.getServiceCapabilities().getLayerFromName(layername);
+        final List<Layer> stack = server.getServiceCapabilities().getLayerStackFromName(layername);
 
-        if(layer != null){
-            for(AbstractDimension dim : layer.getAbstractDimension()){
-                if("time".equalsIgnoreCase(dim.getName())){
+        if(!stack.isEmpty()){
+            for(Dimension dim : resolveDimensions(stack)){
+                if("time".equalsIgnoreCase(dim.getName()) && dim.getValue() != null){
                     //we found the temporal dimension
                     final ISODateParser parser = new ISODateParser();
                     final String[] dates = dim.getValue().split(",");
@@ -215,17 +222,18 @@ public final class WMSUtilities {
         ArgumentChecks.ensureNonNull("server", server);
         ArgumentChecks.ensureNonNull("layer name", layername);
 
-        final AbstractWMSCapabilities capa = server.getServiceCapabilities();
+        final Capabilities capa = server.getServiceCapabilities();
 
-        final AbstractLayer layer = capa.getLayerFromName(layername);
-        if (layer == null) {
+        final List<Layer> stack = capa.getLayerStackFromName(layername);
+        if (stack.isEmpty()) {
             return null;
         }
+        final Layer layer = stack.get(stack.size() - 1);
 
-        GridGeometry layerGrid = layer.getGridGeometry2D();
+        GridGeometry layerGrid = getGridGeometry2D(layer, capa.getVersion());
 
-        final List<AbstractDimension> dimensions = (List<AbstractDimension>) layer.getDimension();
-        if (!dimensions.isEmpty()) {
+        final List<Dimension> dimensions = resolveDimensions(stack);
+        if (layerGrid != null && !dimensions.isEmpty()) {
             final CoordinateReferenceSystem envCRS = layerGrid.getCoordinateReferenceSystem();
             final List<CoordinateReferenceSystem> dimensionsCRS = new ArrayList<CoordinateReferenceSystem>();
             dimensionsCRS.add(envCRS);
@@ -238,7 +246,7 @@ public final class WMSUtilities {
             upper.add(layerEnvelope.getMaximum(0));
             upper.add(layerEnvelope.getMaximum(1));
 
-            for (final AbstractDimension dim : dimensions) {
+            for (final Dimension dim : dimensions) {
 
                 CoordinateReferenceSystem dimCRS = null;
                 final String dimName = dim.getName();
@@ -372,16 +380,97 @@ public final class WMSUtilities {
      * @param server web map server
      * @param layername wms layer name
      */
-    public static List<? extends Style> findStyleCandidates(final WebMapClient server,
+    public static List<Style> findStyleCandidates(final WebMapClient server,
             final String layername) throws CapabilitiesException{
         ArgumentChecks.ensureNonNull("server", server);
         ArgumentChecks.ensureNonNull("layer name", layername);
 
-        final AbstractLayer layer = server.getServiceCapabilities().getLayerFromName(layername);
+        final Layer layer = server.getServiceCapabilities().getLayerFromName(layername);
          if(layer != null){
-            return layer.getStyle();
+            return layer.getStyles();
         }
         return Collections.emptyList();
+    }
+
+    /**
+     * Computes the 2D grid geometry of a layer from its first bounding box, or from its geographic
+     * bounding box if it has none. The bounding box numbers are placed on the CRS axes according
+     * to the version of the capabilities document. In WMS 1.1.1, x is always the longitude:
+     *
+     * <blockquote><q>
+     * When the SRS is a Platte Carrée projection of longitude and latitude coordinates, X refers to the
+     * longitudinal axis and Y to the latitudinal axis.
+     * </q><i><small><a href="https://portal.ogc.org/files/?artifact_id=1081&format=pdf#page=29">; OGC WMS 1.1.1</a></small></i></blockquote>
+     *
+     * In WMS 1.3.0, the CRS axis order is used:
+     *
+     * <blockquote><q>
+     * minx, miny, maxx, maxy indicate the limits of the bounding box using the axis units and order of the
+     * specified CRS.
+     * </q><i><small><a href="https://portal.ogc.org/files/?artifact_id=14416#page=26">; OGC WMS 1.3.0</a></small></i></blockquote>
+     * <br>
+     * <ul>
+     *   <li>1.1.1: the CRS is made {@linkplain AxesConvention#RIGHT_HANDED right-handed} (longitude first for EPSG:4326).</li>
+     *   <li>1.3.0 or unknown version: the CRS is used as defined by its authority.</li>
+     *   <li>If the bounding box has both {@code resx} and {@code resy}, an {@link EstimatedGridGeometry} is returned.</li>
+     * </ul>
+     *
+     * @param layer the layer, bounding boxes are not inherited from parent layers
+     * @param version version of the capabilities document the layer comes from, may be {@code null}
+     * @return the grid geometry, or {@code null} if the layer has no bounding box or its CRS is unknown
+     */
+    public static GridGeometry getGridGeometry2D(final Layer layer, final WMSVersion version) {
+        ArgumentChecks.ensureNonNull("layer", layer);
+        if (layer.getBoundingBoxes().isEmpty()) {
+            final GeographicBoundingBox bbox = layer.getGeographicBoundingBox();
+            if (bbox != null) {
+                final GeneralEnvelope env = new GeneralEnvelope(CommonCRS.WGS84.normalizedGeographic());
+                env.setRange(0, bbox.getWestBoundLongitude(), bbox.getEastBoundLongitude());
+                env.setRange(1, bbox.getSouthBoundLatitude(), bbox.getNorthBoundLatitude());
+                return new GridGeometry(null, env, GridOrientation.HOMOTHETY);
+            }
+            return null;
+        }
+
+        final BoundingBox bbox = layer.getBoundingBoxes().get(0);
+        try {
+            CoordinateReferenceSystem crs = CRS.forCode(bbox.getCrs());
+            if (version == WMSVersion.v111) {
+                crs = AbstractCRS.castOrCopy(crs).forConvention(AxesConvention.RIGHT_HANDED);
+            }
+            final GeneralEnvelope env = new GeneralEnvelope(crs);
+            env.setRange(0, bbox.getMinx(), bbox.getMaxx());
+            env.setRange(1, bbox.getMiny(), bbox.getMaxy());
+            final Double resx = bbox.getResx();
+            final Double resy = bbox.getResy();
+            if (resx != null && resy != null) {
+                return new EstimatedGridGeometry(env, new double[]{resx, resy});
+            }
+            return new GridGeometry(null, env, GridOrientation.HOMOTHETY);
+        } catch (FactoryException e) {
+            LOGGER.warning(e.getMessage());
+        }
+        return null;
+    }
+
+    /**
+     * Merges the dimensions of a layer stack: for each dimension name, the value and the unit symbol
+     * come from the deepest layer that defines them. This covers WMS 1.1.1 where a child layer may
+     * only give the {@code Extent} of a {@code Dimension} declared by its parent.
+     *
+     * @param stack layers from the root to the target layer
+     */
+    private static List<Dimension> resolveDimensions(final List<Layer> stack) {
+        final Map<String, Dimension> merged = new LinkedHashMap<>();
+        for (final Layer layer : stack) {
+            for (final Dimension dim : layer.getDimensions()) {
+                if (dim.getName() == null) continue;
+                final Dimension m = merged.computeIfAbsent(dim.getName(), n -> new Dimension().name(n));
+                if (dim.getValue() != null) m.value(dim.getValue());
+                if (dim.getUnitSymbol() != null) m.unitSymbol(dim.getUnitSymbol());
+            }
+        }
+        return new ArrayList<>(merged.values());
     }
 
 }

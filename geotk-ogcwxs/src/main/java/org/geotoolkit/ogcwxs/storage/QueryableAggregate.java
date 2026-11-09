@@ -30,7 +30,7 @@ import org.apache.sis.storage.GridCoverageResource;
 import org.apache.sis.storage.event.StoreEvent;
 import org.apache.sis.storage.event.StoreListener;
 import org.apache.sis.util.iso.Names;
-import org.geotoolkit.wms.xml.AbstractLayer;
+import org.geotoolkit.ogcwxs.dto.map.Layer;
 import org.opengis.geometry.Envelope;
 
 /**
@@ -39,12 +39,12 @@ import org.opengis.geometry.Envelope;
  */
 public class QueryableAggregate extends WMSAggregate implements GridCoverageResource, StoreResource {
 
-    final AbstractLayer layer;
+    final Layer layer;
     final WMSResource queryableResource;
 
     final NamedIdentifier name;
 
-    public QueryableAggregate(final WebMapClient client, final AbstractLayer layer) throws DataStoreException {
+    public QueryableAggregate(final WebMapClient client, final Layer layer) throws DataStoreException {
         super(client, layer);
         if (layer.getName() == null) {
             throw new DataStoreException("Cannot create a queryable resource over an unnamed layer.");
