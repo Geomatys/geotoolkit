@@ -16,17 +16,19 @@
  */
 package org.geotoolkit.ogcwxs.xml.map;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import javax.xml.XMLConstants;
 import javax.xml.stream.XMLStreamException;
 import javax.xml.stream.XMLStreamWriter;
+import org.apache.sis.referencing.internal.shared.AxisDirections;
 import org.geotoolkit.ogcwxs.dto.map.Attribution;
 import org.geotoolkit.ogcwxs.dto.map.AuthorityURL;
 import org.geotoolkit.ogcwxs.dto.map.BoundingBox;
 import org.geotoolkit.ogcwxs.dto.map.Capabilities;
 import org.geotoolkit.ogcwxs.dto.map.Capability;
 import org.geotoolkit.ogcwxs.dto.map.ContactInformation;
-import org.geotoolkit.ogcwxs.dto.map.Identifier;
-import org.geotoolkit.ogcwxs.dto.map.Keyword;
 import org.geotoolkit.ogcwxs.dto.map.Layer;
 import org.geotoolkit.ogcwxs.dto.map.Operation;
 import org.geotoolkit.ogcwxs.dto.map.ResourceURL;
@@ -34,6 +36,12 @@ import org.geotoolkit.ogcwxs.dto.map.Service;
 import org.geotoolkit.ogcwxs.dto.map.ServiceExceptionItem;
 import org.geotoolkit.ogcwxs.dto.map.ServiceExceptionReport;
 import org.geotoolkit.ogcwxs.dto.map.Style;
+import org.opengis.metadata.Identifier;
+import org.opengis.metadata.citation.Citation;
+import org.opengis.metadata.identification.Keywords;
+import org.opengis.referencing.cs.AxisDirection;
+import org.opengis.util.FactoryException;
+import org.opengis.util.InternationalString;
 import org.w3c.dom.Element;
 import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.Node;
@@ -45,8 +53,8 @@ import static org.geotoolkit.ogcwxs.xml.map.WMSTags.*;
  * {@link AbstractWMSReader}: {@link #writeRoot}, {@link #writeServiceExtras}, {@link #startOperation},
  * {@link #writeLayerHead}, {@link #writeDimensions}, {@link #writeScale} and {@link #crsAttribute}.
  *
- * <p>Scalar properties that are {@code null} are omitted. List entries are always written, so a
- * {@link Keyword} without value gives an empty {@code <Keyword/>}.</p>
+ * <p>Scalar properties that are {@code null} are omitted. List entries are always written, so an
+ * empty keyword gives an empty {@code <Keyword/>}.</p>
  *
  * <blockquote><q>
  * All service metadata shall include a protocol version number and shall comply with the XML DTD or Schema
@@ -67,6 +75,12 @@ abstract class AbstractWMSWriter {
     /** Prefix and namespace of the elements of this version; empty for no namespace. */
     private final String prefix;
     private final String namespace;
+
+    /** Whether the document is written in a version other than the one it was read from. */
+    private boolean converting;
+
+    /** Per CRS code, whether its first axis is north or south. Cache for the document being written. */
+    private final Map<String, Boolean> northFirst = new HashMap<>();
 
     AbstractWMSWriter(XMLStreamWriter writer, String prefix, String namespace) {
         this.writer = writer;
@@ -103,6 +117,9 @@ abstract class AbstractWMSWriter {
 
     /** Writes the whole document. */
     final void writeCapabilities(Capabilities c) throws XMLStreamException {
+        final WMSVersion read = c.getVersion();
+        converting = read != null && read != WMSVersion.auto && read != version();
+        northFirst.clear();
         writer.writeStartDocument("UTF-8", "1.0");
         writeRoot(c);
         if (c.getService() != null) writeService(c.getService());
@@ -225,9 +242,15 @@ abstract class AbstractWMSWriter {
         for (BoundingBox b : l.getBoundingBoxes()) {
             start(BOUNDING_BOX);
             attr(crsAttribute(), b.getCrs());
-            box(b.getMinx(), b.getMiny(), b.getMaxx(), b.getMaxy());
-            attr(RESX, b.getResx());
-            attr(RESY, b.getResy());
+            if (swapAxes(b.getCrs())) {
+                box(b.getMiny(), b.getMinx(), b.getMaxy(), b.getMaxx());
+                attr(RESX, b.getResy());
+                attr(RESY, b.getResx());
+            } else {
+                box(b.getMinx(), b.getMiny(), b.getMaxx(), b.getMaxy());
+                attr(RESX, b.getResx());
+                attr(RESY, b.getResy());
+            }
             end();
         }
         writeDimensions(l);
@@ -240,8 +263,8 @@ abstract class AbstractWMSWriter {
         }
         for (Identifier i : l.getIdentifiers()) {
             start(IDENTIFIER);
-            attr(AUTHORITY, i.getAuthority());
-            if (i.getValue() != null) writer.writeCharacters(i.getValue());
+            attr(AUTHORITY, i.getCodeSpace());
+            if (i.getCode() != null) writer.writeCharacters(i.getCode());
             end();
         }
         for (ResourceURL r : l.getMetadataURLs()) writeResourceURL(METADATA_URL, r);
@@ -253,14 +276,36 @@ abstract class AbstractWMSWriter {
         end();
     }
 
-    private void writeKeywordList(java.util.List<Keyword> keywords) throws XMLStreamException {
-        if (keywords.isEmpty()) return;
+    /**
+     * Whether the numbers of a bounding box must be swapped: the version changes and the first axis of the CRS
+     * is north or south (latitude first in 1.3.0, longitude first in 1.1.1). An unresolved CRS is not swapped.
+     */
+    private boolean swapAxes(String code) {
+        return converting && code != null && northFirst.computeIfAbsent(code, AbstractWMSWriter::isNorthFirst);
+    }
+
+    private static boolean isNorthFirst(String code) {
+        try {
+            AxisDirection d = org.apache.sis.referencing.CRS.forCode(code).getCoordinateSystem().getAxis(0).getDirection();
+            return AxisDirections.isColinear(d, AxisDirection.NORTH);
+        } catch (FactoryException e) {
+            return false;
+        }
+    }
+
+    /** Flattens the groups, one {@code <Keyword>} per keyword. The vocabulary is written in 1.3.0 only (not in the 1.1.1 DTD). */
+    private void writeKeywordList(List<Keywords> groups) throws XMLStreamException {
+        if (groups.isEmpty()) return;
         start(KEYWORD_LIST);
-        for (Keyword k : keywords) {
-            start(KEYWORD);
-            attr(VOCABULARY, k.getVocabulary());
-            if (k.getValue() != null) writer.writeCharacters(k.getValue());
-            end();
+        for (Keywords g : groups) {
+            final Citation thesaurus = g.getThesaurusName();
+            final InternationalString vocabulary = version() == WMSVersion.v130 && thesaurus != null ? thesaurus.getTitle() : null;
+            for (InternationalString k : g.getKeywords()) {
+                start(KEYWORD);
+                attr(VOCABULARY, vocabulary);
+                if (k != null) writer.writeCharacters(k.toString());
+                end();
+            }
         }
         end();
     }

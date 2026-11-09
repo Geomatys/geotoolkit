@@ -19,6 +19,7 @@ package org.geotoolkit.ogcwxs.dto.map;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import org.opengis.metadata.identification.Keywords;
 
 /**
  * The {@code <Service>} element, general metadata of the server.
@@ -46,7 +47,7 @@ public final class Service {
     private String name;
     private String title;
     private String abstractText;
-    private List<Keyword> keywords = new ArrayList<>();
+    private List<Keywords> keywords = new ArrayList<>();
     private String onlineResource;
     private ContactInformation contactInformation;
     private String fees;
@@ -177,7 +178,7 @@ public final class Service {
      * @return the value of {@code keywords}
      * @see #keywords(List)
      */
-    public List<Keyword> getKeywords() {
+    public List<Keywords> getKeywords() {
         return keywords;
     }
 
@@ -187,7 +188,7 @@ public final class Service {
      * @param keywords the value to set
      * @see #keywords(List)
      */
-    public void setKeywords(List<Keyword> keywords) {
+    public void setKeywords(List<Keywords> keywords) {
         this.keywords = keywords == null ? new ArrayList<>() : keywords;
     }
 
@@ -198,13 +199,18 @@ public final class Service {
      * A list of keywords or keyword phrases describing the server as a whole should be included to help
      * catalogue searching.
      * </q><i><small><a href="https://portal.ogc.org/files/?artifact_id=14416#page=23">; OGC WMS 1.3.0</a></small></i></blockquote>
+     * <br>
+     * <ul>
+     * <li>One {@link Keywords} per distinct {@code vocabulary}, in order of first appearance; the vocabulary is the
+     *     title of the {@linkplain Keywords#getThesaurusName() thesaurus name}, {@code null} if absent.</li>
+     * </ul>
      *
      * @param keywords the value to set
      * @return this instance
      * @see #getKeywords()
      * @see #setKeywords(List)
      */
-    public Service keywords(List<Keyword> keywords) {
+    public Service keywords(List<Keywords> keywords) {
         setKeywords(keywords);
         return this;
     }

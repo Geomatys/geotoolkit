@@ -51,6 +51,7 @@ public final class WMS111ReaderTest {
         Layer bm = c.getLayerFromName("BlueMarble");
         assertEquals("EPSG:4326", bm.getCrs().get(0));
         assertEquals(-77.01047999972037, bm.getGeographicBoundingBox().getSouthBoundLatitude(), 0);
+        assertEquals(180, bm.getGeographicBoundingBox().getEastBoundLongitude(), 0);   // 180.00000000000225 clamped, not normalized to -180
         assertEquals("EPSG:4326", bm.getBoundingBoxes().get(0).getCrs());
         assertEquals(3, bm.getDimensions().size());
         Dimension elev = bm.getDimensions().get(1);

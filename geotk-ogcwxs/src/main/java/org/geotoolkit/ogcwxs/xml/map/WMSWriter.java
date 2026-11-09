@@ -31,9 +31,11 @@ import org.geotoolkit.ogcwxs.dto.map.ServiceExceptionReport;
  * not {@link Capabilities#getVersion()}, so a document read in one version can be converted to the other.
  * Raw extensions of the capabilities are written only if they were read from the same version.
  *
- * <p>Bounding box values are written as stored. When a model is written in a version other than the one it was
- * read from, the boxes of CRSs whose authority axis order is latitude (northing) first, such as {@code EPSG:4326},
- * are <strong>not</strong> reordered: callers converting between 1.1.1 and 1.3.0 must reorder them.
+ * <p>Bounding box values are written as stored, except when the model is written in a version other than
+ * {@link Capabilities#getVersion()}: the boxes of CRSs whose first axis is north or south, such as
+ * {@code EPSG:4326}, then get {@code minx}/{@code miny}, {@code maxx}/{@code maxy} and {@code resx}/{@code resy}
+ * swapped, since 1.1.1 puts the longitude first and 1.3.0 follows the CRS axis order. Boxes whose CRS cannot be
+ * resolved, or of a model without version, are written as stored.
  * Non-finite numbers (for example an overflowing scale denominator) are never written.</p>
  *
  * <blockquote><q>

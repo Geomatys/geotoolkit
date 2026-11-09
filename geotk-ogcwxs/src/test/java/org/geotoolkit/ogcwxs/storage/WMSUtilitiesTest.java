@@ -16,10 +16,10 @@
  */
 package org.geotoolkit.ogcwxs.storage;
 
+import org.apache.sis.metadata.iso.extent.DefaultGeographicBoundingBox;
 import org.apache.sis.referencing.internal.shared.AxisDirections;
 import org.geotoolkit.ogcwxs.dto.map.BoundingBox;
 import org.geotoolkit.ogcwxs.dto.map.Capabilities;
-import org.geotoolkit.ogcwxs.dto.map.GeographicBoundingBox;
 import org.geotoolkit.ogcwxs.dto.map.Layer;
 import org.geotoolkit.ogcwxs.xml.map.WMSReader;
 import org.geotoolkit.ogcwxs.xml.map.WMSVersion;
@@ -57,8 +57,7 @@ public final class WMSUtilitiesTest {
 
     @Test
     public void geographicFallback() throws Exception {
-        Layer l = new Layer().geographicBoundingBox(new GeographicBoundingBox()
-            .westBoundLongitude(-10).eastBoundLongitude(10).southBoundLatitude(-5).northBoundLatitude(5));
+        Layer l = new Layer().geographicBoundingBox(new DefaultGeographicBoundingBox(-10, 10, -5, 5));
         Envelope env = WMSUtilities.getGridGeometry2D(l, WMSVersion.v130).getEnvelope();
         assertEquals(-10, env.getMinimum(0), 0);
     }

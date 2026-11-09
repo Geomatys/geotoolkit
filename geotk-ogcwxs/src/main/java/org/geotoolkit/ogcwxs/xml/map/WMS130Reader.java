@@ -18,11 +18,11 @@ package org.geotoolkit.ogcwxs.xml.map;
 
 import javax.xml.stream.XMLStreamException;
 import javax.xml.stream.XMLStreamReader;
+import org.apache.sis.metadata.iso.extent.DefaultGeographicBoundingBox;
 import org.geotoolkit.ogcwxs.dto.map.BoundingBox;
 import org.geotoolkit.ogcwxs.dto.map.Capabilities;
 import org.geotoolkit.ogcwxs.dto.map.Capability;
 import org.geotoolkit.ogcwxs.dto.map.Dimension;
-import org.geotoolkit.ogcwxs.dto.map.GeographicBoundingBox;
 import org.geotoolkit.ogcwxs.dto.map.Layer;
 import org.geotoolkit.ogcwxs.dto.map.Service;
 import org.geotoolkit.ogcwxs.dto.map.WMSServiceException;
@@ -94,11 +94,11 @@ final class WMS130Reader extends AbstractWMSReader {
         return Double.isNaN(d) ? null : d;
     }
 
-    private GeographicBoundingBox readGeographicBoundingBox() throws XMLStreamException {
-        GeographicBoundingBox g = new GeographicBoundingBox();
+    private DefaultGeographicBoundingBox readGeographicBoundingBox() throws XMLStreamException {
+        DefaultGeographicBoundingBox g = new DefaultGeographicBoundingBox();
         while (nextChild()) {
-            if (is(WEST_BOUND_LONGITUDE)) g.setWestBoundLongitude(doubleText());
-            else if (is(EAST_BOUND_LONGITUDE)) g.setEastBoundLongitude(doubleText());
+            if (is(WEST_BOUND_LONGITUDE)) g.setWestBoundLongitude(longitude(doubleText()));
+            else if (is(EAST_BOUND_LONGITUDE)) g.setEastBoundLongitude(longitude(doubleText()));
             else if (is(SOUTH_BOUND_LATITUDE)) g.setSouthBoundLatitude(doubleText());
             else if (is(NORTH_BOUND_LATITUDE)) g.setNorthBoundLatitude(doubleText());
             else skipElement();

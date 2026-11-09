@@ -19,6 +19,9 @@ package org.geotoolkit.ogcwxs.dto.map;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import org.opengis.metadata.Identifier;
+import org.opengis.metadata.extent.GeographicBoundingBox;
+import org.opengis.metadata.identification.Keywords;
 
 /**
  * A {@code <Layer>} element, with its nested layers.
@@ -70,7 +73,7 @@ public final class Layer {
     private String name;
     private String title;
     private String abstractText;
-    private List<Keyword> keywords = new ArrayList<>();
+    private List<Keywords> keywords = new ArrayList<>();
     private List<String> crs = new ArrayList<>();
     private GeographicBoundingBox geographicBoundingBox;
     private List<BoundingBox> boundingBoxes = new ArrayList<>();
@@ -466,7 +469,7 @@ public final class Layer {
      * @return the value of {@code keywords}
      * @see #keywords(List)
      */
-    public List<Keyword> getKeywords() {
+    public List<Keywords> getKeywords() {
         return keywords;
     }
 
@@ -476,7 +479,7 @@ public final class Layer {
      * @param keywords the value to set
      * @see #keywords(List)
      */
-    public void setKeywords(List<Keyword> keywords) {
+    public void setKeywords(List<Keywords> keywords) {
         this.keywords = keywords == null ? new ArrayList<>() : keywords;
     }
 
@@ -489,6 +492,8 @@ public final class Layer {
      * <br>
      * <ul>
      * <li>Not inherited by child layers.</li>
+     * <li>One {@link Keywords} per distinct {@code vocabulary}, in order of first appearance; the vocabulary is the
+     *     title of the {@linkplain Keywords#getThesaurusName() thesaurus name}, {@code null} if absent.</li>
      * </ul>
      *
      * @param keywords the value to set
@@ -496,7 +501,7 @@ public final class Layer {
      * @see #getKeywords()
      * @see #setKeywords(List)
      */
-    public Layer keywords(List<Keyword> keywords) {
+    public Layer keywords(List<Keywords> keywords) {
         setKeywords(keywords);
         return this;
     }
@@ -577,6 +582,7 @@ public final class Layer {
      * <br>
      * <ul>
      * <li>Called {@code LatLonBoundingBox} in WMS 1.1.1.</li>
+     * <li>Read as a SIS {@code DefaultGeographicBoundingBox}, a missing bound is {@code NaN}.</li>
      * </ul>
      *
      * @param geographicBoundingBox the value to set
@@ -777,6 +783,8 @@ public final class Layer {
      * <br>
      * <ul>
      * <li>Not inherited by child layers.</li>
+     * <li>The {@code authority} attribute is the {@linkplain Identifier#getCodeSpace() code space},
+     *     the text is the {@linkplain Identifier#getCode() code}.</li>
      * </ul>
      * <pre>
      * &lt;AuthorityURL name="gcmd"&gt;&lt;OnlineResource xlink:href="some_url" ... /&gt;&lt;/AuthorityURL&gt;

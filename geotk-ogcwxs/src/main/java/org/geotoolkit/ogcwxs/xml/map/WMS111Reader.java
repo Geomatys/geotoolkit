@@ -18,11 +18,11 @@ package org.geotoolkit.ogcwxs.xml.map;
 
 import javax.xml.stream.XMLStreamException;
 import javax.xml.stream.XMLStreamReader;
+import org.apache.sis.metadata.iso.extent.DefaultGeographicBoundingBox;
 import org.geotoolkit.ogcwxs.dto.map.BoundingBox;
 import org.geotoolkit.ogcwxs.dto.map.Capabilities;
 import org.geotoolkit.ogcwxs.dto.map.Capability;
 import org.geotoolkit.ogcwxs.dto.map.Dimension;
-import org.geotoolkit.ogcwxs.dto.map.GeographicBoundingBox;
 import org.geotoolkit.ogcwxs.dto.map.Layer;
 import org.geotoolkit.ogcwxs.dto.map.Service;
 import org.geotoolkit.ogcwxs.dto.map.WMSServiceException;
@@ -93,11 +93,11 @@ final class WMS111Reader extends AbstractWMSReader {
         return true;
     }
 
-    private GeographicBoundingBox readLatLonBoundingBox() throws XMLStreamException {
-        GeographicBoundingBox g = new GeographicBoundingBox();
-        g.setWestBoundLongitude(dblOrNaN(MINX));
+    private DefaultGeographicBoundingBox readLatLonBoundingBox() throws XMLStreamException {
+        DefaultGeographicBoundingBox g = new DefaultGeographicBoundingBox();
+        g.setWestBoundLongitude(longitude(dblOrNaN(MINX)));
         g.setSouthBoundLatitude(dblOrNaN(MINY));
-        g.setEastBoundLongitude(dblOrNaN(MAXX));
+        g.setEastBoundLongitude(longitude(dblOrNaN(MAXX)));
         g.setNorthBoundLatitude(dblOrNaN(MAXY));
         skipElement();
         return g;

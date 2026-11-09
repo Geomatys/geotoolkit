@@ -25,6 +25,8 @@ import org.geotoolkit.ogcwxs.dto.map.Dimension;
 import org.geotoolkit.ogcwxs.dto.map.Layer;
 import org.geotoolkit.ogcwxs.dto.map.Operation;
 import org.junit.Test;
+import org.opengis.metadata.Identifier;
+import org.opengis.metadata.identification.Keywords;
 import static org.junit.Assert.*;
 
 /**
@@ -172,5 +174,34 @@ public final class WMS130ReaderTest {
         assertEquals("urn:x", child.getNamespaceURI());
         assertEquals("urn:x", child.getAttributeNS("http://www.w3.org/2000/xmlns/", "x"));
         assertEquals("1", child.getAttributeNS("urn:x", "a"));
+    }
+
+    /** Keywords are grouped by vocabulary, groups in order of first appearance, keywords in document order. */
+    @Test
+    public void keywordsGroupedByVocabulary() throws Exception {
+        Capabilities c = read("<WMS_Capabilities xmlns='" + NS + "' version='1.3.0'><Service><Title>T</Title><KeywordList>"
+                + "<Keyword vocabulary='A'>a1</Keyword><Keyword>n1</Keyword><Keyword vocabulary='B'>b1</Keyword>"
+                + "<Keyword vocabulary='A'>a2</Keyword><Keyword/></KeywordList></Service></WMS_Capabilities>");
+        List<Keywords> groups = c.getService().getKeywords();
+        assertEquals(3, groups.size());
+        assertEquals("A", groups.get(0).getThesaurusName().getTitle().toString());
+        assertEquals(List.of("a1", "a2"), strings(groups.get(0)));
+        assertNull(groups.get(1).getThesaurusName());
+        assertEquals(List.of("n1", ""), strings(groups.get(1)));
+        assertEquals("B", groups.get(2).getThesaurusName().getTitle().toString());
+        assertEquals(List.of("b1"), strings(groups.get(2)));
+    }
+
+    static List<String> strings(Keywords k) {
+        return k.getKeywords().stream().map(Object::toString).toList();
+    }
+
+    @Test
+    public void identifierCodeSpaceAndCode() throws Exception {
+        Capabilities c = read("<WMS_Capabilities xmlns='" + NS + "' version='1.3.0'><Capability><Request/><Exception/>"
+                + "<Layer><Name>L</Name><Identifier authority='gcmd'>id_value</Identifier></Layer></Capability></WMS_Capabilities>");
+        Identifier id = c.getCapability().getLayer().getIdentifiers().get(0);
+        assertEquals("gcmd", id.getCodeSpace());
+        assertEquals("id_value", id.getCode());
     }
 }

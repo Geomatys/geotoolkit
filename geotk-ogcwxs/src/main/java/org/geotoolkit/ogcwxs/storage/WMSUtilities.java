@@ -39,7 +39,6 @@ import org.apache.sis.referencing.internal.shared.GeodeticObjectBuilder;
 import org.apache.sis.measure.Units;
 import org.apache.sis.referencing.CRS;
 import org.apache.sis.referencing.CommonCRS;
-import org.apache.sis.referencing.crs.AbstractCRS;
 import org.apache.sis.referencing.crs.DefaultEngineeringCRS;
 import org.apache.sis.referencing.cs.AbstractCS;
 import org.apache.sis.referencing.cs.AxesConvention;
@@ -55,10 +54,11 @@ import org.geotoolkit.temporal.util.PeriodUtilities;
 import org.geotoolkit.ogcwxs.dto.map.BoundingBox;
 import org.geotoolkit.ogcwxs.dto.map.Capabilities;
 import org.geotoolkit.ogcwxs.dto.map.Dimension;
-import org.geotoolkit.ogcwxs.dto.map.GeographicBoundingBox;
 import org.geotoolkit.ogcwxs.dto.map.Layer;
 import org.geotoolkit.ogcwxs.dto.map.Style;
 import org.geotoolkit.ogcwxs.xml.map.WMSVersion;
+import org.opengis.geometry.Envelope;
+import org.opengis.metadata.extent.GeographicBoundingBox;
 import org.opengis.referencing.crs.CoordinateReferenceSystem;
 import org.opengis.referencing.cs.AxisDirection;
 import org.opengis.referencing.cs.CoordinateSystemAxis;
@@ -433,24 +433,17 @@ public final class WMSUtilities {
         }
 
         final BoundingBox bbox = layer.getBoundingBoxes().get(0);
-        try {
-            CoordinateReferenceSystem crs = CRS.forCode(bbox.getCrs());
-            if (version == WMSVersion.v111) {
-                crs = AbstractCRS.castOrCopy(crs).forConvention(AxesConvention.RIGHT_HANDED);
-            }
-            final GeneralEnvelope env = new GeneralEnvelope(crs);
-            env.setRange(0, bbox.getMinx(), bbox.getMaxx());
-            env.setRange(1, bbox.getMiny(), bbox.getMaxy());
-            final Double resx = bbox.getResx();
-            final Double resy = bbox.getResy();
-            if (resx != null && resy != null) {
-                return new EstimatedGridGeometry(env, new double[]{resx, resy});
-            }
-            return new GridGeometry(null, env, GridOrientation.HOMOTHETY);
-        } catch (FactoryException e) {
-            LOGGER.warning(e.getMessage());
+        final Envelope env = bbox.toEnvelope(version);
+        if (env == null) {
+            LOGGER.log(Level.WARNING, "Unknown CRS: {0}", bbox.getCrs());
+            return null;
         }
-        return null;
+        final Double resx = bbox.getResx();
+        final Double resy = bbox.getResy();
+        if (resx != null && resy != null) {
+            return new EstimatedGridGeometry(env, new double[]{resx, resy});
+        }
+        return new GridGeometry(null, env, GridOrientation.HOMOTHETY);
     }
 
     /**

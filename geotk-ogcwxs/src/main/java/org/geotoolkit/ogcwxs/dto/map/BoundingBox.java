@@ -17,6 +17,14 @@
 package org.geotoolkit.ogcwxs.dto.map;
 
 import java.util.Objects;
+import org.apache.sis.geometry.GeneralEnvelope;
+import org.apache.sis.referencing.CRS;
+import org.apache.sis.referencing.crs.AbstractCRS;
+import org.apache.sis.referencing.cs.AxesConvention;
+import org.geotoolkit.ogcwxs.xml.map.WMSVersion;
+import org.opengis.geometry.Envelope;
+import org.opengis.referencing.crs.CoordinateReferenceSystem;
+import org.opengis.util.FactoryException;
 
 /**
  * A {@code <BoundingBox>}, stored as written in the document.
@@ -314,6 +322,44 @@ public final class BoundingBox {
     public BoundingBox resy(Double resy) {
         setResy(resy);
         return this;
+    }
+
+    /**
+     * Converts this box to an envelope, placing the numbers on the CRS axes according to the version of the
+     * document the box comes from. In WMS 1.1.1, x is always the longitude:
+     *
+     * <blockquote><q>
+     * When the SRS is a Platte Carrée projection of longitude and latitude coordinates, X refers to the
+     * longitudinal axis and Y to the latitudinal axis.
+     * </q><i><small><a href="https://portal.ogc.org/files/?artifact_id=1081&amp;format=pdf#page=29">; OGC WMS 1.1.1</a></small></i></blockquote>
+     * <br>
+     * <ul>
+     * <li>1.1.1: the CRS is made {@linkplain AxesConvention#RIGHT_HANDED right-handed} (longitude first for EPSG:4326).</li>
+     * <li>1.3.0 or unknown version: the CRS is used as defined by its authority.</li>
+     * <li>{@code null} if the CRS is {@code null} or cannot be resolved, no exception is thrown.</li>
+     * </ul>
+     * <pre>
+     * Envelope e = box.toEnvelope(capabilities.getVersion());
+     * </pre>
+     *
+     * @param version version of the capabilities document the box comes from, may be {@code null}
+     * @return the envelope, or {@code null} if the CRS is unknown
+     */
+    public Envelope toEnvelope(WMSVersion version) {
+        if (crs == null) return null;
+        CoordinateReferenceSystem c;
+        try {
+            c = CRS.forCode(crs);
+        } catch (FactoryException e) {
+            return null;
+        }
+        if (version == WMSVersion.v111) {
+            c = AbstractCRS.castOrCopy(c).forConvention(AxesConvention.RIGHT_HANDED);
+        }
+        final GeneralEnvelope env = new GeneralEnvelope(c);
+        env.setRange(0, minx, maxx);
+        env.setRange(1, miny, maxy);
+        return env;
     }
 
     @Override

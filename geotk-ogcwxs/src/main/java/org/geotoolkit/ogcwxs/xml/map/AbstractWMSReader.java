@@ -16,18 +16,23 @@
  */
 package org.geotoolkit.ogcwxs.xml.map;
 
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.stream.XMLStreamConstants;
 import javax.xml.stream.XMLStreamException;
 import javax.xml.stream.XMLStreamReader;
+import org.apache.sis.metadata.iso.DefaultIdentifier;
+import org.apache.sis.metadata.iso.citation.DefaultCitation;
+import org.apache.sis.metadata.iso.identification.DefaultKeywords;
+import org.apache.sis.util.SimpleInternationalString;
 import org.geotoolkit.ogcwxs.dto.map.Attribution;
 import org.geotoolkit.ogcwxs.dto.map.AuthorityURL;
 import org.geotoolkit.ogcwxs.dto.map.Capabilities;
 import org.geotoolkit.ogcwxs.dto.map.Capability;
 import org.geotoolkit.ogcwxs.dto.map.ContactInformation;
-import org.geotoolkit.ogcwxs.dto.map.Identifier;
-import org.geotoolkit.ogcwxs.dto.map.Keyword;
 import org.geotoolkit.ogcwxs.dto.map.Layer;
 import org.geotoolkit.ogcwxs.dto.map.Operation;
 import org.geotoolkit.ogcwxs.dto.map.ResourceURL;
@@ -36,6 +41,7 @@ import org.geotoolkit.ogcwxs.dto.map.ServiceExceptionItem;
 import org.geotoolkit.ogcwxs.dto.map.ServiceExceptionReport;
 import org.geotoolkit.ogcwxs.dto.map.Style;
 import org.geotoolkit.ogcwxs.dto.map.WMSServiceException;
+import org.opengis.metadata.identification.Keywords;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import static org.geotoolkit.ogcwxs.xml.map.WMSTags.*;
@@ -399,12 +405,9 @@ abstract class AbstractWMSReader {
     /** Reads a {@code BoundingBox}; the CRS attribute name depends on the version. */
     abstract org.geotoolkit.ogcwxs.dto.map.BoundingBox readBoundingBox() throws XMLStreamException;
 
-    /** Reads a {@code Keyword} element. */
-    final Keyword readKeyword() throws XMLStreamException {
-        Keyword k = new Keyword();
-        k.setVocabulary(string(VOCABULARY));
-        k.setValue(text());
-        return k;
+    /** Longitude clamped to [-180 … 180]°, so that SIS does not normalize a rounding overflow such as 180.0000001 to -179.9999999. */
+    static double longitude(double value) {
+        return Math.max(-180, Math.min(180, value));   // NaN stays NaN
     }
 
     /** Reads a {@code ContactInformation} element. */
@@ -523,19 +526,29 @@ abstract class AbstractWMSReader {
         return a;
     }
 
-    /** Reads an {@code Identifier} element. */
-    final Identifier readIdentifier() throws XMLStreamException {
-        Identifier i = new Identifier();
-        i.setAuthority(string(AUTHORITY));
-        i.setValue(text());
-        return i;
+    /** Reads an {@code Identifier} element: {@code authority} gives the code space, the text gives the code. */
+    final DefaultIdentifier readIdentifier() throws XMLStreamException {
+        String authority = string(AUTHORITY);
+        return new DefaultIdentifier(authority, text(), null);
     }
 
-    /** Reads a {@code KeywordList} element into the given list. */
-    final void readKeywordList(java.util.List<Keyword> into) throws XMLStreamException {
+    /**
+     * Reads a {@code KeywordList} element into the given list: one {@link DefaultKeywords} per distinct vocabulary,
+     * in order of first appearance, with the vocabulary as thesaurus title. An empty keyword is kept as {@code ""}.
+     */
+    final void readKeywordList(List<Keywords> into) throws XMLStreamException {
+        final Map<String, DefaultKeywords> groups = new LinkedHashMap<>();
         while (nextChild()) {
-            if (is(KEYWORD)) into.add(readKeyword());
-            else skipElement();
+            if (is(KEYWORD)) {
+                final String vocabulary = string(VOCABULARY);
+                final String value = text();
+                groups.computeIfAbsent(vocabulary, v -> {
+                    DefaultKeywords k = new DefaultKeywords();
+                    if (v != null) k.setThesaurusName(new DefaultCitation(v));
+                    return k;
+                }).getKeywords().add(new SimpleInternationalString(value == null ? "" : value));
+            } else skipElement();
         }
+        into.addAll(groups.values());
     }
 }

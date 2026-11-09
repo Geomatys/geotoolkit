@@ -20,7 +20,8 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import org.geotoolkit.ogcwxs.dto.map.Capabilities;
 import org.geotoolkit.ogcwxs.dto.map.Capability;
-import org.geotoolkit.ogcwxs.dto.map.Keyword;
+import org.apache.sis.metadata.iso.identification.DefaultKeywords;
+import org.geotoolkit.ogcwxs.dto.map.BoundingBox;
 import org.geotoolkit.ogcwxs.dto.map.Layer;
 import org.geotoolkit.ogcwxs.dto.map.Operation;
 import org.geotoolkit.ogcwxs.dto.map.Service;
@@ -111,13 +112,74 @@ public final class WMSWriterTest {
         assertNull(roundTrip(c, WMSVersion.v130).getCapability().getLayer().getMaxScaleDenominator());
     }
 
-    @Test
-    public void boundingBoxAxisOrderNotConverted() throws Exception {
-        // Pins a documented limitation: values are written as stored, even when the version changes.
+    private static Capabilities withBox(WMSVersion stored, BoundingBox b) {
         Layer l = new Layer().name("L");
-        l.getBoundingBoxes().add(new org.geotoolkit.ogcwxs.dto.map.BoundingBox().crs("EPSG:4326").minx(-90.0).miny(-180.0).maxx(90.0).maxy(180.0));
+        l.getBoundingBoxes().add(b);
+        return new Capabilities().version(stored).service(new Service().title("T")).capability(new Capability().layer(l));
+    }
+
+    private static BoundingBox box(Capabilities c) {
+        return c.getCapability().getLayer().getBoundingBoxes().get(0);
+    }
+
+    private static void assertBox(BoundingBox b, double minx, double miny, double maxx, double maxy) {
+        assertEquals(minx, b.getMinx(), 0);
+        assertEquals(miny, b.getMiny(), 0);
+        assertEquals(maxx, b.getMaxx(), 0);
+        assertEquals(maxy, b.getMaxy(), 0);
+    }
+
+    /** EPSG:4326 is latitude first in 1.3.0 and longitude first in 1.1.1: the axes are swapped when the version changes. */
+    @Test
+    public void boundingBoxAxisSwappedAcrossVersions() throws Exception {
+        Capabilities c = withBox(WMSVersion.v130, new BoundingBox().crs("EPSG:4326").minx(-90.0).miny(-180.0).maxx(90.0).maxy(180.0).resx(1.0).resy(2.0));
+        BoundingBox b = box(roundTrip(c, WMSVersion.v111));
+        assertBox(b, -180, -90, 180, 90);
+        assertEquals(2.0, b.getResx(), 0);
+        assertEquals(1.0, b.getResy(), 0);
+        assertBox(box(roundTrip(c, WMSVersion.v130)), -90, -180, 90, 180);
+
+        c = withBox(WMSVersion.v111, new BoundingBox().crs("EPSG:4326").minx(-180.0).miny(-90.0).maxx(180.0).maxy(90.0));
+        assertBox(box(roundTrip(c, WMSVersion.v130)), -90, -180, 90, 180);
+    }
+
+    /** A projected CRS with east-first axes is written unchanged across versions. */
+    @Test
+    public void eastFirstBoundingBoxNotSwapped() throws Exception {
+        Capabilities c = withBox(WMSVersion.v130, new BoundingBox().crs("EPSG:3857").minx(-1.0).miny(-2.0).maxx(1.0).maxy(2.0));
+        assertBox(box(roundTrip(c, WMSVersion.v111)), -1, -2, 1, 2);
+    }
+
+    /** A CRS that cannot be resolved (no EPSG database in tests) is written as stored. */
+    @Test
+    public void unresolvedBoundingBoxNotSwapped() throws Exception {
+        Capabilities c = withBox(WMSVersion.v130, new BoundingBox().crs("EPSG:2154").minx(1.0).miny(2.0).maxx(3.0).maxy(4.0));
+        assertBox(box(roundTrip(c, WMSVersion.v111)), 1, 2, 3, 4);
+    }
+
+    /** Keywords in two interleaved vocabularies survive a 1.3.0 round trip; 1.1.1 never writes the vocabulary. */
+    @Test
+    public void keywordGroupsRoundTrip() throws Exception {
+        Capabilities c;
+        try (WMSReader r = new WMSReader(new java.io.ByteArrayInputStream(("<WMS_Capabilities xmlns='http://www.opengis.net/wms' version='1.3.0'>"
+                + "<Service><Title>T</Title><KeywordList><Keyword vocabulary='A'>a1</Keyword><Keyword vocabulary='B'>b1</Keyword>"
+                + "<Keyword vocabulary='A'>a2</Keyword><Keyword>n1</Keyword></KeywordList></Service></WMS_Capabilities>").getBytes(UTF_8)))) {
+            c = r.readCapabilities();
+        }
+        assertEquals(c, roundTrip(c, WMSVersion.v130));
+        assertTrue(write(c, WMSVersion.v130).contains("<wms:Keyword vocabulary=\"A\">a2</wms:Keyword>"));
+        String xml = write(c, WMSVersion.v111);
+        assertFalse(xml, xml.contains("vocabulary"));
+        assertTrue(xml, xml.contains("<Keyword>a1</Keyword><Keyword>a2</Keyword><Keyword>b1</Keyword><Keyword>n1</Keyword>"));
+    }
+
+    @Test
+    public void identifierWritten() throws Exception {
+        Layer l = new Layer().name("L");
+        l.getIdentifiers().add(new org.apache.sis.metadata.iso.DefaultIdentifier("gcmd", "id_value", null));
         Capabilities c = new Capabilities().service(new Service().title("T")).capability(new Capability().layer(l));
-        assertEquals(-90.0, roundTrip(c, WMSVersion.v111).getCapability().getLayer().getBoundingBoxes().get(0).getMinx(), 0);
+        assertTrue(write(c, WMSVersion.v130).contains("<wms:Identifier authority=\"gcmd\">id_value</wms:Identifier>"));
+        assertEquals(c.getCapability().getLayer(), roundTrip(c, WMSVersion.v130).getCapability().getLayer());
     }
 
     @Test
@@ -130,7 +192,7 @@ public final class WMSWriterTest {
     @Test
     public void emptyKeywordAndNonCoreOperation() throws Exception {
         Capabilities c = new Capabilities()
-                .service(new Service().title("T").keywords(java.util.List.of(new Keyword())))
+                .service(new Service().title("T").keywords(java.util.List.of(new DefaultKeywords(""))))
                 .capability(new Capability().operations(java.util.List.of(new Operation().name("DescribeLayer"))));
         String xml = write(c, WMSVersion.v130);
         assertTrue(xml, xml.contains("xmlns:sld="));
