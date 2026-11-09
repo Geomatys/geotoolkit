@@ -19,6 +19,7 @@ package org.geotoolkit.storage.trino;
 import java.util.List;
 import java.util.Map;
 import org.apache.sis.storage.DataStores;
+import org.geotoolkit.client.AbstractClientProvider;
 import org.junit.Test;
 import org.opengis.parameter.ParameterDescriptor;
 import org.opengis.parameter.ParameterValueGroup;
@@ -42,6 +43,12 @@ public class TrinoProviderTest {
     @Test
     public void registered() {
         assertTrue(DataStores.providers().stream().anyMatch(p -> TrinoProvider.NAME.equals(p.getShortName())));
+    }
+
+    /** Examind lists only client providers under "Add Data > Cloud". */
+    @Test
+    public void isClientProvider() {
+        assertTrue(AbstractClientProvider.class.isAssignableFrom(TrinoProvider.class));
     }
 
     @Test

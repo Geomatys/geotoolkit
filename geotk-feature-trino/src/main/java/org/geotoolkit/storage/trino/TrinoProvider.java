@@ -21,7 +21,7 @@ import java.util.Map;
 import org.apache.sis.parameter.ParameterBuilder;
 import org.apache.sis.storage.DataStore;
 import org.apache.sis.storage.DataStoreException;
-import org.apache.sis.storage.DataStoreProvider;
+import org.geotoolkit.client.AbstractClientProvider;
 import org.apache.sis.storage.FeatureSet;
 import org.apache.sis.storage.ProbeResult;
 import org.apache.sis.storage.StorageConnector;
@@ -34,6 +34,7 @@ import org.opengis.parameter.ParameterValueGroup;
 /**
  * Opens a read-only {@link TrinoStore} on a Trino catalog and schema.
  * Each table of the schema becomes a {@link FeatureSet}.
+ * Client provider so that Examind lists it among remote ("Cloud") sources.
  *
  * @author Quentin Bialota (Geomatys)
  */
@@ -41,7 +42,7 @@ import org.opengis.parameter.ParameterValueGroup;
         formatName = TrinoProvider.NAME,
         capabilities = Capability.READ,
         resourceTypes = FeatureSet.class)
-public final class TrinoProvider extends DataStoreProvider {
+public final class TrinoProvider extends AbstractClientProvider {
 
     /** Name of this provider. */
     public static final String NAME = "trino";
