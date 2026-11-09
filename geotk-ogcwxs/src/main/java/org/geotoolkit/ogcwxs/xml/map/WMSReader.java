@@ -39,61 +39,85 @@ import static org.geotoolkit.ogcwxs.xml.map.WMSTags.*;
  * <p>Example:</p>
  * <pre>try (WMSReader r = new WMSReader(in)) {
  *    Capabilities c = r.readCapabilities();
- *}</pre>
+ * }</pre>
  *
  * @author Quentin Bialota (Geomatys)
  */
 public final class WMSReader implements AutoCloseable {
 
+    /** Result of the inspection of the root element. */
+    private record Root(XMLStreamReader reader, WMSVersion version, AbstractWMSReader delegate, boolean report) {}
+
     private final XMLStreamReader reader;
     private final InputStream input;
     private final WMSVersion version;
     private final AbstractWMSReader delegate;
+    private final boolean report;
 
     /**
      * Opens a document and detects its version.
      *
      * @param in the document, closed by {@link #close()}
-     * @throws XMLStreamException if the document is not well-formed or has no root element
+     * @throws XMLStreamException if the document is not well-formed or is not a WMS document
      */
     public WMSReader(InputStream in) throws XMLStreamException {
-        this(inputFactory().createXMLStreamReader(in), in);
+        this(open(in), in);
     }
 
     /**
      * Wraps a stream and detects its version. The stream is positioned on its root element.
      *
      * @param reader the stream, closed by {@link #close()}
-     * @throws IllegalArgumentException if the stream cannot be read up to its root element
+     * @throws IllegalArgumentException if the stream cannot be read up to its root element or is not a WMS document
      */
     public WMSReader(XMLStreamReader reader) {
-        this(reader, null);
+        this(wrap(reader), null);
     }
 
-    private WMSReader(XMLStreamReader reader, InputStream in) {
-        this.reader = reader;
+    private WMSReader(Root root, InputStream in) {
+        this.reader = root.reader();
         this.input = in;
+        this.version = root.version();
+        this.delegate = root.delegate();
+        this.report = root.report();
+    }
+
+    private static Root open(InputStream in) throws XMLStreamException {
+        XMLStreamReader r = inputFactory().createXMLStreamReader(in);
         try {
-            while (reader.getEventType() != XMLStreamConstants.START_ELEMENT) {
-                if (!reader.hasNext()) throw new XMLStreamException("No root element");
-                reader.next();
+            return detect(r);
+        } catch (XMLStreamException | RuntimeException e) {
+            try {
+                r.close();
+            } catch (XMLStreamException s) {
+                e.addSuppressed(s);
             }
+            throw e;
+        }
+    }
+
+    private static Root wrap(XMLStreamReader reader) {
+        try {
+            return detect(reader);
         } catch (XMLStreamException e) {
             throw new IllegalArgumentException(e);
         }
+    }
+
+    private static Root detect(XMLStreamReader reader) throws XMLStreamException {
+        while (reader.getEventType() != XMLStreamConstants.START_ELEMENT) {
+            if (!reader.hasNext()) throw new XMLStreamException("No root element", reader.getLocation());
+            reader.next();
+        }
         final String root = reader.getLocalName();
         if (WMT_MS_CAPABILITIES.equals(root)) {
-            version = WMSVersion.v111;
-            delegate = null;                    // Reader of 1.1.1 documents not implemented yet.
+            return new Root(reader, WMSVersion.v111, null, false);     // 1.1.1 reader not implemented yet.
         } else if (WMS_CAPABILITIES.equals(root)) {
-            version = WMSVersion.v130;
-            delegate = new WMS130Reader(reader);
+            return new Root(reader, WMSVersion.v130, new WMS130Reader(reader), false);
         } else if (SERVICE_EXCEPTION_REPORT.equals(root)) {
-            version = WMSVersion.fromCode(reader.getAttributeValue(null, VERSION));
-            delegate = null;
-        } else {
-            throw new IllegalArgumentException("Not a WMS document: " + root);
+            return new Root(reader, WMSVersion.fromCode(reader.getAttributeValue(null, VERSION)), null, true);
         }
+        throw new XMLStreamException("Not a WMS document: " + root, reader.getLocation());
     }
 
     /**
@@ -135,10 +159,8 @@ public final class WMSReader implements AutoCloseable {
      * @throws WMSServiceException if the document is a service exception report
      */
     public Capabilities readCapabilities() throws XMLStreamException, WMSServiceException {
-        if (delegate == null) {
-            if (WMSVersion.v111 == version) throw new UnsupportedOperationException("WMS 1.1.1 not supported yet");
-            throw new WMSServiceException(readExceptionReport());
-        }
+        if (report) throw new WMSServiceException(readExceptionReport());
+        if (delegate == null) throw new UnsupportedOperationException("WMS 1.1.1 not supported yet");
         return delegate.readCapabilities();
     }
 
@@ -162,11 +184,16 @@ public final class WMSReader implements AutoCloseable {
     public void close() {
         try {
             reader.close();
-            if (input != null) input.close();
         } catch (XMLStreamException e) {
             throw new IllegalStateException(e);
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
+        } finally {
+            if (input != null) {
+                try {
+                    input.close();
+                } catch (IOException e) {
+                    throw new UncheckedIOException(e);
+                }
+            }
         }
     }
 }

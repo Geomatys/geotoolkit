@@ -128,31 +128,46 @@ abstract class AbstractWMSReader {
     }
 
     /** Double attribute of the current element; {@code null} if absent. */
-    final Double dbl(String attr) {
-        String v = attr(attr);
-        return v == null ? null : Double.valueOf(v);
+    final Double dbl(String attr) throws XMLStreamException {
+        return parseDouble(attr(attr));
     }
 
     /** Integer attribute of the current element; {@code null} if absent. */
-    final Integer integer(String attr) {
-        String v = attr(attr);
-        return v == null ? null : Integer.valueOf(v);
+    final Integer integer(String attr) throws XMLStreamException {
+        return parseInteger(attr(attr));
+    }
+
+    private Double parseDouble(String v) throws XMLStreamException {
+        if (v == null) return null;
+        try {
+            return Double.valueOf(v);
+        } catch (NumberFormatException e) {
+            throw new XMLStreamException("Not a number: " + v, reader.getLocation(), e);
+        }
+    }
+
+    private Integer parseInteger(String v) throws XMLStreamException {
+        if (v == null) return null;
+        try {
+            return Integer.valueOf(v);
+        } catch (NumberFormatException e) {
+            throw new XMLStreamException("Not an integer: " + v, reader.getLocation(), e);
+        }
     }
 
     /** Double value of the text of the current element, {@code NaN} if empty. */
     final double doubleText() throws XMLStreamException {
-        String t = text();
-        return t == null ? Double.NaN : Double.parseDouble(t);
+        Double d = parseDouble(text());
+        return d == null ? Double.NaN : d;
     }
 
     /** Integer value of the text of the current element, {@code null} if empty. */
     final Integer integerText() throws XMLStreamException {
-        String t = text();
-        return t == null ? null : Integer.valueOf(t);
+        return parseInteger(text());
     }
 
     /** Double value of an attribute, {@code NaN} if absent. */
-    final double dblOrNaN(String attr) {
+    final double dblOrNaN(String attr) throws XMLStreamException {
         Double d = dbl(attr);
         return d == null ? Double.NaN : d;
     }
@@ -181,15 +196,17 @@ abstract class AbstractWMSReader {
         } catch (ParserConfigurationException e) {
             throw new XMLStreamException(e);
         }
-        Element root = startDom(doc, true);
+        Element root = startDom(doc);
         doc.appendChild(root);
+        declareUsed(root);
         Element current = root;
         int depth = 1;
         while (depth > 0) {
             switch (reader.next()) {
                 case XMLStreamConstants.START_ELEMENT: {
-                    Element e = startDom(doc, false);
+                    Element e = startDom(doc);
                     current.appendChild(e);
+                    declareUsed(e);
                     current = e;
                     depth++;
                     break;
@@ -210,32 +227,50 @@ abstract class AbstractWMSReader {
         return root;
     }
 
-    private Element startDom(Document doc, boolean root) {
+    private static final String XMLNS = "http://www.w3.org/2000/xmlns/";
+
+    /** Creates the element at the stream position, with its own namespace declarations. Not attached yet. */
+    private Element startDom(Document doc) {
         String uri = reader.getNamespaceURI();
         String prefix = reader.getPrefix();
-        boolean hasPrefix = prefix != null && !prefix.isEmpty();
-        String qname = hasPrefix ? prefix + ':' + reader.getLocalName() : reader.getLocalName();
+        String qname = prefix != null && !prefix.isEmpty() ? prefix + ':' + reader.getLocalName() : reader.getLocalName();
         Element e = doc.createElementNS(uri == null || uri.isEmpty() ? null : uri, qname);
-        final String xmlns = "http://www.w3.org/2000/xmlns/";
         for (int i = 0, n = reader.getNamespaceCount(); i < n; i++) {
             String p = reader.getNamespacePrefix(i);
-            e.setAttributeNS(xmlns, p == null || p.isEmpty() ? "xmlns" : "xmlns:" + p, reader.getNamespaceURI(i));
-        }
-        if (root && uri != null && !uri.isEmpty()) {
-            // Declared on an ancestor: make the standalone element self-contained.
-            String name = hasPrefix ? "xmlns:" + prefix : "xmlns";
-            if (!e.hasAttributeNS(xmlns, hasPrefix ? prefix : "xmlns")) e.setAttributeNS(xmlns, name, uri);
+            e.setAttributeNS(XMLNS, p == null || p.isEmpty() ? "xmlns" : "xmlns:" + p, reader.getNamespaceURI(i));
         }
         for (int i = 0, n = reader.getAttributeCount(); i < n; i++) {
             String ap = reader.getAttributePrefix(i);
             String au = reader.getAttributeNamespace(i);
-            boolean ns = ap != null && !ap.isEmpty();
             e.setAttributeNS(au == null || au.isEmpty() ? null : au,
-                    ns ? ap + ':' + reader.getAttributeLocalName(i) : reader.getAttributeLocalName(i),
+                    ap != null && !ap.isEmpty() ? ap + ':' + reader.getAttributeLocalName(i) : reader.getAttributeLocalName(i),
                     reader.getAttributeValue(i));
-            if (root && ns && !e.hasAttributeNS(xmlns, ap)) e.setAttributeNS(xmlns, "xmlns:" + ap, au);
         }
         return e;
+    }
+
+    /** Declares the namespaces used by an attached element if the DOM does not already have them in scope. */
+    private void declareUsed(Element e) {
+        declare(e, e.getPrefix(), e.getNamespaceURI());
+        org.w3c.dom.NamedNodeMap attrs = e.getAttributes();
+        for (int i = 0; i < attrs.getLength(); i++) {
+            org.w3c.dom.Node a = attrs.item(i);
+            if (a.getPrefix() != null && !XMLNS.equals(a.getNamespaceURI())) declare(e, a.getPrefix(), a.getNamespaceURI());
+        }
+    }
+
+    private static void declare(Element e, String prefix, String uri) {
+        final boolean def = prefix == null || prefix.isEmpty();
+        final String local = def ? "xmlns" : prefix;
+        final String want = uri == null ? "" : uri;
+        String found = "";
+        for (org.w3c.dom.Node n = e; n instanceof Element el; n = n.getParentNode()) {
+            if (el.hasAttributeNS(XMLNS, local)) {
+                found = el.getAttributeNS(XMLNS, local);
+                break;
+            }
+        }
+        if (!want.equals(found)) e.setAttributeNS(XMLNS, def ? "xmlns" : "xmlns:" + prefix, want);
     }
 
     // ---- Readers shared by both versions ----

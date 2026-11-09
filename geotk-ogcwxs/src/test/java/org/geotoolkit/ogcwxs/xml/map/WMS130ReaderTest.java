@@ -92,4 +92,59 @@ public final class WMS130ReaderTest {
         assertEquals(1.0, l.getBoundingBoxes().get(0).getMinx(), 0);
         assertNull(l.getBoundingBoxes().get(0).getResx());
     }
+
+    private static final String NS = "http://www.opengis.net/wms";
+
+    @Test
+    public void versionOfOtherRoots() throws Exception {
+        try (WMSReader r = new WMSReader(new ByteArrayInputStream("<WMT_MS_Capabilities version='1.1.1'/>".getBytes(UTF_8)))) {
+            assertEquals(WMSVersion.v111, r.getVersion());
+        }
+        try (WMSReader r = new WMSReader(new ByteArrayInputStream("<ServiceExceptionReport version='1.1.1'/>".getBytes(UTF_8)))) {
+            assertEquals(WMSVersion.v111, r.getVersion());
+            assertThrows(UnsupportedOperationException.class, r::readCapabilities);   // report branch, not capabilities
+        }
+    }
+
+    @Test
+    public void notWmsDocument() {
+        assertThrows(javax.xml.stream.XMLStreamException.class,
+                () -> new WMSReader(new ByteArrayInputStream("<html><body/></html>".getBytes(UTF_8))));
+        assertThrows(javax.xml.stream.XMLStreamException.class,
+                () -> new WMSReader(new ByteArrayInputStream("not xml at all".getBytes(UTF_8))));
+    }
+
+    @Test
+    public void badNumber() {
+        assertThrows(javax.xml.stream.XMLStreamException.class, () -> read("<WMS_Capabilities xmlns='" + NS + "' version='1.3.0'>"
+                + "<Capability><Layer><BoundingBox CRS='CRS:84' minx='abc' miny='2' maxx='3' maxy='4'/></Layer></Capability></WMS_Capabilities>"));
+    }
+
+    @Test
+    public void extensionIsStandaloneDom() throws Exception {
+        Capabilities c = read("<wms:WMS_Capabilities xmlns:wms='" + NS + "' xmlns:sld='http://www.opengis.net/sld' version='1.3.0'>"
+                + "<wms:Capability><wms:Request/><wms:Exception/>"
+                + "<sld:UserDefinedSymbolization SupportSLD='1'><sld:Inner/></sld:UserDefinedSymbolization></wms:Capability></wms:WMS_Capabilities>");
+        org.w3c.dom.Element e = c.getCapability().getExtendedCapabilities().get(0);
+        assertEquals("http://www.opengis.net/sld", e.getNamespaceURI());
+        assertEquals("UserDefinedSymbolization", e.getLocalName());
+        assertEquals("1", e.getAttribute("SupportSLD"));
+        assertNotNull(e.getOwnerDocument());
+        assertEquals("http://www.opengis.net/sld", e.lookupNamespaceURI("sld"));
+        org.w3c.dom.Element inner = (org.w3c.dom.Element) e.getFirstChild();
+        assertEquals("http://www.opengis.net/sld", inner.getNamespaceURI());
+        // Self-contained: the prefix is declared on the captured element, none is inherited from the document root.
+        assertEquals("http://www.opengis.net/sld", e.getAttributeNS("http://www.w3.org/2000/xmlns/", "sld"));
+    }
+
+    @Test
+    public void descendantPrefixDeclaredAboveRoot() throws Exception {
+        Capabilities c = read("<WMS_Capabilities xmlns='" + NS + "' xmlns:x='urn:x' version='1.3.0'>"
+                + "<Capability><Request/><Exception/><Ext><x:Child x:a='1'/></Ext></Capability></WMS_Capabilities>");
+        org.w3c.dom.Element ext = c.getCapability().getExtendedCapabilities().get(0);
+        org.w3c.dom.Element child = (org.w3c.dom.Element) ext.getFirstChild();
+        assertEquals("urn:x", child.getNamespaceURI());
+        assertEquals("urn:x", child.getAttributeNS("http://www.w3.org/2000/xmlns/", "x"));
+        assertEquals("1", child.getAttributeNS("urn:x", "a"));
+    }
 }
