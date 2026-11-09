@@ -120,7 +120,7 @@ final class WMS111Reader extends AbstractWMSReader {
     /** Adds the {@code Dimension} to the layer, or completes the dimension created by an earlier {@code Extent}. */
     private void readDimension(Layer l) throws XMLStreamException {
         Dimension d = dimensionOf(l, string(ATTR_NAME));
-        d.setUnits(string(UNITS));
+        d.setUnits(stringOrEmpty(UNITS));   // required attribute: keep units=""
         d.setUnitSymbol(string(UNIT_SYMBOL));
         skipElement();
     }

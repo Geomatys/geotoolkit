@@ -16,6 +16,7 @@
  */
 package org.geotoolkit.ogcwxs.xml.map;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -129,13 +130,17 @@ public final class WMSReader implements AutoCloseable {
     }
 
     /**
-     * Factory of secured stream readers: no DTD, no external entities, adjacent text coalesced.
+     * Factory of secured stream readers. The internal DTD subset is processed, because MapServer declares
+     * the INSPIRE namespaces of WMS 1.1.1 documents only through {@code #FIXED} attributes in it.
+     * The external DTD is never loaded (resolved to an empty stream), external entities are refused,
+     * and entity expansion stays bounded by the parser limits. Adjacent text is coalesced.
      */
     static XMLInputFactory inputFactory() {
         XMLInputFactory f = XMLInputFactory.newFactory();
-        f.setProperty(XMLInputFactory.SUPPORT_DTD, false);
+        f.setProperty(XMLInputFactory.SUPPORT_DTD, true);
         f.setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, false);
         f.setProperty(XMLInputFactory.IS_COALESCING, true);
+        f.setXMLResolver((publicId, systemId, baseURI, namespace) -> new ByteArrayInputStream(new byte[0]));
         return f;
     }
 

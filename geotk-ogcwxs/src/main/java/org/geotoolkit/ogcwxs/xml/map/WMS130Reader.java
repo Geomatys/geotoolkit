@@ -123,7 +123,7 @@ final class WMS130Reader extends AbstractWMSReader {
     private Dimension readDimension() throws XMLStreamException {
         Dimension d = new Dimension();
         d.setName(string(ATTR_NAME));
-        d.setUnits(string(UNITS));
+        d.setUnits(stringOrEmpty(UNITS));   // required attribute: keep units=""
         d.setUnitSymbol(string(UNIT_SYMBOL));
         d.setDefaultValue(string(DEFAULT));
         d.setMultipleValues(bool(MULTIPLE_VALUES));

@@ -105,4 +105,41 @@ public final class WMS111ReaderTest {
                 + "<WMT_MS_Capabilities version='1.1.1'><Service><Title>T</Title></Service><Capability><Request/><Exception/><Layer/></Capability></WMT_MS_Capabilities>");
         assertEquals("T", c.getService().getTitle());
     }
+
+    /**
+     * MapServer declares the INSPIRE namespaces only through {@code #FIXED} attributes of the internal DTD subset
+     * (seen on geoservices.brgm.fr): they must be applied, without loading the external DTD.
+     */
+    @Test
+    public void namespaceFromInternalDtdSubset() throws Exception {
+        Capabilities c = read("<?xml version='1.0'?><!DOCTYPE WMT_MS_Capabilities SYSTEM 'http://unreachable.invalid/capabilities_1_1_1.dtd' ["
+                + "<!ATTLIST inspire_vs:ExtendedCapabilities xmlns:inspire_vs CDATA #FIXED 'http://inspire.ec.europa.eu/schemas/inspire_vs/1.0'>]>"
+                + "<WMT_MS_Capabilities version='1.1.1'><Service><Title>T</Title></Service><Capability><Request/><Exception/>"
+                + "<VendorSpecificCapabilities><inspire_vs:ExtendedCapabilities/></VendorSpecificCapabilities><Layer/></Capability></WMT_MS_Capabilities>");
+        org.w3c.dom.Element vendor = c.getCapability().getExtendedCapabilities().get(0);
+        org.w3c.dom.Element inspire = (org.w3c.dom.Element) vendor.getElementsByTagNameNS("*", "ExtendedCapabilities").item(0);
+        assertEquals("http://inspire.ec.europa.eu/schemas/inspire_vs/1.0", inspire.getNamespaceURI());
+    }
+
+    /** Processing the internal DTD subset must not open external entities nor expand entity bombs. */
+    @Test
+    public void entitiesAreRestricted() {
+        assertThrows(Exception.class, () -> read("<?xml version='1.0'?><!DOCTYPE WMT_MS_Capabilities [<!ENTITY x SYSTEM 'file:///etc/hostname'>]>"
+                + "<WMT_MS_Capabilities version='1.1.1'><Service><Title>&x;</Title></Service></WMT_MS_Capabilities>"));
+        StringBuilder dtd = new StringBuilder("<!ENTITY a0 'aaaaaaaaaa'>");
+        for (int i = 1; i <= 7; i++) {
+            dtd.append("<!ENTITY a").append(i).append(" '").append(("&a" + (i - 1) + ";").repeat(10)).append("'>");
+        }
+        assertThrows(Exception.class, () -> read("<?xml version='1.0'?><!DOCTYPE WMT_MS_Capabilities [" + dtd + "]>"
+                + "<WMT_MS_Capabilities version='1.1.1'><Service><Title>&a7;</Title></Service></WMT_MS_Capabilities>"));
+    }
+
+    /** {@code units=""} (seen on maps.dwd.de) is kept, so the 1.1.1 {@code Dimension} declaration is not lost. */
+    @Test
+    public void emptyUnitsKept() throws Exception {
+        Capabilities c = read("<WMT_MS_Capabilities version='1.1.1'><Service><Title>T</Title></Service><Capability><Request/><Exception/>"
+                + "<Layer><Name>L</Name><Dimension name='ENSEMBLE_PRODUCT' units=''/><Extent name='ENSEMBLE_PRODUCT'>p10,p50</Extent></Layer>"
+                + "</Capability></WMT_MS_Capabilities>");
+        assertEquals("", c.getLayerFromName("L").getDimensions().get(0).getUnits());
+    }
 }

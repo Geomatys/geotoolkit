@@ -145,4 +145,25 @@ public final class WMSWriterTest {
         assertThrows(IllegalArgumentException.class, () -> new WMSWriter(new ByteArrayOutputStream(), WMSVersion.auto));
         assertThrows(IllegalArgumentException.class, () -> new WMSWriter(new ByteArrayOutputStream(), null));
     }
+
+    /** GeoServer writes {@code <ScaleHint max="Infinity"/>} (seen on view.eumetsat.int): kept as read in 1.1.1. */
+    @Test
+    public void infiniteScaleHintKeptIn111() throws Exception {
+        Layer l = new Layer().name("L").scaleHintMin(800000.0).scaleHintMax(Double.POSITIVE_INFINITY);
+        Capabilities c = new Capabilities().service(new Service().title("T")).capability(new Capability().layer(l));
+        assertTrue(write(c, WMSVersion.v111).contains("max=\"Infinity\""));
+        assertEquals(Double.POSITIVE_INFINITY, roundTrip(c, WMSVersion.v111).getCapability().getLayer().getScaleHintMax(), 0);
+    }
+
+    /** {@code units} is required in both versions: an empty value is written back, not dropped. */
+    @Test
+    public void emptyUnitsWritten() throws Exception {
+        Layer l = new Layer().name("L");
+        l.getDimensions().add(new org.geotoolkit.ogcwxs.dto.map.Dimension().name("E").units("").value("a,b"));
+        Capabilities c = new Capabilities().service(new Service().title("T")).capability(new Capability().layer(l));
+        for (WMSVersion v : new WMSVersion[] {WMSVersion.v111, WMSVersion.v130}) {
+            assertTrue(v.getCode(), write(c, v).contains("units=\"\""));
+            assertEquals(v.getCode(), "", roundTrip(c, v).getCapability().getLayer().getDimensions().get(0).getUnits());
+        }
+    }
 }

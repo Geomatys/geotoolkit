@@ -98,8 +98,9 @@ final class WMS111Writer extends AbstractWMSWriter {
                 : l.getMaxScaleDenominator() == null ? null : l.getMaxScaleDenominator() * DIAGONAL_PIXEL;
         if (min == null && max == null) return;
         start(SCALE_HINT);
-        attr(MIN, min != null ? min : (Object) 0.0);   // both attributes are required by the DTD
-        attr(MAX, max != null ? max : (Object) Double.MAX_VALUE);
+        // both attributes are required by the DTD; written as read (CDATA), so GeoServer's "Infinity" survives
+        writer.writeAttribute(MIN, String.valueOf(min != null ? min : 0.0));
+        writer.writeAttribute(MAX, String.valueOf(max != null ? max : Double.MAX_VALUE));
         end();
     }
 

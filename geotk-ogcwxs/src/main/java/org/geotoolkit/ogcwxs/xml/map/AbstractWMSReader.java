@@ -140,6 +140,12 @@ abstract class AbstractWMSReader {
         return attr(attr);
     }
 
+    /** Value of an attribute of the current element, trimmed; {@code null} only if absent (an empty value is kept). */
+    final String stringOrEmpty(String attr) {
+        String v = reader.getAttributeValue(null, attr);
+        return v == null ? null : v.trim();
+    }
+
     /** Boolean attribute of the current element ({@code 1} or {@code true}); {@code null} if absent. */
     final Boolean bool(String attr) {
         String v = attr(attr);
