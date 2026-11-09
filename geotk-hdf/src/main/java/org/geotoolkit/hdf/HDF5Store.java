@@ -82,14 +82,14 @@ public final class HDF5Store extends DataStore implements Aggregate {
         entry, versions 2 and 3 through an object header address. Both resolve to
         an object header address.
         */
+        name = IOUtilities.filenameWithoutExtension(path.toUri().toString());
         final long rootAddress = cnx.getSuperblock().resolveRootObjectHeaderAddress();
-        final Node rootNode = Node.create(null, cnx, rootAddress, path.getFileName().toString());
+        final Node rootNode = Node.create(null, cnx, rootAddress, name);
         if (!(rootNode instanceof Group g)) {
             throw new DataStoreException("Root object of " + path + " is not a group.");
         }
         root = g;
         decorate = decorate(root);
-        name = IOUtilities.filenameWithoutExtension(path.toUri().toString());
     }
 
     @Override
@@ -228,6 +228,6 @@ public final class HDF5Store extends DataStore implements Aggregate {
             sb.insert(0, p.getName()+".");
         }
 
-        return name + "." + sb.toString();
+        return sb.toString();
     }
 }
