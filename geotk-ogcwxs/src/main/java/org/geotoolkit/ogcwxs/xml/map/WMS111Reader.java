@@ -69,80 +69,28 @@ final class WMS111Reader extends AbstractWMSReader {
         return c;
     }
 
-    private Service readService() throws XMLStreamException {
-        Service s = new Service();
-        while (nextChild()) {
-            if (is(NAME)) s.setName(text());
-            else if (is(TITLE)) s.setTitle(text());
-            else if (is(ABSTRACT)) s.setAbstract(text());
-            else if (is(KEYWORD_LIST)) readKeywordList(s.getKeywords());
-            else if (is(ONLINE_RESOURCE)) s.setOnlineResource(href());
-            else if (is(CONTACT_INFORMATION)) s.setContactInformation(readContactInformation());
-            else if (is(FEES)) s.setFees(text());
-            else if (is(ACCESS_CONSTRAINTS)) s.setAccessConstraints(text());
-            else skipElement();
-        }
-        return s;
+    @Override
+    boolean readCapabilityChild(Capability c) throws XMLStreamException {
+        if (!is(USER_DEFINED_SYMBOLIZATION) && !is(VENDOR_SPECIFIC_CAPABILITIES)) return false;
+        c.getExtendedCapabilities().add(readAsDom());
+        c.setExtensionsVersion(WMSVersion.v111);
+        return true;
     }
 
-    private Capability readCapability() throws XMLStreamException {
-        Capability c = new Capability();
-        while (nextChild()) {
-            if (is(REQUEST)) {
-                while (nextChild()) c.getOperations().add(readOperation());
-            } else if (is(EXCEPTION)) {
-                while (nextChild()) {
-                    if (is(FORMAT)) {
-                        String f = text();
-                        if (f != null) c.getExceptionFormats().add(f);
-                    } else skipElement();
-                }
-            } else if (is(LAYER)) {
-                c.setLayer(readLayer());
-            } else if (is(USER_DEFINED_SYMBOLIZATION) || is(VENDOR_SPECIFIC_CAPABILITIES)) {
-                c.getExtendedCapabilities().add(readAsDom());
-                c.setExtensionsVersion(WMSVersion.v111);
-            } else skipElement();
-        }
-        return c;
-    }
-
-    private Layer readLayer() throws XMLStreamException {
-        Layer l = new Layer();
-        Boolean b;
-        if ((b = bool(QUERYABLE)) != null) l.setQueryable(b);
-        if ((b = bool(OPAQUE)) != null) l.setOpaque(b);
-        if ((b = bool(NO_SUBSETS)) != null) l.setNoSubsets(b);
-        l.setCascaded(integer(CASCADED));
-        l.setFixedWidth(integer(FIXED_WIDTH));
-        l.setFixedHeight(integer(FIXED_HEIGHT));
-        while (nextChild()) {
-            if (is(NAME)) l.setName(text());
-            else if (is(TITLE)) l.setTitle(text());
-            else if (is(ABSTRACT)) l.setAbstract(text());
-            else if (is(KEYWORD_LIST)) readKeywordList(l.getKeywords());
-            else if (is(SRS)) {
-                String v = text();
-                if (v != null) for (String s : v.split("\\s+")) l.getCrs().add(s);
-            } else if (is(LAT_LON_BOUNDING_BOX)) l.setGeographicBoundingBox(readLatLonBoundingBox());
-            else if (is(BOUNDING_BOX)) l.getBoundingBoxes().add(readBoundingBox());
-            else if (is(DIMENSION)) readDimension(l);
-            else if (is(EXTENT)) readExtent(l);
-            else if (is(ATTRIBUTION)) l.setAttribution(readAttribution());
-            else if (is(AUTHORITY_URL)) l.getAuthorityURLs().add(readAuthorityURL());
-            else if (is(IDENTIFIER)) l.getIdentifiers().add(readIdentifier());
-            else if (is(METADATA_URL)) l.getMetadataURLs().add(readResourceURL());
-            else if (is(DATA_URL)) l.getDataURLs().add(readResourceURL());
-            else if (is(FEATURE_LIST_URL)) l.getFeatureListURLs().add(readResourceURL());
-            else if (is(STYLE)) l.getStyles().add(readStyle());
-            else if (is(SCALE_HINT)) {
-                l.setScaleHintMin(dbl(MIN));
-                l.setScaleHintMax(dbl(MAX));
-                skipElement();
-            } else if (is(LAYER)) l.getLayers().add(readLayer());
-            else skipElement();
-        }
-        return l;
+    @Override
+    boolean readLayerChild(Layer l) throws XMLStreamException {
+        if (is(SRS)) {
+            String v = text();
+            if (v != null) for (String s : v.split("\\s+")) l.getCrs().add(s);
+        } else if (is(LAT_LON_BOUNDING_BOX)) l.setGeographicBoundingBox(readLatLonBoundingBox());
+        else if (is(DIMENSION)) readDimension(l);
+        else if (is(EXTENT)) readExtent(l);
+        else if (is(SCALE_HINT)) {
+            l.setScaleHintMin(dbl(MIN));
+            l.setScaleHintMax(dbl(MAX));
+            skipElement();
+        } else return false;
+        return true;
     }
 
     private GeographicBoundingBox readLatLonBoundingBox() throws XMLStreamException {
@@ -155,7 +103,8 @@ final class WMS111Reader extends AbstractWMSReader {
         return g;
     }
 
-    private BoundingBox readBoundingBox() throws XMLStreamException {
+    @Override
+    BoundingBox readBoundingBox() throws XMLStreamException {
         BoundingBox b = new BoundingBox();
         b.setCrs(string(SRS));
         b.setMinx(dblOrNaN(MINX));

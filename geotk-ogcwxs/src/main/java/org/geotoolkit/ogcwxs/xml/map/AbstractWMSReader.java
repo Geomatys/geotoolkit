@@ -24,11 +24,14 @@ import javax.xml.stream.XMLStreamReader;
 import org.geotoolkit.ogcwxs.dto.map.Attribution;
 import org.geotoolkit.ogcwxs.dto.map.AuthorityURL;
 import org.geotoolkit.ogcwxs.dto.map.Capabilities;
+import org.geotoolkit.ogcwxs.dto.map.Capability;
 import org.geotoolkit.ogcwxs.dto.map.ContactInformation;
 import org.geotoolkit.ogcwxs.dto.map.Identifier;
 import org.geotoolkit.ogcwxs.dto.map.Keyword;
+import org.geotoolkit.ogcwxs.dto.map.Layer;
 import org.geotoolkit.ogcwxs.dto.map.Operation;
 import org.geotoolkit.ogcwxs.dto.map.ResourceURL;
+import org.geotoolkit.ogcwxs.dto.map.Service;
 import org.geotoolkit.ogcwxs.dto.map.Style;
 import org.geotoolkit.ogcwxs.dto.map.WMSServiceException;
 import org.w3c.dom.Document;
@@ -274,6 +277,86 @@ abstract class AbstractWMSReader {
     }
 
     // ---- Readers shared by both versions ----
+
+    /** Reads a {@code Service} element. Version-specific children go through {@link #readServiceChild}. */
+    final Service readService() throws XMLStreamException {
+        Service s = new Service();
+        while (nextChild()) {
+            if (is(NAME)) s.setName(text());
+            else if (is(TITLE)) s.setTitle(text());
+            else if (is(ABSTRACT)) s.setAbstract(text());
+            else if (is(KEYWORD_LIST)) readKeywordList(s.getKeywords());
+            else if (is(ONLINE_RESOURCE)) s.setOnlineResource(href());
+            else if (is(CONTACT_INFORMATION)) s.setContactInformation(readContactInformation());
+            else if (is(FEES)) s.setFees(text());
+            else if (is(ACCESS_CONSTRAINTS)) s.setAccessConstraints(text());
+            else if (!readServiceChild(s)) skipElement();
+        }
+        return s;
+    }
+
+    /** Reads a version-specific child of {@code Service} and moves to its end tag; returns {@code false} (stream untouched) if unknown. */
+    boolean readServiceChild(Service s) throws XMLStreamException {
+        return false;
+    }
+
+    /** Reads a {@code Capability} element. Version-specific children go through {@link #readCapabilityChild}. */
+    final Capability readCapability() throws XMLStreamException {
+        Capability c = new Capability();
+        while (nextChild()) {
+            if (is(REQUEST)) {
+                while (nextChild()) c.getOperations().add(readOperation());
+            } else if (is(EXCEPTION)) {
+                while (nextChild()) {
+                    if (is(FORMAT)) {
+                        String f = text();
+                        if (f != null) c.getExceptionFormats().add(f);
+                    } else skipElement();
+                }
+            } else if (is(LAYER)) {
+                c.setLayer(readLayer());
+            } else if (!readCapabilityChild(c)) skipElement();
+        }
+        return c;
+    }
+
+    /** Reads an extension child of {@code Capability} and moves to its end tag; returns {@code false} (stream untouched) to skip it. */
+    abstract boolean readCapabilityChild(Capability c) throws XMLStreamException;
+
+    /** Reads a {@code Layer} element. Version-specific children go through {@link #readLayerChild}. */
+    final Layer readLayer() throws XMLStreamException {
+        Layer l = new Layer();
+        Boolean b;
+        if ((b = bool(QUERYABLE)) != null) l.setQueryable(b);
+        if ((b = bool(OPAQUE)) != null) l.setOpaque(b);
+        if ((b = bool(NO_SUBSETS)) != null) l.setNoSubsets(b);
+        l.setCascaded(integer(CASCADED));
+        l.setFixedWidth(integer(FIXED_WIDTH));
+        l.setFixedHeight(integer(FIXED_HEIGHT));
+        while (nextChild()) {
+            if (is(NAME)) l.setName(text());
+            else if (is(TITLE)) l.setTitle(text());
+            else if (is(ABSTRACT)) l.setAbstract(text());
+            else if (is(KEYWORD_LIST)) readKeywordList(l.getKeywords());
+            else if (is(BOUNDING_BOX)) l.getBoundingBoxes().add(readBoundingBox());
+            else if (is(ATTRIBUTION)) l.setAttribution(readAttribution());
+            else if (is(AUTHORITY_URL)) l.getAuthorityURLs().add(readAuthorityURL());
+            else if (is(IDENTIFIER)) l.getIdentifiers().add(readIdentifier());
+            else if (is(METADATA_URL)) l.getMetadataURLs().add(readResourceURL());
+            else if (is(DATA_URL)) l.getDataURLs().add(readResourceURL());
+            else if (is(FEATURE_LIST_URL)) l.getFeatureListURLs().add(readResourceURL());
+            else if (is(STYLE)) l.getStyles().add(readStyle());
+            else if (is(LAYER)) l.getLayers().add(readLayer());
+            else if (!readLayerChild(l)) skipElement();
+        }
+        return l;
+    }
+
+    /** Reads a version-specific child of {@code Layer} (CRS, geographic box, dimensions, scale) and moves to its end tag; returns {@code false} (stream untouched) if unknown. */
+    abstract boolean readLayerChild(Layer l) throws XMLStreamException;
+
+    /** Reads a {@code BoundingBox}; the CRS attribute name depends on the version. */
+    abstract org.geotoolkit.ogcwxs.dto.map.BoundingBox readBoundingBox() throws XMLStreamException;
 
     /** Reads a {@code Keyword} element. */
     final Keyword readKeyword() throws XMLStreamException {

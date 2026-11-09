@@ -86,6 +86,20 @@ public final class WMS111ReaderTest {
     }
 
     @Test
+    public void extentFlagsAndResolution() throws Exception {
+        Capabilities c = read("<WMT_MS_Capabilities version='1.1.1'><Service><Title>T</Title></Service><Capability><Request/><Exception/>"
+                + "<Layer><BoundingBox SRS='EPSG:4326' minx='0' miny='1' maxx='2' maxy='3' resx='0.5' resy='0.25'/>"
+                + "<Extent name='e' multipleValues='1' nearestValue='true' current='0'>1</Extent></Layer></Capability></WMT_MS_Capabilities>");
+        Layer l = c.getCapability().getLayer();
+        Dimension d = l.getDimensions().get(0);
+        assertEquals(Boolean.TRUE, d.getMultipleValues());
+        assertEquals(Boolean.TRUE, d.getNearestValue());
+        assertEquals(Boolean.FALSE, d.getCurrent());
+        assertEquals(0.5, l.getBoundingBoxes().get(0).getResx(), 0);
+        assertEquals(0.25, l.getBoundingBoxes().get(0).getResy(), 0);
+    }
+
+    @Test
     public void doctypeIgnoredWithoutNetwork() throws Exception {
         Capabilities c = read("<?xml version='1.0'?><!DOCTYPE WMT_MS_Capabilities SYSTEM 'http://unreachable.invalid/WMS_MS_Capabilities.dtd'>"
                 + "<WMT_MS_Capabilities version='1.1.1'><Service><Title>T</Title></Service><Capability><Request/><Exception/><Layer/></Capability></WMT_MS_Capabilities>");
