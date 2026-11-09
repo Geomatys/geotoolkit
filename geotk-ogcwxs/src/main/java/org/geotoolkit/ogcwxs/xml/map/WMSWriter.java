@@ -114,18 +114,20 @@ public final class WMSWriter implements AutoCloseable {
     /** Closes the stream, and the underlying output if it was given to the constructor. */
     @Override
     public void close() {
+        RuntimeException failure = null;
         try {
             writer.close();
         } catch (XMLStreamException e) {
-            throw new IllegalStateException(e);
-        } finally {
-            if (output != null) {
-                try {
-                    output.close();
-                } catch (IOException e) {
-                    throw new UncheckedIOException(e);
-                }
+            failure = new IllegalStateException(e);
+        }
+        if (output != null) {
+            try {
+                output.close();
+            } catch (IOException e) {
+                UncheckedIOException u = new UncheckedIOException(e);
+                if (failure == null) failure = u; else failure.addSuppressed(u);
             }
         }
+        if (failure != null) throw failure;
     }
 }

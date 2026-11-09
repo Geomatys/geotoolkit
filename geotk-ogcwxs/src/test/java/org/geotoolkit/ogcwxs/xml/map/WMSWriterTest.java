@@ -92,6 +92,24 @@ public final class WMSWriterTest {
     }
 
     @Test
+    public void scaleHintIsNeverOneSided() throws Exception {
+        Layer l = new Layer().name("L").minScaleDenominator(1000.0);
+        Capabilities c = new Capabilities().service(new Service().title("T")).capability(new Capability().layer(l));
+        String xml = write(c, WMSVersion.v111);
+        assertTrue(xml, xml.contains("<ScaleHint min=\"" + (1000.0 * 0.00028 * Math.sqrt(2)) + "\" max=\"" + Double.MAX_VALUE + "\"/>"));
+        Layer back = roundTrip(c, WMSVersion.v111).getCapability().getLayer();
+        assertEquals(1000.0 * 0.00028 * Math.sqrt(2), back.getScaleHintMin(), 1e-12);
+        assertEquals(Double.MAX_VALUE, back.getScaleHintMax(), 0);
+    }
+
+    @Test
+    public void explicitDenominatorWinsOverScaleHint() throws Exception {
+        Layer l = new Layer().name("L").minScaleDenominator(42.0).scaleHintMin(1.0);
+        Capabilities c = new Capabilities().service(new Service().title("T")).capability(new Capability().layer(l));
+        assertEquals(42.0, roundTrip(c, WMSVersion.v130).getCapability().getLayer().getMinScaleDenominator(), 0);
+    }
+
+    @Test
     public void emptyKeywordAndNonCoreOperation() throws Exception {
         Capabilities c = new Capabilities()
                 .service(new Service().title("T").keywords(java.util.List.of(new Keyword())))

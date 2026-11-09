@@ -98,8 +98,8 @@ final class WMS111Writer extends AbstractWMSWriter {
                 : l.getMaxScaleDenominator() == null ? null : l.getMaxScaleDenominator() * DIAGONAL_PIXEL;
         if (min == null && max == null) return;
         start(SCALE_HINT);
-        attr(MIN, min);
-        attr(MAX, max);
+        attr(MIN, min != null ? min : (Object) 0.0);   // both attributes are required by the DTD
+        attr(MAX, max != null ? max : (Object) Double.MAX_VALUE);
         end();
     }
 
