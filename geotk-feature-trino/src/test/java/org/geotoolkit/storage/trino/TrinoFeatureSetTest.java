@@ -49,6 +49,21 @@ public class TrinoFeatureSetTest {
         return new TrinoStore(new TrinoProvider(), p, List.of(structures));
     }
 
+    /**
+     * In a web application the driver is not visible to DriverManager (other class loader):
+     * the store must not depend on its registration.
+     */
+    @Test
+    public void connectsWithoutRegisteredDriver() throws Exception {
+        final java.sql.Driver registered = java.sql.DriverManager.getDriver("jdbc:trino://localhost:1");
+        java.sql.DriverManager.deregisterDriver(registered);
+        try (java.sql.Connection c = store(null).connect()) {
+            assertNotNull(c);
+        } finally {
+            java.sql.DriverManager.registerDriver(registered);
+        }
+    }
+
     @Test
     public void statsRange() {
         final List<Object[]> rows = List.of(

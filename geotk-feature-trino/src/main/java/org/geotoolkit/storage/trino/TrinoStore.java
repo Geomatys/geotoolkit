@@ -17,7 +17,7 @@
 package org.geotoolkit.storage.trino;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
+import java.sql.Driver;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -28,6 +28,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Properties;
 import java.util.TreeMap;
+import io.trino.jdbc.TrinoDriver;
 import org.apache.sis.metadata.iso.DefaultMetadata;
 import org.apache.sis.metadata.iso.citation.DefaultCitation;
 import org.apache.sis.metadata.iso.identification.DefaultDataIdentification;
@@ -95,6 +96,9 @@ public final class TrinoStore extends DataStore implements Aggregate {
         return map;
     }
 
+    /** Trino driver, used directly: DriverManager does not see drivers of a web application class loader. */
+    private static final Driver DRIVER = new TrinoDriver();
+
     /**
      * Opens a new JDBC connection. No pool: Trino JDBC connections are stateless HTTP clients.
      */
@@ -102,7 +106,9 @@ public final class TrinoStore extends DataStore implements Aggregate {
         final Properties props = new Properties();
         props.setProperty("user", user);
         if (password != null) props.setProperty("password", password);
-        return DriverManager.getConnection(url, props);
+        final Connection c = DRIVER.connect(url, props);
+        if (c == null) throw new SQLException("Not a Trino JDBC URL: " + url);
+        return c;
     }
 
     @Override
