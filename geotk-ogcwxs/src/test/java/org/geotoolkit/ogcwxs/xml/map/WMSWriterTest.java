@@ -150,10 +150,10 @@ public final class WMSWriterTest {
         assertBox(box(roundTrip(c, WMSVersion.v111)), -1, -2, 1, 2);
     }
 
-    /** A CRS that cannot be resolved (no EPSG database in tests) is written as stored. */
+    /** A CRS that cannot be resolved (code absent from any EPSG database) is written as stored. */
     @Test
     public void unresolvedBoundingBoxNotSwapped() throws Exception {
-        Capabilities c = withBox(WMSVersion.v130, new BoundingBox().crs("EPSG:2154").minx(1.0).miny(2.0).maxx(3.0).maxy(4.0));
+        Capabilities c = withBox(WMSVersion.v130, new BoundingBox().crs("EPSG:999999").minx(1.0).miny(2.0).maxx(3.0).maxy(4.0));
         assertBox(box(roundTrip(c, WMSVersion.v111)), 1, 2, 3, 4);
     }
 

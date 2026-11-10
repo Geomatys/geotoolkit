@@ -51,10 +51,10 @@ public final class BoundingBoxTest {
         assertEquals(-180, e.getMinimum(1), 0);
     }
 
-    /** No exception when the CRS is missing or cannot be resolved (no EPSG database in tests). */
+    /** No exception when the CRS is missing or cannot be resolved (code absent from any EPSG database). */
     @Test
     public void unresolvedIsNull() {
-        assertNull(new BoundingBox().crs("EPSG:2154").toEnvelope(WMSVersion.v130));
+        assertNull(new BoundingBox().crs("EPSG:999999").toEnvelope(WMSVersion.v130));
         assertNull(new BoundingBox().toEnvelope(WMSVersion.v111));
     }
 }
