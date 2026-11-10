@@ -18,7 +18,6 @@ package org.geotoolkit.ogcwxs.client.map;
 
 import java.awt.Color;
 import java.io.InputStream;
-import java.net.MalformedURLException;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.ArrayList;
@@ -26,7 +25,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Supplier;
-import jakarta.xml.bind.JAXBException;
+import javax.xml.stream.XMLStreamException;
 import org.apache.sis.referencing.IdentifiedObjects;
 import org.geotoolkit.client.service.AbstractService;
 import org.geotoolkit.client.service.Pair;
@@ -38,9 +37,10 @@ import org.geotoolkit.ogcwxs.request.map.GetCapabilities;
 import org.geotoolkit.ogcwxs.request.map.GetFeatureInfo;
 import org.geotoolkit.ogcwxs.request.map.GetLegendGraphic;
 import org.geotoolkit.ogcwxs.request.map.GetMap;
-import org.geotoolkit.wms.xml.AbstractWMSCapabilities;
-import org.geotoolkit.wms.xml.WMSBindingUtilities;
-import org.geotoolkit.wms.xml.WMSVersion;
+import org.geotoolkit.ogcwxs.dto.map.Capabilities;
+import org.geotoolkit.ogcwxs.dto.map.WMSServiceException;
+import org.geotoolkit.ogcwxs.xml.map.WMSReader;
+import org.geotoolkit.ogcwxs.xml.map.WMSVersion;
 import org.opengis.geometry.Envelope;
 import org.opengis.referencing.crs.CoordinateReferenceSystem;
 
@@ -57,8 +57,8 @@ import org.opengis.referencing.crs.CoordinateReferenceSystem;
  * <p>
  * The axis order of a {@link GetMap#getBbox()} envelope is sent to the server as-is (minx,miny,maxx,maxy
  * in the order the envelope's CRS exposes it). Callers are responsible for supplying coordinates in the
- * order expected by the requested {@link WMSVersion} : always longitude/easting first for versions prior
- * to 1.3.0 ({@link WMSVersion#longitudeFirst}), but following the authority-defined axis order of the CRS
+ * order expected by the requested {@link WMSVersion} : always longitude/easting first for 1.1.1,
+ * but following the authority-defined axis order of the CRS
  * for 1.3.0 (for example latitude before longitude for {@code EPSG:4326}).
  * </p>
  *
@@ -114,7 +114,6 @@ public final class WMSApi extends AbstractService {
     public static final String PARAM_UPDATESEQUENCE = "UPDATESEQUENCE";
     public static final String PARAM_VERSION        = "VERSION";
     public static final String PARAM_WIDTH          = "WIDTH";
-    public static final String PARAM_WMTVER         = "WMTVER";
     public static final String PARAM_X              = "X";
     public static final String PARAM_Y              = "Y";
 
@@ -127,14 +126,14 @@ public final class WMSApi extends AbstractService {
      * layers, styles, formats, coordinate reference systems, etc.
      *
      * @param parameters request parameters
-     * @return ServiceRequest&lt;Supplier&lt;AbstractWMSCapabilities&gt;&gt;
+     * @return ServiceRequest&lt;Supplier&lt;Capabilities&gt;&gt;
      */
-    public ServiceRequest<Supplier<AbstractWMSCapabilities>> getCapabilities(GetCapabilities parameters) {
+    public ServiceRequest<Supplier<Capabilities>> getCapabilities(GetCapabilities parameters) {
         final WMSVersion version = version(parameters.getVersion());
 
         final List<Pair> queryParams = new ArrayList<>();
         queryParams.addAll(toPairs(PARAM_SERVICE, SERVICE_NAME));
-        queryParams.addAll(toPairs(version == WMSVersion.v100 ? PARAM_WMTVER : PARAM_VERSION, version.getCode()));
+        queryParams.addAll(toPairs(PARAM_VERSION, version.getCode()));
         queryParams.addAll(toPairs(PARAM_REQUEST, OP_GET_CAPABILITIES));
         queryParams.addAll(toPairs(PARAM_UPDATESEQUENCE, parameters.getUpdateSequence()));
 
@@ -143,7 +142,7 @@ public final class WMSApi extends AbstractService {
         request.header("Accept", "text/xml, application/xml");
         request.method("GET", HttpRequest.BodyPublishers.noBody());
         setConfig(request);
-        return requestAsXml(request, version);
+        return requestAsXml(request);
     }
 
     /**
@@ -309,17 +308,25 @@ public final class WMSApi extends AbstractService {
         return queryParams;
     }
 
-    private ServiceRequest<Supplier<AbstractWMSCapabilities>> requestAsXml(HttpRequest.Builder request, WMSVersion version) {
+    private ServiceRequest<Supplier<Capabilities>> requestAsXml(HttpRequest.Builder request) {
         return request(request, (HttpResponse.ResponseInfo responseInfo) -> {
             final HttpResponse.BodySubscriber<InputStream> upstream = HttpResponse.BodySubscribers.ofInputStream();
             return HttpResponse.BodySubscribers.mapping(upstream, (InputStream in) -> () -> {
-                try {
-                    return WMSBindingUtilities.unmarshall(in, version, AbstractWMSCapabilities.class);
-                } catch (JAXBException | MalformedURLException ex) {
-                    throw new UncheckedServiceException(ex);
-                }
+                return parseCapabilities(in);
             });
         });
+    }
+
+    /**
+     * Parse a capabilities document. A {@code ServiceExceptionReport} is thrown as the cause
+     * of an {@link UncheckedServiceException}.
+     */
+    static Capabilities parseCapabilities(InputStream in) {
+        try (WMSReader reader = new WMSReader(in)) {
+            return reader.readCapabilities();
+        } catch (XMLStreamException | WMSServiceException ex) {
+            throw new UncheckedServiceException(ex);
+        }
     }
 
     private static WMSVersion version(WMSVersion version) {

@@ -18,7 +18,7 @@ package org.geotoolkit.ogcwxs.request.map;
 
 import java.util.List;
 import org.geotoolkit.ogcwxs.request.RequestParameters;
-import org.geotoolkit.wms.xml.WMSVersion;
+import org.geotoolkit.ogcwxs.xml.map.WMSVersion;
 
 /**
  * To retrieve, for the given layers, a description of the underlying data feature types or coverages,
@@ -32,25 +32,30 @@ public final class DescribeLayer extends RequestParameters {
     private List<String> layers;
 
     /**
-     * The WMS version to request. Defaults to {@link WMSVersion#v130} if left {@code null}.
+     * Returns the value described in {@link #version(WMSVersion)}.
      *
      * @return the version
+     * @see #version(WMSVersion)
      */
     public WMSVersion getVersion() {
         return version;
     }
 
     /**
+     * Sets the value described in {@link #version(WMSVersion)}.
+     *
      * @param version the version to set
-     * @see #getVersion()
+     * @see #version(WMSVersion)
      */
     public void setVersion(WMSVersion version) {
         this.version = version;
     }
 
     /**
-     * @param version the version to set
-     * @see #getVersion()
+     * The WMS version to request. Defaults to {@link WMSVersion#v130} if left {@code null}.
+     *
+     * @param version the value to set
+     * @return this, for chaining
      */
     public DescribeLayer version(WMSVersion version) {
         setVersion(version);
@@ -58,25 +63,30 @@ public final class DescribeLayer extends RequestParameters {
     }
 
     /**
-     * Layer(s) to describe. (required)
+     * Returns the value described in {@link #layers(List)}.
      *
      * @return the layers
+     * @see #layers(List)
      */
     public List<String> getLayers() {
         return layers;
     }
 
     /**
+     * Sets the value described in {@link #layers(List)}.
+     *
      * @param layers the layers to set
-     * @see #getLayers()
+     * @see #layers(List)
      */
     public void setLayers(List<String> layers) {
         this.layers = layers;
     }
 
     /**
-     * @param layers the layers to set
-     * @see #getLayers()
+     * Layer(s) to describe. (required)
+     *
+     * @param layers the value to set
+     * @return this, for chaining
      */
     public DescribeLayer layers(List<String> layers) {
         setLayers(layers);

@@ -73,6 +73,7 @@ import org.geotoolkit.client.service.ServiceRequest;
 import org.geotoolkit.ogcwxs.request.map.GetFeatureInfo;
 import org.geotoolkit.ogcwxs.request.map.GetLegendGraphic;
 import org.geotoolkit.ogcwxs.request.map.GetMap;
+import org.geotoolkit.ogcwxs.xml.map.WMSVersion;
 import org.opengis.referencing.operation.MathTransform;
 import org.opengis.referencing.operation.TransformException;
 import org.opengis.util.FactoryException;
@@ -593,7 +594,7 @@ public class WMSResource extends AbstractGridCoverageResource implements StoreRe
             LOGGER.log(Level.WARNING, ex.toString(), ex);
         }
 
-        final boolean longitudeFirst = server.getVersion().longitudeFirst;
+        final boolean longitudeFirst = server.getVersion() == WMSVersion.v111;
         if (isUseLocalReprojection() && !supportCRS) {
             try {
                 crs2D = findOriginalCRS();

@@ -32,9 +32,9 @@ import org.geotoolkit.client.AbstractClientProvider;
 import org.geotoolkit.client.service.ServiceConfiguration;
 import org.geotoolkit.client.service.ServiceException;
 import org.geotoolkit.ogcwxs.client.map.WMSApi;
+import org.geotoolkit.ogcwxs.dto.map.Capabilities;
 import org.geotoolkit.ogcwxs.request.map.GetCapabilities;
-import org.geotoolkit.wms.xml.AbstractWMSCapabilities;
-import org.geotoolkit.wms.xml.WMSVersion;
+import org.geotoolkit.ogcwxs.xml.map.WMSVersion;
 import org.opengis.parameter.ParameterDescriptorGroup;
 
 /**
@@ -104,11 +104,11 @@ public final class WMSProvider extends AbstractClientProvider {
         try (WMSApi core = new WMSApi(config)) {
             final GetCapabilities capa = new GetCapabilities();
             capa.setVersion(WMSVersion.auto);
-            final HttpResponse<Supplier<AbstractWMSCapabilities>> response = core.getCapabilities(capa).send();
+            final HttpResponse<Supplier<Capabilities>> response = core.getCapabilities(capa).send();
             if (response.statusCode() == 200) {
-                final AbstractWMSCapabilities cap = response.body().get();
-                if (cap != null) {
-                    return new ProbeResult(true, MIME_TYPE, new Version(cap.getVersion()));
+                final Capabilities cap = response.body().get();
+                if (cap != null && cap.getVersion() != null) {
+                    return new ProbeResult(true, MIME_TYPE, new Version(cap.getVersion().getCode()));
                 }
             }
         } catch (ServiceException ex) {

@@ -17,7 +17,7 @@
 package org.geotoolkit.ogcwxs.request.map;
 
 import org.geotoolkit.ogcwxs.request.RequestParameters;
-import org.geotoolkit.wms.xml.WMSVersion;
+import org.geotoolkit.ogcwxs.xml.map.WMSVersion;
 
 /**
  * To retrieve the service metadata document describing the WMS instance.
@@ -30,25 +30,31 @@ public final class GetCapabilities extends RequestParameters {
     private String updateSequence;
 
     /**
-     * The WMS version to request. Defaults to {@link WMSVersion#v130} if left {@code null}.
+     * Returns the value described in {@link #version(WMSVersion)}.
      *
      * @return the version
+     * @see #version(WMSVersion)
      */
     public WMSVersion getVersion() {
         return version;
     }
 
     /**
+     * Sets the value described in {@link #version(WMSVersion)}.
+     *
      * @param version the version to set
-     * @see #getVersion()
+     * @see #version(WMSVersion)
      */
     public void setVersion(WMSVersion version) {
         this.version = version;
     }
 
     /**
-     * @param version the version to set
-     * @see #getVersion()
+     * The WMS version to request. Defaults to {@link WMSVersion#v130} if left {@code null}.
+     * <blockquote><q>The optional VERSION parameter, and its use in version negotiation, is defined in 6.2.</q><i><small><a href="https://portal.ogc.org/files/?artifact_id=14416#page=22">; OGC WMS 1.3.0</a></small></i></blockquote>
+     *
+     * @param version the value to set
+     * @return this, for chaining
      */
     public GetCapabilities version(WMSVersion version) {
         setVersion(version);
@@ -56,25 +62,37 @@ public final class GetCapabilities extends RequestParameters {
     }
 
     /**
-     * Identifier the server can use to know if a cached capabilities document is still valid. (optional)
+     * Returns the value described in {@link #updateSequence(String)}.
      *
      * @return the updateSequence
+     * @see #updateSequence(String)
      */
     public String getUpdateSequence() {
         return updateSequence;
     }
 
     /**
+     * Sets the value described in {@link #updateSequence(String)}.
+     *
      * @param updateSequence the updateSequence to set
-     * @see #getUpdateSequence()
+     * @see #updateSequence(String)
      */
     public void setUpdateSequence(String updateSequence) {
         this.updateSequence = updateSequence;
     }
 
     /**
-     * @param updateSequence the updateSequence to set
-     * @see #getUpdateSequence()
+     * Identifier the server can use to know if a cached capabilities document is still valid. (optional)
+     * <blockquote><q>The optional UPDATESEQUENCE parameter is for maintaining cache consistency. Its value can be either an integer, or a string that represents a timestamp in ISO 8601:2004 format (see Annex D), or any other string.</q><i><small><a href="https://portal.ogc.org/files/?artifact_id=14416#page=22">; OGC WMS 1.3.0</a></small></i></blockquote>
+     * <br>
+     * <ul>
+     *   <li>Equal to the server value: the server responds with an exception, code=CurrentUpdateSequence.</li>
+     *   <li>Lower than the server value: the server responds with the most recent service metadata.</li>
+     *   <li>Higher than the server value: the server responds with an exception, code=InvalidUpdateSequence.</li>
+     * </ul>
+     *
+     * @param updateSequence the value to set
+     * @return this, for chaining
      */
     public GetCapabilities updateSequence(String updateSequence) {
         setUpdateSequence(updateSequence);

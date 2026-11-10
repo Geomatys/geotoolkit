@@ -35,12 +35,13 @@ import org.apache.sis.util.iso.Names;
 import org.geotoolkit.client.CapabilitiesException;
 import org.geotoolkit.client.service.ServiceConfiguration;
 import org.geotoolkit.client.service.ServiceRequest;
-import org.geotoolkit.ogc.xml.exception.ServiceExceptionReport;
+import org.geotoolkit.client.service.UncheckedServiceException;
 import org.geotoolkit.ogcwxs.client.map.WMSApi;
+import org.geotoolkit.ogcwxs.dto.map.Capabilities;
+import org.geotoolkit.ogcwxs.dto.map.Layer;
+import org.geotoolkit.ogcwxs.dto.map.WMSServiceException;
 import org.geotoolkit.ogcwxs.request.map.GetCapabilities;
-import org.geotoolkit.wms.xml.AbstractLayer;
-import org.geotoolkit.wms.xml.AbstractWMSCapabilities;
-import org.geotoolkit.wms.xml.WMSVersion;
+import org.geotoolkit.ogcwxs.xml.map.WMSVersion;
 import org.opengis.metadata.Metadata;
 import org.opengis.parameter.ParameterValueGroup;
 import org.opengis.util.GenericName;
@@ -64,7 +65,7 @@ public final class WebMapClient extends DataStore implements Aggregate {
     private final String id;
 
     //local cache
-    private AbstractWMSCapabilities capabilities;
+    private Capabilities capabilities;
     private WMSVersion version;
 
 
@@ -109,12 +110,13 @@ public final class WebMapClient extends DataStore implements Aggregate {
     }
 
     /**
-     * Returns the {@linkplain AbstractWMSCapabilities capabilities} response for this server.
+     * Returns the {@linkplain Capabilities capabilities} response for this server.
+     * The document is requested once, then cached.
      *
-     * @return {@linkplain AbstractWMSCapabilities capabilities} response but never {@code null}.
-     * @throws CapabilitiesException
+     * @return {@linkplain Capabilities capabilities} response but never {@code null}.
+     * @throws CapabilitiesException if the request fails or the server returns a service exception report
      */
-    public AbstractWMSCapabilities getServiceCapabilities() throws CapabilitiesException{
+    public Capabilities getServiceCapabilities() throws CapabilitiesException{
 
         if (capabilities != null) {
             return capabilities;
@@ -122,7 +124,7 @@ public final class WebMapClient extends DataStore implements Aggregate {
 
         final GetCapabilities capa = new GetCapabilities();
         capa.setVersion(WMSVersion.auto);
-        final ServiceRequest<Supplier<AbstractWMSCapabilities>> request = api.getCapabilities(capa);
+        final ServiceRequest<Supplier<Capabilities>> request = api.getCapabilities(capa);
 
         try {
             capabilities = request.send().body().get();
@@ -135,12 +137,15 @@ public final class WebMapClient extends DataStore implements Aggregate {
             throw new CapabilitiesException("The capabilities document is null.");
         }
 
-        version = WMSVersion.getVersion(this.capabilities.getVersion());
+        version = capabilities.getVersion();
         return capabilities;
     }
 
     /**
-     * Returns the request version.
+     * Returns the version of the capabilities document returned by the server.
+     *
+     * @return the version, {@code null} if the document did not declare a supported version
+     * @throws CapabilitiesException if the capabilities cannot be fetched
      */
     public WMSVersion getVersion() throws CapabilitiesException {
         getServiceCapabilities();
@@ -151,12 +156,14 @@ public final class WebMapClient extends DataStore implements Aggregate {
      * Request a new capabilities to check updateSequence.
      * If capabilities updateSequence has changed, resources are updated.
      *
+     * A service exception report with code {@code CurrentUpdateSequence} means unchanged.
+     *
      * @return true if capabilities and resources has changed.
      */
     public boolean checkForUpdates() {
 
         String currentUpdateSequence = null;
-        AbstractWMSCapabilities capas = this.capabilities;
+        Capabilities capas = this.capabilities;
         if (capas != null) {
             currentUpdateSequence = capas.getUpdateSequence();
         }
@@ -165,26 +172,21 @@ public final class WebMapClient extends DataStore implements Aggregate {
         getCaps.setVersion(WMSVersion.auto);
         getCaps.setUpdateSequence(currentUpdateSequence);
 
-        String newUpdateSequence = null;
         boolean changed = true;
         try {
-            Object lastCapa = api.getCapabilities(getCaps).send().body().get();
-            if (lastCapa instanceof ServiceExceptionReport report) {
-                if (!report.getException().isEmpty() && "CurrentUpdateSequence".equalsIgnoreCase(report.getException().get(0).getExceptionCode())) {
-                    newUpdateSequence = currentUpdateSequence;
-                    changed = false;
-                } else {
-                     throw report.toException();
-                }
-
-            } else if (lastCapa instanceof AbstractWMSCapabilities lc) {
-                newUpdateSequence = lc.getUpdateSequence();
-            }
-            changed = !Objects.equals(currentUpdateSequence, newUpdateSequence);
+            final Capabilities lastCapa = api.getCapabilities(getCaps).send().body().get();
+            changed = !Objects.equals(currentUpdateSequence, lastCapa.getUpdateSequence());
             if (changed) {
-                capabilities = (AbstractWMSCapabilities) lastCapa;
+                capabilities = lastCapa;
+                version = lastCapa.getVersion();
             }
-
+        } catch (UncheckedServiceException ex) {
+            if (ex.getCause() instanceof WMSServiceException report
+                    && "CurrentUpdateSequence".equalsIgnoreCase(report.getCode())) {
+                changed = false;
+            } else {
+                capabilities = null;
+            }
         } catch (Exception ex) {
             capabilities = null;
         }
@@ -206,7 +208,7 @@ public final class WebMapClient extends DataStore implements Aggregate {
         if (rootNode != null) {
             return rootNode;
         }
-        final AbstractWMSCapabilities capa;
+        final Capabilities capa;
         try {
             capa = getServiceCapabilities();
         } catch (CapabilitiesException ex) {
@@ -216,13 +218,13 @@ public final class WebMapClient extends DataStore implements Aggregate {
         return rootNode;
     }
 
-    Optional<Resource> asResource(final AbstractLayer layer) throws DataStoreException {
+    Optional<Resource> asResource(final Layer layer) throws DataStoreException {
         if (layer == null) {
             return Optional.empty();
         }
 
         final boolean isData = layer.getName() != null && layer.isQueryable();
-        final boolean isGroup = layer.getLayer() != null && !layer.getLayer().isEmpty();
+        final boolean isGroup = !layer.getLayers().isEmpty();
         final Resource result;
         if (isData && isGroup) {
             result = new QueryableAggregate(this, layer);
