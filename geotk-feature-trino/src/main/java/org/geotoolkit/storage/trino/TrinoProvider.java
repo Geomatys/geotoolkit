@@ -77,10 +77,15 @@ public final class TrinoProvider extends AbstractClientProvider {
             "CRS of the geometries of tables: table=EPSG:2154, ';'-separated. Absent: from a 'srid' column or a "
             + "'crs'/'srid' table property when there is one, otherwise CRS84 (longitude, latitude).");
 
+    /** BBox column overrides. */
+    public static final ParameterDescriptor<String> BBOX = string("bbox", false,
+            "Columns holding the bounding box of the default geometry of tables, used to speed up spatial filters: "
+            + "table=xmin,ymin,xmax,ymax, table=structColumn or table=none, ';'-separated. Absent: detected.");
+
     /** All open parameters. */
     public static final ParameterDescriptorGroup PARAMETERS_DESCRIPTOR = new ParameterBuilder()
             .addName(NAME)
-            .createGroup(URL, USER, PASSWORD, CATALOG, SCHEMA, TABLE, GEOMETRY, TIME, ID, CRS);
+            .createGroup(URL, USER, PASSWORD, CATALOG, SCHEMA, TABLE, GEOMETRY, TIME, ID, CRS, BBOX);
 
     private static ParameterDescriptor<String> string(String name, boolean required, String remarks) {
         return new ParameterBuilder().addName(name).setRemarks(remarks).setRequired(required).create(String.class, null);

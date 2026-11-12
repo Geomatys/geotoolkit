@@ -121,4 +121,16 @@ public class TrinoStoreTest {
                 List.of(new TableStructure("c", "s", "zones", List.of(new TableStructure.Column("geom", "geometry")))), null);
         assertThrows(DataStoreContentException.class, store::components);
     }
+
+    @Test
+    public void bboxOverride() throws Exception {
+        final ParameterValueGroup p = params("u");
+        p.parameter("bbox").setValue("zones=none");
+        p.parameter("crs").setValue("zones=CRS:84");
+        final TrinoStore store = new TrinoStore(new TrinoProvider(), p, List.of(new TableStructure("c", "s", "zones", List.of(
+                new TableStructure.Column("geom", "geometry"), new TableStructure.Column("xmin", "double"),
+                new TableStructure.Column("ymin", "double"), new TableStructure.Column("xmax", "double"),
+                new TableStructure.Column("ymax", "double")))), null);
+        assertNull(((TrinoFeatureSet) store.components().get(0)).mapping().bbox());
+    }
 }

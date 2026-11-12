@@ -52,7 +52,7 @@ public final class TrinoStore extends DataStore implements Aggregate {
 
     private final ParameterValueGroup parameters;
     private final String url, user, password, catalog, schema, table;
-    private final Map<String, String> geometry, time, id, crs;
+    private final Map<String, String> geometry, time, id, crs, bbox;
     private List<TableStructure> structures;
     private List<TrinoFeatureSet> components;
 
@@ -100,6 +100,7 @@ public final class TrinoStore extends DataStore implements Aggregate {
             time     = overrides(TrinoProvider.TIME.getName().getCode());
             id       = overrides(TrinoProvider.ID.getName().getCode());
             crs      = overrides(TrinoProvider.CRS.getName().getCode());
+            bbox     = overrides(TrinoProvider.BBOX.getName().getCode());
         } catch (IllegalArgumentException e) {
             throw new DataStoreException(e.getMessage(), e);
         }
@@ -169,12 +170,14 @@ public final class TrinoStore extends DataStore implements Aggregate {
             for (TableStructure s : structures) {
                 TableMapping mapping;
                 try {
-                    mapping = TableMapping.of(s, geometry.get(s.table()), time.get(s.table()), id.get(s.table()));
+                    mapping = TableMapping.of(s, geometry.get(s.table()), time.get(s.table()), id.get(s.table()),
+                                              bbox.get(s.table()), TableMapping.DEFAULT_CRS);
                     if (!mapping.geometryNames().isEmpty()) {
                         final CoordinateReferenceSystem tableCrs = crs.containsKey(s.table())
                                 ? TableMapping.parseCrs(crs.get(s.table())) : detectCrs(s);
                         if (tableCrs != null) {
-                            mapping = TableMapping.of(s, geometry.get(s.table()), time.get(s.table()), id.get(s.table()), tableCrs);
+                            mapping = TableMapping.of(s, geometry.get(s.table()), time.get(s.table()), id.get(s.table()),
+                                                      bbox.get(s.table()), tableCrs);
                         }
                     }
                 } catch (IllegalArgumentException e) {

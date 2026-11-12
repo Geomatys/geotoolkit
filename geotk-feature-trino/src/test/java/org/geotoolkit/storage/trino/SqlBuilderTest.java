@@ -354,4 +354,26 @@ public class SqlBuilderTest {
         final var bound = new org.locationtech.jts.io.WKBReader().read((byte[]) s.params().get(0));
         assertEquals(111319.49, bound.getCoordinate().x, 0.01);
     }
+
+    // ---- BBox columns -----------------------------------------------------------------------
+
+    private static final TableStructure COVERED = t("id:bigint", "geom:varchar", "xmin:double", "ymin:double", "xmax:double", "ymax:double");
+
+    /** On WKT/WKB tables, bbox columns are compared first, so that Iceberg statistics prune files. */
+    @Test
+    public void bboxColumnsPrefilter() {
+        final SqlBuilder.Sql s = SqlBuilder.select(COVERED, TableMapping.of(COVERED, null, null, null),
+                where(ff.bbox(ff.property("geom"), env(0, 1, 2, 3))));
+        assertTrue(s.text(), s.text().endsWith(" WHERE (\"xmax\" >= ? AND \"xmin\" <= ? AND \"ymax\" >= ? AND \"ymin\" <= ?"
+                + " AND ST_Intersects(try(ST_GeometryFromText(\"geom\")), ST_GeomFromBinary(?)))"));
+        assertEquals(List.of(0.0, 2.0, 1.0, 3.0), s.params().subList(0, 4));
+    }
+
+    @Test
+    public void bboxColumnsPrefilterIntersectsButNotDisjoint() {
+        final var g = new GeometryFactory().createPoint(new Coordinate(1, 2));
+        final TableMapping m = TableMapping.of(COVERED, null, null, null);
+        assertTrue(SqlBuilder.select(COVERED, m, where(ff.intersects(ff.property("geom"), ff.literal(g)))).text().contains("WHERE (\"xmax\" >= ?"));
+        assertTrue(SqlBuilder.select(COVERED, m, where(ff.disjoint(ff.property("geom"), ff.literal(g)))).text().contains("WHERE ST_Disjoint("));
+    }
 }

@@ -71,13 +71,15 @@ final class TableMapping {
     private final String timeColumn;
     private final String idColumn;
     private final CoordinateReferenceSystem crs;
+    private final BBoxColumns bbox;
     private final FeatureType type;
 
     private TableMapping(TableStructure structure, GeometryDetection.Resolved geometries, String timeColumn, String idColumn,
-                         CoordinateReferenceSystem crs)
+                         BBoxColumns bbox, CoordinateReferenceSystem crs)
     {
         this.structure = structure;
         this.crs = crs;
+        this.bbox = bbox;
         this.primaryGeometry = geometries.primary();
         this.timeColumn = timeColumn;
         this.idColumn = idColumn;
@@ -109,6 +111,7 @@ final class TableMapping {
         this.timeColumn = full.timeColumn;
         this.idColumn = full.idColumn;
         this.crs = full.crs;
+        this.bbox = primaryGeometry != null ? full.bbox : null;
         this.type = buildType(structure, properties, primaryGeometry, idColumn, crs);
     }
 
@@ -172,6 +175,19 @@ final class TableMapping {
     static TableMapping of(TableStructure structure, String geometryOverride, String timeOverride, String idOverride,
                            CoordinateReferenceSystem crs)
     {
+        return of(structure, geometryOverride, timeOverride, idOverride, null, crs);
+    }
+
+    /**
+     * Resolves the mapping of a table.
+     *
+     * @param bboxOverride bbox columns, see {@link BBoxColumns#detect}, or {@code null} to detect
+     * @param crs          CRS of the geometries, east axis first
+     * @throws IllegalArgumentException if an override does not match the table
+     */
+    static TableMapping of(TableStructure structure, String geometryOverride, String timeOverride, String idOverride,
+                           String bboxOverride, CoordinateReferenceSystem crs)
+    {
         final GeometryDetection.Resolved geometries = GeometryDetection.detect(structure, geometryOverride);
         String time = existing(structure, timeOverride);
         if (time == null) {
@@ -180,7 +196,10 @@ final class TableMapping {
         }
         String id = existing(structure, idOverride);
         if (id == null) id = structure.column("id").map(TableStructure.Column::name).orElse(null);
-        return new TableMapping(structure, geometries, time, id, crs);
+        // A point is its own bbox; another geometry may have bbox columns.
+        final BBoxColumns bbox = geometries.primary() == null || geometries.primary() instanceof GeometrySource.Point
+                ? null : BBoxColumns.detect(structure, bboxOverride);
+        return new TableMapping(structure, geometries, time, id, bbox, crs);
     }
 
     private static String existing(TableStructure structure, String name) {
@@ -226,6 +245,11 @@ final class TableMapping {
         } catch (Exception e) {
             throw new IllegalArgumentException("Invalid CRS '" + t + "': " + e.getMessage(), e);
         }
+    }
+
+    /** Bounding box columns of the default geometry, or {@code null}. */
+    BBoxColumns bbox() {
+        return bbox;
     }
 
     /** CRS of the geometries. */

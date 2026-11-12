@@ -322,7 +322,9 @@ final class SqlBuilder {
                 return Optional.of('(' + quote(p.x().name()) + " BETWEEN " + param(env.getMinX()) + " AND " + param(env.getMaxX())
                         + " AND " + quote(p.y().name()) + " BETWEEN " + param(env.getMinY()) + " AND " + param(env.getMaxY()) + ')');
             }
-            return Optional.of("ST_Intersects(" + source.sql() + ", ST_GeomFromBinary(" + param(wkb(new GeometryFactory().toGeometry(env))) + "))");
+            final String prefilter = prefilter(source, env);
+            return Optional.of(open(prefilter) + prefilter + "ST_Intersects(" + source.sql() + ", ST_GeomFromBinary("
+                    + param(wkb(new GeometryFactory().toGeometry(env))) + "))" + close(prefilter));
         }
         final String function = switch (op.name()) {
             case "EQUALS" -> "ST_Equals";
@@ -338,7 +340,29 @@ final class SqlBuilder {
         if (function == null || !(value instanceof Geometry g)) return Optional.empty();
         final Geometry inTableCrs = toTableCrs(g);
         if (inTableCrs == null) return Optional.empty();
-        return Optional.of(function + '(' + source.sql() + ", ST_GeomFromBinary(" + param(wkb(inTableCrs)) + "))");
+        // Every operator but DISJOINT needs intersecting bounding boxes.
+        final String prefilter = function.equals("ST_Disjoint") ? "" : prefilter(source, inTableCrs.getEnvelopeInternal());
+        return Optional.of(open(prefilter) + prefilter + function + '(' + source.sql() + ", ST_GeomFromBinary("
+                + param(wkb(inTableCrs)) + "))" + close(prefilter));
+    }
+
+    /**
+     * Comparisons of the bbox columns of the default geometry with an envelope, followed by
+     * {@code AND}, or an empty string if the geometry has no bbox columns.
+     */
+    private String prefilter(GeometrySource source, Envelope env) {
+        final BBoxColumns b = mapping.bbox();
+        if (b == null || source != mapping.primaryGeometry()) return "";
+        return b.xmax() + " >= " + param(env.getMinX()) + " AND " + b.xmin() + " <= " + param(env.getMaxX()) + " AND "
+             + b.ymax() + " >= " + param(env.getMinY()) + " AND " + b.ymin() + " <= " + param(env.getMaxY()) + " AND ";
+    }
+
+    private static String open(String prefilter) {
+        return prefilter.isEmpty() ? "" : "(";
+    }
+
+    private static String close(String prefilter) {
+        return prefilter.isEmpty() ? "" : ")";
     }
 
     /** Bound comparisons of each temporal operator: {A edge, operator, B edge}, A being the column instant. */

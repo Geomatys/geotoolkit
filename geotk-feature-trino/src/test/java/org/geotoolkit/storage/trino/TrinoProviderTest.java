@@ -57,7 +57,7 @@ public class TrinoProviderTest {
         for (String n : List.of("url", "user", "catalog", "schema")) {
             assertEquals(n, 1, ((ParameterDescriptor<?>) p.getDescriptor().descriptor(n)).getMinimumOccurs());
         }
-        for (String n : List.of("password", "table", "geometry", "time", "id", "crs")) {
+        for (String n : List.of("password", "table", "geometry", "time", "id", "crs", "bbox")) {
             assertEquals(n, 0, ((ParameterDescriptor<?>) p.getDescriptor().descriptor(n)).getMinimumOccurs());
         }
     }
