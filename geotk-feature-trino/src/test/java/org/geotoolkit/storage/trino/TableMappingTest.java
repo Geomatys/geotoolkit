@@ -83,10 +83,12 @@ public class TableMappingTest {
         assertNotNull(type.getProperty("sis:identifier"));
         assertNotNull(type.getProperty("sis:geometry"));
         assertNotNull(type.getProperty("lon_lat"));
-        assertThrows(PropertyNotFoundException.class, () -> type.getProperty("lon"));
+        // The coordinates stay attributes, so that filters on them work.
+        assertEquals(Double.class, ((org.opengis.feature.AttributeType<?>) type.getProperty("lon")).getValueClass());
+        assertNotNull(type.getProperty("lat"));
         assertEquals("obs", m.timeColumn());
         assertEquals("id", m.idColumn());
-        assertEquals(List.of("\"id\"", "ST_AsBinary(ST_Point(\"lon\", \"lat\"))", "\"obs\""), m.selectList());
+        assertEquals(List.of("\"id\"", "ST_AsBinary(ST_Point(\"lon\", \"lat\"))", "\"lon\"", "\"lat\"", "\"obs\""), m.selectList());
     }
 
     @Test

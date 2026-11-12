@@ -75,19 +75,21 @@ final class TableMapping {
         this.primaryGeometry = geometries.primary();
         this.timeColumn = timeColumn;
         this.idColumn = idColumn;
-        // A geometry takes the place of its first column; the columns it is read from are not repeated.
+        // A geometry takes the place of its first column. A geometry column is not repeated as text or
+        // bytes; the coordinates of a point stay attributes, so that filters on them work.
         final Map<String, GeometrySource> byFirstColumn = new HashMap<>();
         final Set<String> consumed = new HashSet<>();
         for (GeometrySource g : geometries.all()) {
             byFirstColumn.put(g.columns().get(0).name(), g);
-            g.columns().forEach(c -> consumed.add(c.name()));
+            if (g instanceof GeometrySource.Column) g.columns().forEach(c -> consumed.add(c.name()));
         }
         properties = new ArrayList<>();
         for (TableStructure.Column c : structure.columns()) {
             final GeometrySource g = byFirstColumn.get(c.name());
             if (g != null) {
                 properties.add(new Property(g.name(), g.sql(), Geometry.class, g));
-            } else if (!consumed.contains(c.name())) {
+            }
+            if (!consumed.contains(c.name())) {
                 properties.add(new Property(c.name(), quote(c.name()), javaType(c.type()), null));
             }
         }

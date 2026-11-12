@@ -154,6 +154,12 @@ public class SqlBuilderTest {
     }
 
     @Test
+    public void filterOnPointCoordinate() {
+        final SqlBuilder.Sql s = SqlBuilder.select(POINTS, POINT_MAPPING, where(ff.greater(ff.property("lat"), ff.literal(45))));
+        assertTrue(s.text(), s.text().endsWith(" WHERE \"lat\" > ?"));
+    }
+
+    @Test
     public void bboxReprojectsLatLonEnvelope() {
         final GeneralEnvelope e = new GeneralEnvelope(CommonCRS.WGS84.geographic());   // EPSG:4326, lat first
         e.setRange(0, 1, 3);
