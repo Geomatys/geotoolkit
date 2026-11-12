@@ -31,11 +31,13 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalLong;
 import java.util.Spliterator;
 import java.util.Spliterators;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
+import org.apache.sis.filter.DefaultFilterFactory;
 import org.apache.sis.geometry.GeneralEnvelope;
 import org.apache.sis.referencing.CRS;
 import org.apache.sis.referencing.CommonCRS;
@@ -93,13 +95,16 @@ final class TrinoFeatureSet extends AbstractFeatureSet {
     }
 
     /**
-     * Pushes a {@link FeatureQuery} to Trino. The projection, and any query on an already
-     * filtered set, are applied in Java by SIS.
+     * Pushes a {@link FeatureQuery} to Trino. A query on a filtered set without paging is merged
+     * with that filter into one SQL statement. The projection is applied in Java by SIS.
      */
     @Override
     public FeatureSet subset(Query q) throws DataStoreException {
-        if (query != null || !(q instanceof FeatureQuery fq)) {
-            return super.subset(q);
+        if (!(q instanceof FeatureQuery fq)) return super.subset(q);
+        if (query != null) {
+            // Filtering or sorting a page is not a page of the filtered rows.
+            if (query.getOffset() > 0 || query.getLimit().isPresent()) return super.subset(q);
+            fq = merge(query, fq);
         }
         final FeatureQuery pushed = fq.clone();
         final FeatureQuery.NamedExpression[] projection = pushed.getProjection();
@@ -109,7 +114,63 @@ final class TrinoFeatureSet extends AbstractFeatureSet {
         // projection applied in Java, every column is still read; push column pruning if it matters.
         final FeatureQuery project = new FeatureQuery();
         project.setProjection(projection);
-        return base.subset(project);
+        return base.inJava(project);
+    }
+
+    /** Applies a query in Java, through the SIS implementation. */
+    private FeatureSet inJava(FeatureQuery q) throws DataStoreException {
+        return super.subset(q);
+    }
+
+    /**
+     * Query of a subset of a subset: both filters, the outer sort (else the inner one), the outer
+     * paging and projection.
+     */
+    @SuppressWarnings("unchecked")
+    private static FeatureQuery merge(FeatureQuery inner, FeatureQuery outer) {
+        final FeatureQuery merged = outer.clone();
+        final Filter<? super Feature> a = inner.getSelection(), b = outer.getSelection();
+        if (a != null && b != null) {
+            merged.setSelection(DefaultFilterFactory.forFeatures().and((Filter<Feature>) a, (Filter<Feature>) b));
+        } else if (a != null) {
+            merged.setSelection(a);
+        }
+        if (outer.getSortBy() == null) merged.setSortBy(inner.getSortBy());
+        return merged;
+    }
+
+    /**
+     * Number of features: counted by Trino when the whole filter is pushed, then reduced by the
+     * paging. Empty when part of the filter is evaluated in Java, or when Trino fails.
+     */
+    @Override
+    public OptionalLong getFeatureCount() {
+        final SqlBuilder.Sql sql = SqlBuilder.count(mapping.structure(), mapping, query);
+        if (sql == null) return OptionalLong.empty();
+        long n;
+        try (Connection c = store.connect(); PreparedStatement ps = c.prepareStatement(sql.text())) {
+            bind(ps, sql);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) return OptionalLong.empty();
+                n = rs.getLong(1);
+            }
+        } catch (SQLException e) {
+            listeners.warning(new DataStoreException(failure(mapping, e), e));
+            return OptionalLong.empty();
+        }
+        if (query != null) {
+            n = Math.max(0, n - query.getOffset());
+            if (query.getLimit().isPresent()) n = Math.min(n, query.getLimit().getAsLong());
+        }
+        return OptionalLong.of(n);
+    }
+
+    private static void bind(PreparedStatement ps, SqlBuilder.Sql sql) throws SQLException {
+        for (int i = 0; i < sql.params().size(); i++) {
+            final Object v = sql.params().get(i);
+            if (v instanceof byte[] b) ps.setBytes(i + 1, b);
+            else ps.setObject(i + 1, v);
+        }
     }
 
     @Override
@@ -121,11 +182,7 @@ final class TrinoFeatureSet extends AbstractFeatureSet {
         try {
             c = store.connect();
             ps = c.prepareStatement(sql.text());
-            for (int i = 0; i < sql.params().size(); i++) {
-                final Object v = sql.params().get(i);
-                if (v instanceof byte[] b) ps.setBytes(i + 1, b);
-                else ps.setObject(i + 1, v);
-            }
+            bind(ps, sql);
             rs = ps.executeQuery();
         } catch (SQLException e) {
             closeAll(rs, ps, c);

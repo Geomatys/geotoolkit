@@ -117,13 +117,64 @@ final class SqlBuilder {
         return new SqlBuilder(mapping).build(structure, query);
     }
 
+    /**
+     * Builds the {@code SELECT count(*)} of the rows matching the filter of a query, without paging.
+     *
+     * @return the count query, or {@code null} if part of the filter can only be evaluated in Java
+     */
+    static Sql count(TableStructure structure, TableMapping mapping, FeatureQuery query) {
+        final SqlBuilder builder = new SqlBuilder(mapping);
+        final StringBuilder sql = new StringBuilder("SELECT count(*) FROM ").append(structure.qualifiedName());
+        final Filter<? super Feature> residual = query == null ? Filter.include() : builder.where(query, sql);
+        if (residual != Filter.include()) return null;
+        return new Sql(sql.toString(), List.copyOf(builder.params), residual, true, true);
+    }
+
     private Sql build(TableStructure structure, FeatureQuery query) {
         final StringBuilder sql = new StringBuilder("SELECT ").append(String.join(", ", mapping.selectList()))
                 .append(" FROM ").append(structure.qualifiedName());
         if (query == null) {
             return new Sql(sql.toString(), List.copyOf(params), Filter.include(), true, true);
         }
-        // Filter: AND operands are pushed one by one, the others stay in Java.
+        final Filter<? super Feature> rest = where(query, sql);
+        // Sort: pushed only if every key is a non-geometry property.
+        boolean sorted = true;
+        final StringJoiner order = new StringJoiner(", ", " ORDER BY ", "").setEmptyValue("");
+        final SortBy<Feature> sortBy = query.getSortBy();
+        if (sortBy != null) {
+            for (SortProperty<Feature> p : sortBy.getSortProperties()) {
+                final String column = column(p.getValueReference());
+                if (column == null) {
+                    sorted = false;
+                    break;
+                }
+                order.add(column + (p.getSortOrder() == SortOrder.DESCENDING ? " DESC" : ""));
+            }
+        }
+        // Paging: pushed only when Trino returns exactly the rows of the query, in the query order.
+        final long offset = query.getOffset();
+        boolean paged = rest == Filter.include() && sorted;
+        if (paged && offset > 0 && sortBy == null) {
+            // Trino returns rows in no fixed order: pages need a total order to neither overlap nor skip rows.
+            final List<String> keys = mapping.idColumn() != null ? List.of(quote(mapping.idColumn())) : mapping.orderableColumns();
+            if (keys.isEmpty()) paged = false;
+            keys.forEach(order::add);
+        }
+        if (sorted) sql.append(order);
+        if (paged) {
+            if (offset > 0) sql.append(" OFFSET ").append(offset);
+            query.getLimit().ifPresent(n -> sql.append(" LIMIT ").append(n));
+        }
+        return new Sql(sql.toString(), List.copyOf(params), rest, sorted, paged);
+    }
+
+    /**
+     * Appends the WHERE clause of the translatable part of the query filter: AND operands are
+     * pushed one by one, the others stay in Java.
+     *
+     * @return the filter to evaluate in Java, {@link Filter#include()} if everything was pushed
+     */
+    private Filter<? super Feature> where(FeatureQuery query, StringBuilder sql) {
         final List<String> where = new ArrayList<>();
         final List<Filter<? super Feature>> residual = new ArrayList<>();
         final Filter<? super Feature> selection = query.getSelection();
@@ -147,38 +198,7 @@ final class SqlBuilder {
             }
         }
         if (!where.isEmpty()) sql.append(" WHERE ").append(String.join(" AND ", where));
-
-        // Sort: pushed only if every key is a non-geometry property.
-        boolean sorted = true;
-        final StringJoiner order = new StringJoiner(", ", " ORDER BY ", "").setEmptyValue("");
-        final SortBy<Feature> sortBy = query.getSortBy();
-        if (sortBy != null) {
-            for (SortProperty<Feature> p : sortBy.getSortProperties()) {
-                final String column = column(p.getValueReference());
-                if (column == null) {
-                    sorted = false;
-                    break;
-                }
-                order.add(column + (p.getSortOrder() == SortOrder.DESCENDING ? " DESC" : ""));
-            }
-        }
-        // Paging: pushed only when Trino returns exactly the rows of the query, in the query order.
-        final long offset = query.getOffset();
-        boolean paged = residual.isEmpty() && sorted;
-        if (paged && offset > 0 && sortBy == null) {
-            // Trino returns rows in no fixed order: pages need a total order to neither overlap nor skip rows.
-            final List<String> keys = mapping.idColumn() != null ? List.of(quote(mapping.idColumn())) : mapping.orderableColumns();
-            if (keys.isEmpty()) paged = false;
-            keys.forEach(order::add);
-        }
-        if (sorted) sql.append(order);
-        if (paged) {
-            if (offset > 0) sql.append(" OFFSET ").append(offset);
-            query.getLimit().ifPresent(n -> sql.append(" LIMIT ").append(n));
-        }
-        final Filter<? super Feature> rest = residual.isEmpty() ? Filter.include()
-                : residual.size() == 1 ? residual.get(0) : and(residual);
-        return new Sql(sql.toString(), List.copyOf(params), rest, sorted, paged);
+        return residual.isEmpty() ? Filter.include() : residual.size() == 1 ? residual.get(0) : and(residual);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})

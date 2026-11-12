@@ -142,4 +142,81 @@ public class TrinoFeatureSetTest {
         final List<Object> ids = TrinoFeatureSet.postProcess(all.stream(), sql, q).map(f -> f.getPropertyValue("id")).toList();
         assertEquals(List.of(3L), ids);
     }
+
+    // ---- Against fake JDBC objects ------------------------------------------------------------
+
+    private static FeatureSet table(FakeJdbc jdbc) throws Exception {
+        final TrinoStore store = new TrinoStore(new TrinoProvider(), TrinoStoreTest.params("u"),
+                List.of(t("id:bigint", "name:varchar")), jdbc::connect);
+        return (FeatureSet) store.findResource("t");
+    }
+
+    private static FeatureQuery query(Filter<Feature> selection, long offset, long limit) {
+        final FeatureQuery q = new FeatureQuery();
+        if (selection != null) q.setSelection(selection);
+        if (offset > 0) q.setOffset(offset);
+        if (limit > 0) q.setLimit(limit);
+        return q;
+    }
+
+    @Test
+    public void featuresBindParametersAndCloseWithTheStream() throws Exception {
+        final FakeJdbc jdbc = new FakeJdbc(sql -> List.of(new Object[] {1L, "a"}, new Object[] {2L, "b"}));
+        final FeatureSet set = table(jdbc).subset(query(ff.greater(ff.property("id"), ff.literal("0")), 0, 0));
+        try (Stream<Feature> features = set.features(false)) {
+            assertEquals(List.of("a", "b"), features.map(f -> f.getPropertyValue("name")).toList());
+        }
+        assertEquals("SELECT \"id\", \"name\" FROM \"c\".\"s\".\"t\" WHERE \"id\" > ?", jdbc.sql.get(0));
+        assertEquals(0L, jdbc.params.get(0).get(1));
+        assertEquals("result set, statement and connection closed", 3, jdbc.closed);
+    }
+
+    @Test
+    public void failedQueryClosesStatementAndConnection() throws Exception {
+        final FakeJdbc jdbc = new FakeJdbc(sql -> null);
+        assertThrows(org.apache.sis.storage.DataStoreException.class, () -> table(jdbc).features(false));
+        assertEquals(2, jdbc.closed);
+    }
+
+    /** WFS and OGC API Features count the matches: Trino counts, rows are not transferred. */
+    @Test
+    public void countRunsInTrino() throws Exception {
+        final FakeJdbc jdbc = new FakeJdbc(sql -> sql.startsWith("SELECT count(*)") ? List.<Object[]>of(new Object[] {42L}) : null);
+        final TrinoFeatureSet set = (TrinoFeatureSet) table(jdbc).subset(query(ff.equal(ff.property("name"), ff.literal("x")), 10, 5));
+        assertEquals(5, set.getFeatureCount().getAsLong());
+        assertEquals("SELECT count(*) FROM \"c\".\"s\".\"t\" WHERE \"name\" = ?", jdbc.sql.get(0));
+        assertEquals(2, ((TrinoFeatureSet) table(jdbc).subset(query(null, 40, 0))).getFeatureCount().getAsLong());
+        assertEquals(42, ((TrinoFeatureSet) table(jdbc)).getFeatureCount().getAsLong());
+        assertEquals(3 * 3, jdbc.closed);
+    }
+
+    @Test
+    public void countUnknownWhenFilterStaysInJava() throws Exception {
+        final FakeJdbc jdbc = new FakeJdbc(sql -> List.<Object[]>of(new Object[] {42L}));
+        final TrinoFeatureSet set = (TrinoFeatureSet) table(jdbc).subset(query(ff.equal(ff.property("name"), ff.property("id")), 0, 0));
+        assertTrue(set.getFeatureCount().isEmpty());
+        assertTrue(jdbc.sql.isEmpty());
+    }
+
+    /** OGC API Features filters, then pages in a second subset: both go to Trino in one statement. */
+    @Test
+    public void subsetOfSubsetIsOneQuery() throws Exception {
+        final FakeJdbc jdbc = new FakeJdbc(sql -> List.of());
+        final FeatureSet filtered = table(jdbc).subset(query(ff.equal(ff.property("name"), ff.literal("x")), 0, 0));
+        final FeatureSet page = filtered.subset(query(ff.greater(ff.property("id"), ff.literal(3L)), 100, 10));
+        assertTrue(page instanceof TrinoFeatureSet);
+        try (Stream<Feature> features = page.features(false)) {
+            assertEquals(0, features.count());
+        }
+        assertEquals("SELECT \"id\", \"name\" FROM \"c\".\"s\".\"t\" WHERE \"name\" = ? AND \"id\" > ? ORDER BY \"id\" OFFSET 100 LIMIT 10",
+                     jdbc.sql.get(0));
+    }
+
+    /** A filter on a page is not a page of the filtered rows: stays in Java. */
+    @Test
+    public void subsetOfPagedSubsetIsNotMerged() throws Exception {
+        final FakeJdbc jdbc = new FakeJdbc(sql -> List.of());
+        final FeatureSet page = table(jdbc).subset(query(null, 0, 10));
+        assertFalse(page.subset(query(ff.equal(ff.property("name"), ff.literal("x")), 0, 0)) instanceof TrinoFeatureSet);
+    }
 }
