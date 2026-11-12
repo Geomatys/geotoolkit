@@ -93,6 +93,19 @@ final class TableMapping {
                 properties.add(new Property(c.name(), quote(c.name()), javaType(c.type()), null));
             }
         }
+        type = buildType(structure, properties, primaryGeometry, idColumn);
+    }
+
+    private TableMapping(TableMapping full, List<Property> properties, GeometrySource primaryGeometry) {
+        this.structure = full.structure;
+        this.properties = properties;
+        this.primaryGeometry = primaryGeometry;
+        this.timeColumn = full.timeColumn;
+        this.idColumn = full.idColumn;
+        this.type = buildType(structure, properties, primaryGeometry, idColumn);
+    }
+
+    private static FeatureType buildType(TableStructure structure, List<Property> properties, GeometrySource primaryGeometry, String idColumn) {
         final FeatureTypeBuilder builder = new FeatureTypeBuilder().setName(structure.table());
         for (Property p : properties) {
             // Trino columns are nullable, and information_schema nullability is not reliable across connectors.
@@ -104,7 +117,28 @@ final class TableMapping {
                 attribute.addRole(AttributeRole.IDENTIFIER_COMPONENT);
             }
         }
-        type = builder.build();
+        return builder.build();
+    }
+
+    /**
+     * The same mapping reading only some properties, plus the identifier.
+     *
+     * @param names property names, {@code sis:geometry} standing for the default geometry
+     * @return the restricted mapping, or this mapping if a name is unknown
+     */
+    TableMapping restrict(Set<String> names) {
+        final boolean primary = names.contains("sis:geometry") || names.contains("sis:envelope");
+        final List<Property> kept = new ArrayList<>();
+        for (Property p : properties) {
+            if (names.contains(p.name) || p.name.equals(idColumn) || (primary && p.geometry != null && p.geometry == primaryGeometry)) {
+                kept.add(p);
+            }
+        }
+        for (String name : names) {
+            if (!name.startsWith("sis:") && properties.stream().noneMatch(p -> p.name.equals(name))) return this;
+        }
+        final GeometrySource geometry = kept.stream().anyMatch(p -> p.geometry != null && p.geometry == primaryGeometry) ? primaryGeometry : null;
+        return new TableMapping(this, List.copyOf(kept), geometry);
     }
 
     /**

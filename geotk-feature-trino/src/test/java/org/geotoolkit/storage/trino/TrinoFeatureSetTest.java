@@ -289,4 +289,33 @@ public class TrinoFeatureSetTest {
         assertEquals(queries, jdbc.sql.size());
         assertEquals(jdbc.opened, jdbc.closed / 2);
     }
+
+    // ---- Projection -------------------------------------------------------------------------
+
+    /** WFS propertyName and renderers ask for a few properties: only their columns are read. */
+    @Test
+    public void projectionReadsOnlyNeededColumns() throws Exception {
+        final FakeJdbc jdbc = new FakeJdbc(sql -> List.<Object[]>of(new Object[] {1L, "a"}));
+        final FeatureSet set = table(jdbc, "id:bigint", "name:varchar", "geom:geometry", "obs:timestamp(3)");
+        final FeatureQuery q = new FeatureQuery();
+        q.setProjection("name");
+        final FeatureSet projected = set.subset(q);
+        try (Stream<Feature> features = projected.features(false)) {
+            assertEquals(List.of("a"), features.map(f -> f.getPropertyValue("name")).toList());
+        }
+        assertEquals("SELECT \"id\", \"name\" FROM \"c\".\"s\".\"t\"", jdbc.sql.get(0));
+    }
+
+    @Test
+    public void projectionKeepsColumnsOfTheFilter() throws Exception {
+        final FakeJdbc jdbc = new FakeJdbc(sql -> List.of());
+        final FeatureSet set = table(jdbc, "id:bigint", "name:varchar", "geom:geometry", "obs:timestamp(3)");
+        final FeatureQuery q = new FeatureQuery();
+        q.setSelection(ff.equal(ff.property("name"), ff.property("obs")));        // Evaluated in Java.
+        q.setProjection("id");
+        try (Stream<Feature> features = set.subset(q).features(false)) {
+            assertEquals(0, features.count());
+        }
+        assertEquals("SELECT \"id\", \"name\", \"obs\" FROM \"c\".\"s\".\"t\"", jdbc.sql.get(0));
+    }
 }

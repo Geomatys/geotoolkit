@@ -28,9 +28,11 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
+import java.util.Set;
 import java.util.Spliterator;
 import java.util.Spliterators;
 import java.util.function.Consumer;
@@ -49,7 +51,11 @@ import org.apache.sis.util.collection.BackingStoreException;
 import org.apache.sis.util.iso.Names;
 import org.opengis.feature.Feature;
 import org.opengis.feature.FeatureType;
+import org.opengis.filter.Expression;
 import org.opengis.filter.Filter;
+import org.opengis.filter.LogicalOperator;
+import org.opengis.filter.ResourceId;
+import org.opengis.filter.ValueReference;
 import org.opengis.geometry.Envelope;
 import org.opengis.util.GenericName;
 
@@ -104,12 +110,31 @@ final class TrinoFeatureSet extends AbstractFeatureSet {
         final FeatureQuery pushed = fq.clone();
         final FeatureQuery.NamedExpression[] projection = pushed.getProjection();
         pushed.setProjection((FeatureQuery.NamedExpression[]) null);
-        final TrinoFeatureSet base = new TrinoFeatureSet(store, mapping, pushed);
-        if (projection == null) return base;
-        // projection applied in Java, every column is still read; push column pruning if it matters.
+        if (projection == null) return new TrinoFeatureSet(store, mapping, pushed);
+        // Only the columns of the projection, the filter and the sort are read; SIS computes the projection.
+        final Set<String> names = new HashSet<>();
+        for (FeatureQuery.NamedExpression e : projection) references(e.expression(), names);
+        references(pushed.getSelection(), names);
+        if (pushed.getSortBy() != null) pushed.getSortBy().getSortProperties().forEach(p -> references(p.getValueReference(), names));
+        final TrinoFeatureSet base = new TrinoFeatureSet(store, mapping.restrict(names), pushed);
         final FeatureQuery project = new FeatureQuery();
         project.setProjection(projection);
         return base.inJava(project);
+    }
+
+    /** Adds the property names referenced by a filter or an expression. */
+    private static void references(Object node, Set<String> names) {
+        if (node instanceof ValueReference<?, ?> r) {
+            names.add(r.getXPath());
+        } else if (node instanceof LogicalOperator<?> l) {
+            l.getOperands().forEach(o -> references(o, names));
+        } else if (node instanceof ResourceId<?>) {
+            names.add("sis:identifier");
+        } else if (node instanceof Filter<?> f) {
+            f.getExpressions().forEach(e -> references(e, names));
+        } else if (node instanceof Expression<?, ?> e) {
+            e.getParameters().forEach(p -> references(p, names));
+        }
     }
 
     /** Applies a query in Java, through the SIS implementation. */
