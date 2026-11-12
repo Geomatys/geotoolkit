@@ -16,12 +16,21 @@
  */
 package org.geotoolkit.storage.trino;
 
+import java.io.IOException;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import org.apache.sis.parameter.ParameterBuilder;
 import org.apache.sis.storage.DataStore;
 import org.apache.sis.storage.DataStoreException;
+import io.trino.jdbc.NonRegisteringTrinoDriver;
 import org.geotoolkit.client.AbstractClientProvider;
+import org.geotoolkit.storage.BrowsableProvider;
 import org.apache.sis.storage.FeatureSet;
 import org.apache.sis.storage.ProbeResult;
 import org.apache.sis.storage.StorageConnector;
@@ -42,7 +51,7 @@ import org.opengis.parameter.ParameterValueGroup;
         formatName = TrinoProvider.NAME,
         capabilities = Capability.READ,
         resourceTypes = FeatureSet.class)
-public final class TrinoProvider extends AbstractClientProvider {
+public final class TrinoProvider extends AbstractClientProvider implements BrowsableProvider {
 
     /** Name of this provider. */
     public static final String NAME = "trino";
@@ -117,6 +126,60 @@ public final class TrinoProvider extends AbstractClientProvider {
     @Override
     public DataStore open(ParameterValueGroup parameters) throws DataStoreException {
         return new TrinoStore(this, parameters);
+    }
+
+    /**
+     * Levels of the tree of a Trino server: catalogs, schemas, tables.
+     */
+    @Override
+    public List<String> browseLevels() {
+        return List.of(CATALOG.getName().getCode(), SCHEMA.getName().getCode(), TABLE.getName().getCode());
+    }
+
+    /**
+     * Lists the catalogs of the server, the schemas of a catalog or the tables of a schema, with the
+     * {@code url}, {@code user} and {@code password} parameters.
+     */
+    @Override
+    public List<String> browse(ParameterValueGroup parameters, List<String> path) throws DataStoreException {
+        final String url  = TrinoStore.string(parameters, URL.getName().getCode());
+        final String user = TrinoStore.string(parameters, USER.getName().getCode());
+        if (url == null || user == null) throw new DataStoreException("Parameters 'url' and 'user' are required.");
+        final String password = TrinoStore.string(parameters, PASSWORD.getName().getCode());
+        final NonRegisteringTrinoDriver driver = new NonRegisteringTrinoDriver() {};
+        try {
+            return browse(parameters, path, () -> TrinoStore.open(driver, url, user, password));
+        } finally {
+            try {
+                driver.close();
+            } catch (IOException e) {
+                // Only HTTP client threads left, they stop by themselves.
+            }
+        }
+    }
+
+    /**
+     * Lists the nodes under a path, with connections from the given connector (fake ones in tests).
+     */
+    List<String> browse(ParameterValueGroup parameters, List<String> path, TrinoStore.Connector connector) throws DataStoreException {
+        final String sql = switch (path.size()) {
+            case 0 -> "SHOW CATALOGS";
+            case 1 -> "SELECT schema_name FROM " + TableStructure.quote(path.get(0))
+                      + ".information_schema.schemata WHERE schema_name <> 'information_schema'";
+            case 2 -> "SELECT table_name FROM " + TableStructure.quote(path.get(0)) + ".information_schema.tables WHERE table_schema = ?";
+            default -> throw new DataStoreException("A Trino table has no children: " + String.join("/", path));
+        };
+        final List<String> names = new ArrayList<>();
+        try (Connection c = connector.connect(); PreparedStatement ps = c.prepareStatement(sql)) {
+            if (path.size() == 2) ps.setString(1, path.get(1));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) names.add(rs.getString(1));
+            }
+        } catch (SQLException e) {
+            throw new DataStoreException("Cannot list " + (path.isEmpty() ? "the catalogs" : String.join(".", path)) + ": " + e.getMessage(), e);
+        }
+        names.sort(null);
+        return names;
     }
 
     /**

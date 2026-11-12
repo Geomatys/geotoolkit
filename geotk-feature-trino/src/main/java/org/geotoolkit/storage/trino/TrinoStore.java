@@ -17,6 +17,7 @@
 package org.geotoolkit.storage.trino;
 
 import java.sql.Connection;
+import java.sql.Driver;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -112,8 +113,7 @@ public final class TrinoStore extends DataStore implements Aggregate {
     }
 
     private String string(String name) {
-        final Object value = parameters.parameter(name).getValue();
-        return value == null || value.toString().isBlank() ? null : value.toString().trim();
+        return string(parameters, name);
     }
 
     private Map<String, String> overrides(String name) {
@@ -137,12 +137,29 @@ public final class TrinoStore extends DataStore implements Aggregate {
     }
 
     private Connection open() throws SQLException {
+        return open(driver, url, user, password);
+    }
+
+    /**
+     * Opens a JDBC connection with a Trino driver.
+     *
+     * @param password password, or {@code null} without authentication
+     */
+    static Connection open(Driver driver, String url, String user, String password) throws SQLException {
         final Properties props = new Properties();
         props.setProperty("user", user);
         if (password != null) props.setProperty("password", password);
         final Connection c = driver.connect(url, props);
         if (c == null) throw new SQLException("Not a Trino JDBC URL: " + url);
         return c;
+    }
+
+    /**
+     * Value of a text parameter, trimmed, {@code null} if absent or blank.
+     */
+    static String string(ParameterValueGroup parameters, String name) {
+        final Object value = parameters.parameter(name).getValue();
+        return value == null || value.toString().isBlank() ? null : value.toString().trim();
     }
 
     @Override
