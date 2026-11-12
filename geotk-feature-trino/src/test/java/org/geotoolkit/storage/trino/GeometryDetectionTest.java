@@ -48,12 +48,12 @@ public class GeometryDetectionTest {
     @Test
     public void namedWkt() {
         final var r = detect(t("id:bigint", "the_geom:varchar"));
-        assertEquals("ST_GeometryFromText(\"the_geom\")", r.primary().sql());
+        assertEquals("try(ST_GeometryFromText(\"the_geom\"))", r.primary().sql());
     }
 
     @Test
     public void namedWkb() {
-        assertEquals("ST_GeomFromBinary(\"wkb\")", detect(t("wkb:varbinary")).primary().sql());
+        assertEquals("try(ST_GeomFromBinary(\"wkb\"))", detect(t("wkb:varbinary")).primary().sql());
     }
 
     @Test

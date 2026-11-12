@@ -226,6 +226,54 @@ public class SqlBuilderTest {
         assertTrue(s.paged());
     }
 
+    /** Without an identifier, pages are ordered on every orderable column, so that they do not overlap. */
+    @Test
+    public void pagingWithoutIdOrdersOnEveryColumn() {
+        final TableStructure noId = t("name:varchar", "geom:geometry", "n:integer", "tags:array(varchar)", "b:varbinary");
+        final FeatureQuery q = new FeatureQuery();
+        q.setOffset(10);
+        q.setLimit(5);
+        final SqlBuilder.Sql s = SqlBuilder.select(noId, TableMapping.of(noId, null, null, null), q);
+        assertTrue(s.text(), s.text().endsWith(" ORDER BY \"name\", \"n\" OFFSET 10 LIMIT 5"));
+        assertTrue(s.paged());
+    }
+
+    @Test
+    public void pagingWithoutOrderableColumnStaysInJava() {
+        final TableStructure noKey = t("geom:geometry", "b:varbinary");
+        final FeatureQuery q = new FeatureQuery();
+        q.setOffset(10);
+        final SqlBuilder.Sql s = SqlBuilder.select(noKey, TableMapping.of(noKey, null, null, null), q);
+        assertFalse(s.text(), s.text().contains("OFFSET"));
+        assertFalse(s.paged());
+    }
+
+    /** A text literal that is not a number cannot match a numeric column: stays in Java instead of failing in Trino. */
+    @Test
+    public void unconvertibleLiteralStaysInJava() {
+        final Filter<Feature> f = ff.equal(ff.property("id"), ff.literal("n/a"));
+        final SqlBuilder.Sql s = select(where(f));
+        assertEquals(SELECT, s.text());
+        assertEquals(f, s.residual());
+    }
+
+    @Test
+    public void resourceIdNotConvertibleStaysInJava() {
+        final Filter<Feature> f = ff.resourceId("abc");
+        final SqlBuilder.Sql s = select(where(f));
+        assertEquals(SELECT, s.text());
+        assertEquals(f, s.residual());
+    }
+
+    @Test
+    public void resourceIdOnUnmappedTypeIsCast() {
+        final TableStructure uuid = t("id:uuid", "name:varchar");
+        final FeatureQuery q = where(ff.resourceId("6f1c1a2e-0000-0000-0000-000000000000"));
+        final SqlBuilder.Sql s = SqlBuilder.select(uuid, TableMapping.of(uuid, null, null, null), q);
+        assertTrue(s.text(), s.text().endsWith(" WHERE CAST(\"id\" AS varchar) = ?"));
+        assertEquals(List.of("6f1c1a2e-0000-0000-0000-000000000000"), s.params());
+    }
+
     @Test
     public void sort() {
         final FeatureQuery q = new FeatureQuery();

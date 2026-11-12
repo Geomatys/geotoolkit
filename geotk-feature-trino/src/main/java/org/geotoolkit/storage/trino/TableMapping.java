@@ -201,6 +201,16 @@ final class TableMapping {
         return type.startsWith("varchar") || type.startsWith("char");
     }
 
+    /**
+     * Quoted non-geometry columns that Trino can sort: neither binary nor of an unmapped type
+     * (array, map, row, json...). Together they give a total order to page a table without identifier.
+     */
+    List<String> orderableColumns() {
+        return properties.stream()
+                .filter(p -> p.geometry == null && p.type != byte[].class && (p.type != String.class || isText(p.name)))
+                .map(Property::sql).toList();
+    }
+
     /** SQL select items, in property order. */
     List<String> selectList() {
         return properties.stream().map(Property::select).toList();

@@ -124,8 +124,8 @@ public class TableMappingTest {
     @Test
     public void propertyToSql() {
         final TableMapping m = TableMapping.of(t("id:bigint", "geom_wkt:varchar", "name:varchar"), null, null, null);
-        assertEquals("ST_GeometryFromText(\"geom_wkt\")", m.propertyToSql().get("geom_wkt"));
-        assertEquals("ST_GeometryFromText(\"geom_wkt\")", m.propertyToSql().get("sis:geometry"));
+        assertEquals("try(ST_GeometryFromText(\"geom_wkt\"))", m.propertyToSql().get("geom_wkt"));
+        assertEquals("try(ST_GeometryFromText(\"geom_wkt\"))", m.propertyToSql().get("sis:geometry"));
         assertEquals("\"id\"", m.propertyToSql().get("sis:identifier"));
         assertEquals("\"name\"", m.propertyToSql().get("name"));
         assertNotNull(m.geometry("geom_wkt"));

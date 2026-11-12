@@ -132,7 +132,12 @@ final class SqlBuilder {
                     ? ((LogicalOperator<? super Feature>) selection).getOperands() : List.of(selection);
             for (Filter<? super Feature> f : operands) {
                 final int mark = params.size();
-                final Optional<String> s = filter(f);
+                Optional<String> s;
+                try {
+                    s = filter(f);
+                } catch (IllegalArgumentException e) {
+                    s = Optional.empty();       // A literal that cannot match the column type: evaluated in Java.
+                }
                 if (s.isPresent()) {
                     if (!s.get().isEmpty()) where.add(s.get());
                 } else {
@@ -159,9 +164,12 @@ final class SqlBuilder {
         }
         // Paging: pushed only when Trino returns exactly the rows of the query, in the query order.
         final long offset = query.getOffset();
-        final boolean paged = residual.isEmpty() && sorted;
-        if (paged && offset > 0 && sortBy == null && mapping.idColumn() != null) {
-            order.add(quote(mapping.idColumn()));       // Stable pages.
+        boolean paged = residual.isEmpty() && sorted;
+        if (paged && offset > 0 && sortBy == null) {
+            // Trino returns rows in no fixed order: pages need a total order to neither overlap nor skip rows.
+            final List<String> keys = mapping.idColumn() != null ? List.of(quote(mapping.idColumn())) : mapping.orderableColumns();
+            if (keys.isEmpty()) paged = false;
+            keys.forEach(order::add);
         }
         if (sorted) sql.append(order);
         if (paged) {
@@ -190,7 +198,12 @@ final class SqlBuilder {
         if (f instanceof ResourceId<?> id) {
             final String column = column(mapping.idColumn());
             if (column == null) return Optional.empty();
-            return Optional.of(column + " = " + param(coerce(id.getIdentifier(), type(mapping.idColumn()))));
+            final Class<?> type = type(mapping.idColumn());
+            if (type == String.class && !mapping.isText(mapping.idColumn())) {
+                // Unmapped type (uuid...): read as text, compared as text.
+                return Optional.of("CAST(" + column + " AS varchar) = " + param(id.getIdentifier()));
+            }
+            return Optional.of(column + " = " + param(coerce(id.getIdentifier(), type)));
         }
         if (f instanceof BinaryComparisonOperator<?> c) return comparison(c);
         if (f instanceof BetweenComparisonOperator<?> b) {
@@ -392,6 +405,8 @@ final class SqlBuilder {
     /**
      * Converts a literal to a JDBC value matching the column: text parsed to numbers and dates,
      * {@code java.time} converted to {@code java.sql} types.
+     *
+     * @throws IllegalArgumentException if a text cannot be parsed to the column type
      */
     static Object coerce(Object value, Class<?> type) {
         if (value instanceof String s) {
@@ -405,7 +420,7 @@ final class SqlBuilder {
                 if (type == LocalDate.class) return java.sql.Date.valueOf(LocalDate.parse(s.trim()));
                 if (type == LocalDateTime.class || type == Instant.class) return timestamp(s.trim());
             } catch (RuntimeException e) {
-                return s;       // Let Trino report the mismatch.
+                throw new IllegalArgumentException("'" + s + "' is not a " + type.getSimpleName(), e);
             }
             return s;
         }

@@ -82,10 +82,10 @@ sealed interface GeometrySource {
      * How a geometry column is stored, read from its Trino type.
      */
     enum Encoding {
-        /** Well-known text in a character column. */
-        WKT("ST_GeometryFromText(%s)", "varchar", "char", "character varying"),
-        /** Well-known binary in a binary column. */
-        WKB("ST_GeomFromBinary(%s)", "varbinary", "binary varying"),
+        /** Well-known text in a character column. A malformed value reads as null instead of failing the query. */
+        WKT("try(ST_GeometryFromText(%s))", "varchar", "char", "character varying"),
+        /** Well-known binary in a binary column. A malformed value reads as null instead of failing the query. */
+        WKB("try(ST_GeomFromBinary(%s))", "varbinary", "binary varying"),
         /** Trino {@code Geometry} type, used as is. */
         NATIVE("%s", "geometry");
 
