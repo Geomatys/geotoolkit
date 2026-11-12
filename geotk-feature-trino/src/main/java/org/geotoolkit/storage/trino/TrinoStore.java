@@ -17,7 +17,6 @@
 package org.geotoolkit.storage.trino;
 
 import java.sql.Connection;
-import java.sql.Driver;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -28,7 +27,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Properties;
 import java.util.TreeMap;
-import io.trino.jdbc.TrinoDriver;
+import io.trino.jdbc.NonRegisteringTrinoDriver;
 import org.apache.sis.metadata.iso.DefaultMetadata;
 import org.apache.sis.metadata.iso.citation.DefaultCitation;
 import org.apache.sis.metadata.iso.identification.DefaultDataIdentification;
@@ -67,6 +66,26 @@ public final class TrinoStore extends DataStore implements Aggregate {
      * Opens a store on already discovered tables, for tests.
      */
     TrinoStore(TrinoProvider provider, ParameterValueGroup parameters, List<TableStructure> structures) throws DataStoreException {
+        this(provider, parameters, structures, null);
+    }
+
+    /**
+     * Opens JDBC connections; replaced by fake connections in tests.
+     */
+    @FunctionalInterface
+    interface Connector {
+        Connection connect() throws SQLException;
+    }
+
+    private final Connector connector;
+
+    /**
+     * Opens a store, for tests: {@code structures} already discovered or {@code null},
+     * {@code connector} replacing the Trino driver or {@code null}.
+     */
+    TrinoStore(TrinoProvider provider, ParameterValueGroup parameters, List<TableStructure> structures, Connector connector)
+            throws DataStoreException
+    {
         super(provider, new StorageConnector(parameters.parameter(TrinoProvider.URL.getName().getCode()).stringValue()));
         this.parameters = parameters.clone();
         url      = string(TrinoProvider.URL.getName().getCode());
@@ -82,7 +101,11 @@ public final class TrinoStore extends DataStore implements Aggregate {
         } catch (IllegalArgumentException e) {
             throw new DataStoreException(e.getMessage(), e);
         }
+        if (user == null) {
+            throw new DataStoreException("Parameter 'user' is required: Trino wants a user name, even without authentication.");
+        }
         this.structures = structures;
+        this.connector = connector != null ? connector : this::open;
     }
 
     private String string(String name) {
@@ -96,17 +119,25 @@ public final class TrinoStore extends DataStore implements Aggregate {
         return map;
     }
 
-    /** Trino driver, used directly: DriverManager does not see drivers of a web application class loader. */
-    private static final Driver DRIVER = new TrinoDriver();
+    /**
+     * Trino driver of this store, used directly: DriverManager does not see drivers of a web application
+     * class loader. Not registered in DriverManager and closed with the store, so that nothing is left behind
+     * when a web application is redeployed.
+     */
+    private final NonRegisteringTrinoDriver driver = new NonRegisteringTrinoDriver() {};
 
     /**
      * Opens a new JDBC connection. No pool: Trino JDBC connections are stateless HTTP clients.
      */
     Connection connect() throws SQLException {
+        return connector.connect();
+    }
+
+    private Connection open() throws SQLException {
         final Properties props = new Properties();
         props.setProperty("user", user);
         if (password != null) props.setProperty("password", password);
-        final Connection c = DRIVER.connect(url, props);
+        final Connection c = driver.connect(url, props);
         if (c == null) throw new SQLException("Not a Trino JDBC URL: " + url);
         return c;
     }
@@ -167,13 +198,22 @@ public final class TrinoStore extends DataStore implements Aggregate {
         } catch (SQLException e) {
             throw new DataStoreException("Cannot list the tables of " + catalog + '.' + schema + ": " + e.getMessage(), e);
         }
+        if (tables.isEmpty()) {
+            throw new DataStoreException("No table in " + catalog + '.' + schema + (table != null ? '.' + table : "")
+                    + ": check the names (case-sensitive) and the rights of user '" + user + "'.");
+        }
         final List<TableStructure> list = new ArrayList<>();
         tables.forEach((name, columns) -> list.add(new TableStructure(catalog, schema, name, columns)));
         return list;
     }
 
     @Override
-    public void close() {
-        // Nothing held open: connections live for one query.
+    public void close() throws DataStoreException {
+        // Connections live for one query; only the HTTP client of the driver is left.
+        try {
+            driver.close();
+        } catch (java.io.IOException e) {
+            throw new DataStoreException(e);
+        }
     }
 }
