@@ -16,6 +16,7 @@
  */
 package org.geotoolkit.processing.coverage.isoline;
 
+import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBuffer;
 import java.awt.image.WritableRaster;
@@ -72,9 +73,7 @@ public class IsolineTest {
     private static final GeometryFactory GEOM_FACTORY = Factory.INSTANCE.factory(false);
 
     /**
-     * Test an isoline created arount a central point.
-     *
-     * @throws Exception
+     * Test an isoline created around a central point.
      */
     @Test
     public void test() throws Exception{
@@ -158,7 +157,6 @@ public class IsolineTest {
         final GridCoverage coverage = gcb.build();
         final GridCoverageResource ref = new InMemoryGridCoverageResource(coverage);
 
-
         final ProcessDescriptor desc = ProcessFinder.getProcessDescriptor(GeotkProcessingRegistry.NAME, IsolineDescriptor.NAME);
         final ParameterValueGroup procparams = desc.getInputDescriptor().createValue();
         procparams.parameter("inCoverageRef").setValue(ref);
@@ -238,7 +236,9 @@ public class IsolineTest {
         raster01.setSample(1+0, 0+2, 0, 1);
         raster11.setSample(0+2, 0+2, 0, 1);
 
-        final WritableTiledImage img = new WritableTiledImage(null, tile00.getColorModel(), 4, 4, 0, 0, new WritableRaster[]{raster00, raster10, raster01, raster11});
+        final var img = new WritableTiledImage(null, tile00.getColorModel(), raster00.getSampleModel(),
+                new Rectangle(4, 4), null, new WritableRaster[]{raster00, raster10, raster01, raster11});
+        assertNull(img.verify());
 
         final MathTransform gridtoCrs = new AffineTransform2D(1, 0, 0, 1, 0, 0);
         final GridCoverageBuilder gcb = new GridCoverageBuilder();

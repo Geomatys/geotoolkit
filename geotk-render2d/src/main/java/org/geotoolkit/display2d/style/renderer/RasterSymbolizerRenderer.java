@@ -17,6 +17,7 @@
 package org.geotoolkit.display2d.style.renderer;
 
 import java.awt.Graphics2D;
+import java.awt.Point;
 import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 import java.awt.image.ColorModel;
@@ -87,7 +88,6 @@ import org.geotoolkit.filter.coverage.FilteredCoverageQuery;
 import org.geotoolkit.filter.visitor.DefaultFilterVisitor;
 import org.geotoolkit.geometry.GeometricUtilities;
 import org.geotoolkit.geometry.GeometricUtilities.WrapResolution;
-import org.geotoolkit.image.BufferedImages;
 import org.geotoolkit.image.interpolation.Interpolation;
 import org.geotoolkit.image.interpolation.InterpolationCase;
 import org.geotoolkit.image.interpolation.Rescaler;
@@ -946,7 +946,7 @@ public class RasterSymbolizerRenderer extends AbstractCoverageSymbolizerRenderer
             g.drawRenderedImage(RenderingWorkaround.wrap(img), new AffineTransform(1,0,0,1,-img.getMinX(), -img.getMinY()));
             g.dispose();
             final WritableRaster r = buffer.getRaster().createWritableTranslatedChild(img.getMinX(), img.getMinY());
-            return new TiledImage(null, buffer.getColorModel(), img.getWidth(), img.getHeight(), img.getMinX(), img.getMinY(), r);
+            return new TiledImage(null, buffer.getColorModel(), r.getSampleModel(), r.getBounds(), new Point(img.getMinTileX(), img.getMinTileY()), r);
         }
     }
 }
