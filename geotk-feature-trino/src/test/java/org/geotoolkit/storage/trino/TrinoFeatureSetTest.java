@@ -219,4 +219,74 @@ public class TrinoFeatureSetTest {
         final FeatureSet page = table(jdbc).subset(query(null, 0, 10));
         assertFalse(page.subset(query(ff.equal(ff.property("name"), ff.literal("x")), 0, 0)) instanceof TrinoFeatureSet);
     }
+
+    // ---- Envelope ---------------------------------------------------------------------------
+
+    private static TrinoFeatureSet table(FakeJdbc jdbc, String... columns) throws Exception {
+        final TrinoStore store = new TrinoStore(new TrinoProvider(), TrinoStoreTest.params("u"), List.of(t(columns)), jdbc::connect);
+        return (TrinoFeatureSet) store.findResource("t");
+    }
+
+    private static List<Object[]> stats(Object[]... rows) {
+        return List.of(rows);
+    }
+
+    @Test
+    public void pointEnvelopeFromStatistics() throws Exception {
+        final FakeJdbc jdbc = new FakeJdbc(sql -> sql.startsWith("SHOW STATS") ? stats(
+                new Object[] {"lon", null, null, 0.0, null, "-5.5", "9.5"},
+                new Object[] {"lat", null, null, 0.0, null, "41.0", "51.0"}) : null);
+        final org.opengis.geometry.Envelope e = table(jdbc, "lon:double", "lat:double").getEnvelope().get();
+        assertArrayEquals(new double[] {-5.5, 41.0, 9.5, 51.0},
+                new double[] {e.getMinimum(0), e.getMinimum(1), e.getMaximum(0), e.getMaximum(1)}, 0);
+        assertEquals(1, jdbc.sql.size());
+    }
+
+    /** Without statistics, a point envelope is a min/max of the coordinate columns, not of built points. */
+    @Test
+    public void pointEnvelopeFromColumnAggregates() throws Exception {
+        final FakeJdbc jdbc = new FakeJdbc(sql -> sql.startsWith("SHOW STATS") ? stats()
+                : List.<Object[]>of(new Object[] {-5.5, 41.0, 9.5, 51.0}));
+        final org.opengis.geometry.Envelope e = table(jdbc, "lon:double", "lat:double").getEnvelope().get();
+        assertEquals(9.5, e.getMaximum(0), 0);
+        assertEquals("SELECT min(\"lon\"), min(\"lat\"), max(\"lon\"), max(\"lat\") FROM \"c\".\"s\".\"t\"", jdbc.sql.get(1));
+    }
+
+    /** Statistics never cover WKT/WKB/native geometries: no SHOW STATS without time column. */
+    @Test
+    public void geometryEnvelopeSkipsStatistics() throws Exception {
+        final FakeJdbc jdbc = new FakeJdbc(sql -> List.<Object[]>of(new Object[] {0.0, 1.0, 2.0, 3.0}));
+        assertTrue(table(jdbc, "id:bigint", "geom:geometry").getEnvelope().isPresent());
+        assertEquals(1, jdbc.sql.size());
+        assertTrue(jdbc.sql.get(0), jdbc.sql.get(0).startsWith("SELECT min(ST_XMin(\"geom\"))"));
+    }
+
+    @Test
+    public void unreadableStatisticFallsBackToAggregates() throws Exception {
+        final FakeJdbc jdbc = new FakeJdbc(sql -> sql.startsWith("SHOW STATS") ? stats(
+                new Object[] {"lon", null, null, 0.0, null, "n/a", "9.5"},
+                new Object[] {"lat", null, null, 0.0, null, "41.0", "51.0"})
+                : List.<Object[]>of(new Object[] {-5.5, 41.0, 9.5, 51.0}));
+        assertEquals(-5.5, table(jdbc, "lon:double", "lat:double").getEnvelope().get().getMinimum(0), 0);
+    }
+
+    @Test
+    public void temporalEnvelope() throws Exception {
+        final FakeJdbc jdbc = new FakeJdbc(sql -> sql.startsWith("SHOW STATS") ? stats(
+                new Object[] {"obs", null, null, 0.0, null, "2026-01-01 00:00:00.000 UTC", "2026-02-01 00:00:00.000 UTC"}) : null);
+        final org.opengis.geometry.Envelope e = table(jdbc, "id:bigint", "obs:timestamp(3) with time zone").getEnvelope().get();
+        assertEquals(Instant.parse("2026-02-01T00:00:00Z").toEpochMilli(), e.getMaximum(0), 0);
+    }
+
+    /** Computed once: a failure is not retried on every call (GetCapabilities, metadata...). */
+    @Test
+    public void envelopeComputedOnceEvenOnFailure() throws Exception {
+        final FakeJdbc jdbc = new FakeJdbc(sql -> null);
+        final TrinoFeatureSet set = table(jdbc, "id:bigint", "geom:geometry");
+        assertTrue(set.getEnvelope().isEmpty());
+        final int queries = jdbc.sql.size();
+        assertTrue(set.getEnvelope().isEmpty());
+        assertEquals(queries, jdbc.sql.size());
+        assertEquals(jdbc.opened, jdbc.closed / 2);
+    }
 }

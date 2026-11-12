@@ -22,7 +22,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Timestamp;
-import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -64,14 +63,10 @@ import static org.geotoolkit.storage.trino.TableStructure.quote;
  */
 final class TrinoFeatureSet extends AbstractFeatureSet {
 
-    /** How long a computed envelope is reused, so that rows added to the table show up. */
-    private static final Duration ENVELOPE_EXPIRY = Duration.ofHours(1);
-
     private final TrinoStore store;
     private final TableMapping mapping;
     private final FeatureQuery query;
     private Optional<Envelope> envelope;
-    private long envelopeTime;
 
     TrinoFeatureSet(TrinoStore store, TableMapping mapping) {
         this(store, mapping, null);
@@ -251,14 +246,19 @@ final class TrinoFeatureSet extends AbstractFeatureSet {
     /**
      * Spatial extent of the default geometry and temporal extent of the primary time column,
      * from Trino statistics when available, otherwise from {@code min}/{@code max} aggregates
-     * (a full scan). Cached for {@link #ENVELOPE_EXPIRY}. Empty for a subset.
+     * (a full scan for WKT, WKB and native geometries). Computed once; empty for a subset, and
+     * empty if Trino fails (reported as a warning, not retried).
      */
     @Override
-    public synchronized Optional<Envelope> getEnvelope() throws DataStoreException {
+    public synchronized Optional<Envelope> getEnvelope() {
         if (query != null) return Optional.empty();
-        if (envelope == null || System.nanoTime() - envelopeTime > ENVELOPE_EXPIRY.toNanos()) {
-            envelope = computeEnvelope();
-            envelopeTime = System.nanoTime();
+        if (envelope == null) {
+            try {
+                envelope = computeEnvelope();
+            } catch (DataStoreException e) {
+                listeners.warning(e);
+                envelope = Optional.empty();
+            }
         }
         return envelope;
     }
@@ -271,31 +271,28 @@ final class TrinoFeatureSet extends AbstractFeatureSet {
         double[] xy = null;
         Instant[] t = null;
         try (Connection c = store.connect(); Statement st = c.createStatement()) {
-            final List<Object[]> stats = new ArrayList<>();
-            try (ResultSet rs = st.executeQuery("SHOW STATS FOR " + table)) {
-                final int n = rs.getMetaData().getColumnCount();
-                while (rs.next()) {
-                    final Object[] row = new Object[n];
-                    for (int i = 0; i < n; i++) row[i] = rs.getObject(i + 1);
-                    stats.add(row);
-                }
-            } catch (SQLException e) {
-                // Statistics unsupported by the connector: fall back to aggregates.
-            }
+            // Statistics only cover plain columns: coordinate pairs and times.
+            final List<Object[]> stats = geometry instanceof GeometrySource.Point || timeColumn != null ? stats(st, table) : List.of();
             if (geometry instanceof GeometrySource.Point p) {
-                final Optional<String[]> x = statsRange(stats, p.x().name()), y = statsRange(stats, p.y().name());
-                if (x.isPresent() && y.isPresent()) {
-                    xy = new double[] {Double.parseDouble(x.get()[0]), Double.parseDouble(y.get()[0]),
-                                       Double.parseDouble(x.get()[1]), Double.parseDouble(y.get()[1])};
-                }
+                xy = parse(() -> {
+                    final String[] x = statsRange(stats, p.x().name()).orElse(null), y = statsRange(stats, p.y().name()).orElse(null);
+                    return x == null || y == null ? null : new double[] {Double.parseDouble(x[0]), Double.parseDouble(y[0]),
+                                                                         Double.parseDouble(x[1]), Double.parseDouble(y[1])};
+                });
             }
             if (timeColumn != null) {
-                t = statsRange(stats, timeColumn).map(r -> new Instant[] {parseInstant(r[0]), parseInstant(r[1])}).orElse(null);
+                t = parse(() -> statsRange(stats, timeColumn).map(r -> new Instant[] {parseInstant(r[0]), parseInstant(r[1])}).orElse(null));
             }
             if (xy == null && geometry != null) {
-                final String g = geometry.sql();
-                try (ResultSet rs = st.executeQuery(SqlBuilder.aggregate(mapping.structure(),
-                        "min(ST_XMin(" + g + ")), min(ST_YMin(" + g + ")), max(ST_XMax(" + g + ")), max(ST_YMax(" + g + "))").text())) {
+                final String items;
+                if (geometry instanceof GeometrySource.Point p) {
+                    final String x = quote(p.x().name()), y = quote(p.y().name());
+                    items = "min(" + x + "), min(" + y + "), max(" + x + "), max(" + y + ")";
+                } else {
+                    final String g = geometry.sql();
+                    items = "min(ST_XMin(" + g + ")), min(ST_YMin(" + g + ")), max(ST_XMax(" + g + ")), max(ST_YMax(" + g + "))";
+                }
+                try (ResultSet rs = st.executeQuery(SqlBuilder.aggregate(mapping.structure(), items))) {
                     if (rs.next() && rs.getObject(1) != null) {
                         xy = new double[] {rs.getDouble(1), rs.getDouble(2), rs.getDouble(3), rs.getDouble(4)};
                     }
@@ -303,7 +300,7 @@ final class TrinoFeatureSet extends AbstractFeatureSet {
             }
             if (t == null && timeColumn != null) {
                 final String col = quote(timeColumn);
-                try (ResultSet rs = st.executeQuery(SqlBuilder.aggregate(mapping.structure(), "min(" + col + "), max(" + col + ")").text())) {
+                try (ResultSet rs = st.executeQuery(SqlBuilder.aggregate(mapping.structure(), "min(" + col + "), max(" + col + ")"))) {
                     if (rs.next() && rs.getObject(1) != null) {
                         t = new Instant[] {instant(rs.getObject(1)), instant(rs.getObject(2))};
                     }
@@ -332,6 +329,31 @@ final class TrinoFeatureSet extends AbstractFeatureSet {
         }
         if (t != null) env.setRange(dim, t[0].toEpochMilli(), t[1].toEpochMilli());
         return Optional.of(env);
+    }
+
+    /** {@code SHOW STATS} rows, empty if the connector has no statistics. */
+    private static List<Object[]> stats(Statement st, String table) {
+        final List<Object[]> stats = new ArrayList<>();
+        try (ResultSet rs = st.executeQuery("SHOW STATS FOR " + table)) {
+            final int n = rs.getMetaData().getColumnCount();
+            while (rs.next()) {
+                final Object[] row = new Object[n];
+                for (int i = 0; i < n; i++) row[i] = rs.getObject(i + 1);
+                stats.add(row);
+            }
+        } catch (SQLException e) {
+            // Statistics unsupported by the connector: fall back to aggregates.
+        }
+        return stats;
+    }
+
+    /** Value parsed from statistics, {@code null} (aggregates instead) if a statistic cannot be parsed. */
+    private static <T> T parse(java.util.function.Supplier<T> parser) {
+        try {
+            return parser.get();
+        } catch (RuntimeException e) {
+            return null;
+        }
     }
 
     /**

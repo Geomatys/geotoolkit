@@ -104,8 +104,8 @@ final class SqlBuilder {
     /**
      * Builds {@code SELECT <items> FROM <table>}.
      */
-    static Sql aggregate(TableStructure structure, String selectItems) {
-        return new Sql("SELECT " + selectItems + " FROM " + structure.qualifiedName(), List.of(), Filter.include(), true, true);
+    static String aggregate(TableStructure structure, String selectItems) {
+        return "SELECT " + selectItems + " FROM " + structure.qualifiedName();
     }
 
     /**

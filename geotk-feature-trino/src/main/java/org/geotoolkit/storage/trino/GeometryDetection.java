@@ -131,6 +131,8 @@ enum GeometryDetection {
                 }
                 all.putIfAbsent(other.name(), other);
             }
+            // Native geometries not named by the override are still geometries.
+            NATIVE_TYPE.candidates(structure).forEach(c -> all.putIfAbsent(c.name(), c));
         } else {
             for (GeometryDetection rule : values()) {
                 final List<GeometrySource> candidates = rule.candidates(structure);
@@ -145,7 +147,6 @@ enum GeometryDetection {
             if (all.isEmpty()) return new Resolved(null, List.of());
             SUFFIX.candidates(structure).forEach(c -> all.putIfAbsent(c.name(), c));
         }
-        NATIVE_TYPE.candidates(structure).forEach(c -> all.putIfAbsent(c.name(), c));
         return new Resolved(primary, List.copyOf(all.values()));
     }
 }

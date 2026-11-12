@@ -304,6 +304,6 @@ public class SqlBuilderTest {
 
     @Test
     public void aggregate() {
-        assertEquals("SELECT min(\"obs\") FROM \"c\".\"s\".\"t\"", SqlBuilder.aggregate(TABLE, "min(\"obs\")").text());
+        assertEquals("SELECT min(\"obs\") FROM \"c\".\"s\".\"t\"", SqlBuilder.aggregate(TABLE, "min(\"obs\")"));
     }
 }
