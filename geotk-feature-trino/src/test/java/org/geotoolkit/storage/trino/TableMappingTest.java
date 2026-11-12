@@ -25,6 +25,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import org.apache.sis.feature.internal.shared.AttributeConvention;
 import org.junit.Test;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Geometry;
@@ -154,5 +155,30 @@ public class TableMappingTest {
         final TableMapping m = TableMapping.of(t("geom:geometry"), null, null, null);
         final SQLException e = assertThrows(SQLException.class, () -> m.read(row((Object) new byte[] {1, 2, 3})));
         assertTrue(e.getMessage(), e.getMessage().contains("geom"));
+    }
+
+    private static org.opengis.referencing.crs.CoordinateReferenceSystem crsOf(FeatureType type, String property) {
+        return AttributeConvention.getCRSCharacteristic(type, type.getProperty(property));
+    }
+
+    @Test
+    public void crs84ByDefault() {
+        assertSame(TableMapping.DEFAULT_CRS, crsOf(TableMapping.of(t("geom:geometry"), null, null, null).type(), "geom"));
+    }
+
+    @Test
+    public void crsOfTheTable() throws Exception {
+        final var utm = TableMapping.parseCrs("EPSG:32631");
+        final TableMapping m = TableMapping.of(t("geom:geometry"), null, null, null, utm);
+        assertSame(utm, m.crs());
+        assertSame(utm, crsOf(m.type(), "geom"));
+    }
+
+    /** Geometries are stored x then y: a north-first CRS is turned east-first. */
+    @Test
+    public void parsedCrsIsEastFirst() throws Exception {
+        assertEquals(org.opengis.referencing.cs.AxisDirection.EAST,
+                TableMapping.parseCrs("4326").getCoordinateSystem().getAxis(0).getDirection());
+        assertEquals("EPSG:3857 from an integer SRID", "WGS 84 / Pseudo-Mercator", TableMapping.parseCrs("3857").getName().getCode());
     }
 }

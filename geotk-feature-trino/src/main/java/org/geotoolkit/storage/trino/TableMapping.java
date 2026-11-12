@@ -36,6 +36,8 @@ import org.apache.sis.feature.builder.AttributeRole;
 import org.apache.sis.feature.builder.AttributeTypeBuilder;
 import org.apache.sis.feature.builder.FeatureTypeBuilder;
 import org.apache.sis.referencing.CommonCRS;
+import org.apache.sis.referencing.crs.AbstractCRS;
+import org.apache.sis.referencing.cs.AxesConvention;
 import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.io.ParseException;
 import org.locationtech.jts.io.WKBReader;
@@ -53,8 +55,8 @@ import static org.geotoolkit.storage.trino.TableStructure.quote;
  */
 final class TableMapping {
 
-    // every geometry is CRS84 (lon/lat), add SRID detection when other projections show up.
-    static final CoordinateReferenceSystem CRS = CommonCRS.defaultGeographic();
+    /** CRS of the geometries of a table without CRS information: longitude, latitude. */
+    static final CoordinateReferenceSystem DEFAULT_CRS = CommonCRS.defaultGeographic();
 
     /** One feature property, in select order. */
     private record Property(String name, String sql, Class<?> type, GeometrySource geometry) {
@@ -68,10 +70,14 @@ final class TableMapping {
     private final GeometrySource primaryGeometry;
     private final String timeColumn;
     private final String idColumn;
+    private final CoordinateReferenceSystem crs;
     private final FeatureType type;
 
-    private TableMapping(TableStructure structure, GeometryDetection.Resolved geometries, String timeColumn, String idColumn) {
+    private TableMapping(TableStructure structure, GeometryDetection.Resolved geometries, String timeColumn, String idColumn,
+                         CoordinateReferenceSystem crs)
+    {
         this.structure = structure;
+        this.crs = crs;
         this.primaryGeometry = geometries.primary();
         this.timeColumn = timeColumn;
         this.idColumn = idColumn;
@@ -93,7 +99,7 @@ final class TableMapping {
                 properties.add(new Property(c.name(), quote(c.name()), javaType(c.type()), null));
             }
         }
-        type = buildType(structure, properties, primaryGeometry, idColumn);
+        type = buildType(structure, properties, primaryGeometry, idColumn, crs);
     }
 
     private TableMapping(TableMapping full, List<Property> properties, GeometrySource primaryGeometry) {
@@ -102,16 +108,19 @@ final class TableMapping {
         this.primaryGeometry = primaryGeometry;
         this.timeColumn = full.timeColumn;
         this.idColumn = full.idColumn;
-        this.type = buildType(structure, properties, primaryGeometry, idColumn);
+        this.crs = full.crs;
+        this.type = buildType(structure, properties, primaryGeometry, idColumn, crs);
     }
 
-    private static FeatureType buildType(TableStructure structure, List<Property> properties, GeometrySource primaryGeometry, String idColumn) {
+    private static FeatureType buildType(TableStructure structure, List<Property> properties, GeometrySource primaryGeometry,
+                                         String idColumn, CoordinateReferenceSystem crs)
+    {
         final FeatureTypeBuilder builder = new FeatureTypeBuilder().setName(structure.table());
         for (Property p : properties) {
             // Trino columns are nullable, and information_schema nullability is not reliable across connectors.
             final AttributeTypeBuilder<?> attribute = builder.addAttribute(p.type).setName(p.name).setMinimumOccurs(0);
             if (p.geometry != null) {
-                attribute.setCRS(CRS);
+                attribute.setCRS(crs);
                 if (p.geometry == primaryGeometry) attribute.addRole(AttributeRole.DEFAULT_GEOMETRY);
             } else if (p.name.equals(idColumn)) {
                 attribute.addRole(AttributeRole.IDENTIFIER_COMPONENT);
@@ -151,6 +160,18 @@ final class TableMapping {
      * @throws IllegalArgumentException if an override names a missing column
      */
     static TableMapping of(TableStructure structure, String geometryOverride, String timeOverride, String idOverride) {
+        return of(structure, geometryOverride, timeOverride, idOverride, DEFAULT_CRS);
+    }
+
+    /**
+     * Resolves the mapping of a table whose geometries are in the given CRS.
+     *
+     * @param crs CRS of the geometries, east axis first
+     * @throws IllegalArgumentException if an override names a missing column
+     */
+    static TableMapping of(TableStructure structure, String geometryOverride, String timeOverride, String idOverride,
+                           CoordinateReferenceSystem crs)
+    {
         final GeometryDetection.Resolved geometries = GeometryDetection.detect(structure, geometryOverride);
         String time = existing(structure, timeOverride);
         if (time == null) {
@@ -159,7 +180,7 @@ final class TableMapping {
         }
         String id = existing(structure, idOverride);
         if (id == null) id = structure.column("id").map(TableStructure.Column::name).orElse(null);
-        return new TableMapping(structure, geometries, time, id);
+        return new TableMapping(structure, geometries, time, id, crs);
     }
 
     private static String existing(TableStructure structure, String name) {
@@ -188,6 +209,28 @@ final class TableMapping {
         if (t.startsWith("decimal")) return BigDecimal.class;
         if (t.startsWith("varbinary")) return byte[].class;
         return String.class;
+    }
+
+    /**
+     * Parses a CRS: an authority code ({@code EPSG:2154}), a bare EPSG number (an SRID) or a WKT.
+     * Axes are put east first, the order of the coordinates in WKT, WKB and Trino geometries.
+     *
+     * @throws IllegalArgumentException if the CRS cannot be built
+     */
+    static CoordinateReferenceSystem parseCrs(String text) {
+        final String t = text.trim();
+        try {
+            final CoordinateReferenceSystem crs = t.indexOf('[') >= 0 ? org.apache.sis.referencing.CRS.fromWKT(t)
+                    : org.apache.sis.referencing.CRS.forCode(t.chars().allMatch(Character::isDigit) ? "EPSG:" + t : t);
+            return AbstractCRS.castOrCopy(crs).forConvention(AxesConvention.RIGHT_HANDED);
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Invalid CRS '" + t + "': " + e.getMessage(), e);
+        }
+    }
+
+    /** CRS of the geometries. */
+    CoordinateReferenceSystem crs() {
+        return crs;
     }
 
     TableStructure structure() {
@@ -300,10 +343,10 @@ final class TableMapping {
         return feature;
     }
 
-    private static Geometry geometry(byte[] wkb, String property) throws SQLException {
+    private Geometry geometry(byte[] wkb, String property) throws SQLException {
         try {
             final Geometry g = new WKBReader().read(wkb);
-            g.setUserData(CRS);
+            g.setUserData(crs);
             return g;
         } catch (ParseException | RuntimeException e) {
             throw new SQLException("Invalid WKB geometry in column " + property, e);

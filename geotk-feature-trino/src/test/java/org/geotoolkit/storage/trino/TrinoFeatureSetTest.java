@@ -222,8 +222,11 @@ public class TrinoFeatureSetTest {
 
     // ---- Envelope ---------------------------------------------------------------------------
 
+    /** A table "t" in CRS84 (given, not detected: no query before the tested one). */
     private static TrinoFeatureSet table(FakeJdbc jdbc, String... columns) throws Exception {
-        final TrinoStore store = new TrinoStore(new TrinoProvider(), TrinoStoreTest.params("u"), List.of(t(columns)), jdbc::connect);
+        final ParameterValueGroup p = TrinoStoreTest.params("u");
+        p.parameter("crs").setValue("t=CRS:84");
+        final TrinoStore store = new TrinoStore(new TrinoProvider(), p, List.of(t(columns)), jdbc::connect);
         return (TrinoFeatureSet) store.findResource("t");
     }
 

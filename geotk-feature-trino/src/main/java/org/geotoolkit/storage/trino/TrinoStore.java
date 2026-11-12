@@ -39,6 +39,7 @@ import org.apache.sis.storage.StorageConnector;
 import org.apache.sis.util.iso.Names;
 import org.opengis.metadata.Metadata;
 import org.opengis.parameter.ParameterValueGroup;
+import org.opengis.referencing.crs.CoordinateReferenceSystem;
 import org.opengis.util.GenericName;
 
 /**
@@ -51,7 +52,7 @@ public final class TrinoStore extends DataStore implements Aggregate {
 
     private final ParameterValueGroup parameters;
     private final String url, user, password, catalog, schema, table;
-    private final Map<String, String> geometry, time, id;
+    private final Map<String, String> geometry, time, id, crs;
     private List<TableStructure> structures;
     private List<TrinoFeatureSet> components;
 
@@ -98,6 +99,7 @@ public final class TrinoStore extends DataStore implements Aggregate {
             geometry = overrides(TrinoProvider.GEOMETRY.getName().getCode());
             time     = overrides(TrinoProvider.TIME.getName().getCode());
             id       = overrides(TrinoProvider.ID.getName().getCode());
+            crs      = overrides(TrinoProvider.CRS.getName().getCode());
         } catch (IllegalArgumentException e) {
             throw new DataStoreException(e.getMessage(), e);
         }
@@ -165,9 +167,16 @@ public final class TrinoStore extends DataStore implements Aggregate {
             if (structures == null) structures = discover();
             final List<TrinoFeatureSet> sets = new ArrayList<>();
             for (TableStructure s : structures) {
-                final TableMapping mapping;
+                TableMapping mapping;
                 try {
                     mapping = TableMapping.of(s, geometry.get(s.table()), time.get(s.table()), id.get(s.table()));
+                    if (!mapping.geometryNames().isEmpty()) {
+                        final CoordinateReferenceSystem tableCrs = crs.containsKey(s.table())
+                                ? TableMapping.parseCrs(crs.get(s.table())) : detectCrs(s);
+                        if (tableCrs != null) {
+                            mapping = TableMapping.of(s, geometry.get(s.table()), time.get(s.table()), id.get(s.table()), tableCrs);
+                        }
+                    }
                 } catch (IllegalArgumentException e) {
                     throw new DataStoreContentException(e.getMessage(), e);
                 }
@@ -176,6 +185,29 @@ public final class TrinoStore extends DataStore implements Aggregate {
             components = List.copyOf(sets);
         }
         return components;
+    }
+
+    /**
+     * CRS of a table from its data: the first value of a {@code srid} column, else a {@code crs} or
+     * {@code srid} table property (Iceberg {@code $properties} table).
+     *
+     * @return the CRS, or {@code null} if the table says nothing usable (an unreadable value is reported as a warning)
+     */
+    private CoordinateReferenceSystem detectCrs(TableStructure s) {
+        final String srid = s.column("srid").map(TableStructure.Column::name).orElse(null);
+        final String sql = srid != null
+                ? "SELECT " + TableStructure.quote(srid) + " FROM " + s.qualifiedName() + " WHERE " + TableStructure.quote(srid) + " IS NOT NULL LIMIT 1"
+                : "SELECT value FROM " + TableStructure.quote(s.catalog()) + '.' + TableStructure.quote(s.schema()) + '.'
+                  + TableStructure.quote(s.table() + "$properties") + " WHERE key IN ('crs', 'srid') ORDER BY key LIMIT 1";
+        try (Connection c = connect(); PreparedStatement ps = c.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+            final String code = rs.next() && rs.getObject(1) != null ? rs.getString(1) : null;
+            return code == null ? null : TableMapping.parseCrs(code);
+        } catch (SQLException e) {
+            return null;        // No such table property: not an Iceberg table, or no access.
+        } catch (IllegalArgumentException e) {
+            listeners.warning("CRS of " + s.qualifiedName() + " ignored, CRS84 used instead: " + e.getMessage(), e);
+            return null;
+        }
     }
 
     /**

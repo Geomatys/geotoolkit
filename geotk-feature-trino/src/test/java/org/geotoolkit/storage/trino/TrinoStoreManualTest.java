@@ -62,7 +62,7 @@ public class TrinoStoreManualTest {
         try (TrinoStore store = open()) {
             final FeatureSet set = store.components().get(0);
             final GeneralEnvelope env = new GeneralEnvelope(set.getEnvelope().orElseThrow());
-            final GeneralEnvelope area = new GeneralEnvelope(TableMapping.CRS);
+            final GeneralEnvelope area = new GeneralEnvelope(TableMapping.DEFAULT_CRS);
             area.setRange(0, env.getMinimum(0), env.getMedian(0));
             area.setRange(1, env.getMinimum(1), env.getMedian(1));
             final FeatureQuery q = new FeatureQuery();

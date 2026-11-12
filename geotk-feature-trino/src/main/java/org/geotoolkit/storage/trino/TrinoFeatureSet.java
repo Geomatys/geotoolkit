@@ -90,6 +90,10 @@ final class TrinoFeatureSet extends AbstractFeatureSet {
         return query == null ? Optional.of(Names.createLocalName(null, null, mapping.structure().table())) : Optional.empty();
     }
 
+    TableMapping mapping() {
+        return mapping;
+    }
+
     @Override
     public FeatureType getType() {
         return mapping.type();
@@ -337,12 +341,12 @@ final class TrinoFeatureSet extends AbstractFeatureSet {
         if (xy == null && t == null) return Optional.empty();
         final GeneralEnvelope env;
         if (t == null) {
-            env = new GeneralEnvelope(TableMapping.CRS);
+            env = new GeneralEnvelope(mapping.crs());
         } else if (xy == null) {
             env = new GeneralEnvelope(CommonCRS.Temporal.JAVA.crs());
         } else {
             try {
-                env = new GeneralEnvelope(CRS.compound(TableMapping.CRS, CommonCRS.Temporal.JAVA.crs()));
+                env = new GeneralEnvelope(CRS.compound(mapping.crs(), CommonCRS.Temporal.JAVA.crs()));
             } catch (Exception e) {
                 throw new DataStoreException(e);
             }

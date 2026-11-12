@@ -72,10 +72,15 @@ public final class TrinoProvider extends AbstractClientProvider {
     public static final ParameterDescriptor<String> ID = string("id", false,
             "Identifier column of tables: table=column, ';'-separated.");
 
+    /** CRS overrides. */
+    public static final ParameterDescriptor<String> CRS = string("crs", false,
+            "CRS of the geometries of tables: table=EPSG:2154, ';'-separated. Absent: from a 'srid' column or a "
+            + "'crs'/'srid' table property when there is one, otherwise CRS84 (longitude, latitude).");
+
     /** All open parameters. */
     public static final ParameterDescriptorGroup PARAMETERS_DESCRIPTOR = new ParameterBuilder()
             .addName(NAME)
-            .createGroup(URL, USER, PASSWORD, CATALOG, SCHEMA, TABLE, GEOMETRY, TIME, ID);
+            .createGroup(URL, USER, PASSWORD, CATALOG, SCHEMA, TABLE, GEOMETRY, TIME, ID, CRS);
 
     private static ParameterDescriptor<String> string(String name, boolean required, String remarks) {
         return new ParameterBuilder().addName(name).setRemarks(remarks).setRequired(required).create(String.class, null);

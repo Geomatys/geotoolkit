@@ -77,4 +77,48 @@ public class TrinoStoreTest {
         final DataStoreContentException e = assertThrows(DataStoreContentException.class, store::components);
         assertTrue(e.getMessage(), e.getMessage().contains("nope"));
     }
+
+    private static org.opengis.referencing.crs.CoordinateReferenceSystem crs(TrinoStore store) throws Exception {
+        return ((TrinoFeatureSet) store.components().get(0)).mapping().crs();
+    }
+
+    @Test
+    public void crsFromParameter() throws Exception {
+        final ParameterValueGroup p = params("u");
+        p.parameter("crs").setValue("zones=EPSG:32631");
+        final TrinoStore store = new TrinoStore(new TrinoProvider(), p,
+                List.of(new TableStructure("c", "s", "zones", List.of(new TableStructure.Column("geom", "geometry")))), null);
+        assertEquals("WGS 84 / UTM zone 31N", crs(store).getName().getCode());
+    }
+
+    @Test
+    public void crsDetectedFromSridColumn() throws Exception {
+        final FakeJdbc jdbc = new FakeJdbc(sql -> sql.contains("information_schema") ? List.of(
+                new Object[] {"zones", "geom", "varchar"}, new Object[] {"zones", "srid", "integer"})
+                : sql.startsWith("SELECT \"srid\"") ? List.<Object[]>of(new Object[] {3857}) : null);
+        assertEquals("WGS 84 / Pseudo-Mercator", crs(new TrinoStore(new TrinoProvider(), params("u"), null, jdbc::connect)).getName().getCode());
+        assertTrue(jdbc.sql.toString(), jdbc.sql.contains("SELECT \"srid\" FROM \"c\".\"s\".\"zones\" WHERE \"srid\" IS NOT NULL LIMIT 1"));
+    }
+
+    @Test
+    public void crsDetectedFromTableProperty() throws Exception {
+        final FakeJdbc jdbc = new FakeJdbc(sql -> sql.contains("information_schema") ? List.<Object[]>of(new Object[] {"zones", "geom", "varchar"})
+                : sql.contains("$properties") ? List.<Object[]>of(new Object[] {"EPSG:32631"}) : null);
+        assertEquals("WGS 84 / UTM zone 31N", crs(new TrinoStore(new TrinoProvider(), params("u"), null, jdbc::connect)).getName().getCode());
+    }
+
+    @Test
+    public void crs84WithoutCrsMetadata() throws Exception {
+        final FakeJdbc jdbc = new FakeJdbc(sql -> sql.contains("information_schema") ? List.<Object[]>of(new Object[] {"zones", "geom", "varchar"}) : null);
+        assertSame(TableMapping.DEFAULT_CRS, crs(new TrinoStore(new TrinoProvider(), params("u"), null, jdbc::connect)));
+    }
+
+    @Test
+    public void invalidCrsIsAContentError() throws Exception {
+        final ParameterValueGroup p = params("u");
+        p.parameter("crs").setValue("zones=EPSG:nope");
+        final TrinoStore store = new TrinoStore(new TrinoProvider(), p,
+                List.of(new TableStructure("c", "s", "zones", List.of(new TableStructure.Column("geom", "geometry")))), null);
+        assertThrows(DataStoreContentException.class, store::components);
+    }
 }

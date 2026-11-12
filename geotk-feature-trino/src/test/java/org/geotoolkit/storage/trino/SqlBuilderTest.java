@@ -323,4 +323,35 @@ public class SqlBuilderTest {
     public void aggregate() {
         assertEquals("SELECT min(\"obs\") FROM \"c\".\"s\".\"t\"", SqlBuilder.aggregate(TABLE, "min(\"obs\")"));
     }
+
+    // ---- Table CRS --------------------------------------------------------------------------
+
+    private static final TableStructure MERCATOR_POINTS = t("x:double", "y:double");
+
+    private static TableMapping mercator(TableStructure s, String geometry) {
+        try {
+            return TableMapping.of(s, geometry, null, null, TableMapping.parseCrs("EPSG:3857"));
+        } catch (Exception e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    /** A CRS84 bbox on a table in another CRS is reprojected, not left to Java. */
+    @Test
+    public void bboxReprojectedToTableCrs() {
+        final SqlBuilder.Sql s = SqlBuilder.select(MERCATOR_POINTS, mercator(MERCATOR_POINTS, "x,y"),
+                where(ff.bbox(ff.property("x_y"), env(0, 0, 1, 1))));
+        assertTrue(s.text(), s.text().endsWith("WHERE (\"x\" BETWEEN ? AND ? AND \"y\" BETWEEN ? AND ?)"));
+        assertEquals(111319.49, (Double) s.params().get(1), 0.01);
+    }
+
+    @Test
+    public void spatialLiteralReprojectedToTableCrs() throws Exception {
+        final var g = new GeometryFactory().createPoint(new Coordinate(1, 0));
+        g.setUserData(CommonCRS.defaultGeographic());
+        final SqlBuilder.Sql s = SqlBuilder.select(TABLE, mercator(TABLE, null), where(ff.within(ff.property("geom"), ff.literal(g))));
+        assertTrue(s.text(), s.text().endsWith(" WHERE ST_Within(\"geom\", ST_GeomFromBinary(?))"));
+        final var bound = new org.locationtech.jts.io.WKBReader().read((byte[]) s.params().get(0));
+        assertEquals(111319.49, bound.getCoordinate().x, 0.01);
+    }
 }

@@ -35,6 +35,8 @@ import org.apache.sis.geometry.Envelopes;
 import org.apache.sis.storage.FeatureQuery;
 import org.apache.sis.temporal.TemporalObjects;
 import org.apache.sis.util.Utilities;
+import org.locationtech.jts.geom.CoordinateSequence;
+import org.locationtech.jts.geom.CoordinateSequenceFilter;
 import org.locationtech.jts.geom.Envelope;
 import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.geom.GeometryFactory;
@@ -60,6 +62,8 @@ import org.opengis.filter.SpatialOperatorName;
 import org.opengis.filter.TemporalOperatorName;
 import org.opengis.filter.ValueReference;
 import org.opengis.referencing.crs.CoordinateReferenceSystem;
+import org.opengis.referencing.operation.MathTransform;
+import org.opengis.referencing.operation.TransformException;
 import org.opengis.temporal.Period;
 import org.opengis.util.CodeList;
 
@@ -331,9 +335,10 @@ final class SqlBuilder {
             case "OVERLAPS" -> "ST_Overlaps";
             default -> null;
         };
-        // geometry literals in another CRS stay in Java, reproject them if it shows up in practice.
-        if (function == null || !(value instanceof Geometry g) || !isCRS84(g.getUserData())) return Optional.empty();
-        return Optional.of(function + '(' + source.sql() + ", ST_GeomFromBinary(" + param(wkb(g)) + "))");
+        if (function == null || !(value instanceof Geometry g)) return Optional.empty();
+        final Geometry inTableCrs = toTableCrs(g);
+        if (inTableCrs == null) return Optional.empty();
+        return Optional.of(function + '(' + source.sql() + ", ST_GeomFromBinary(" + param(wkb(inTableCrs)) + "))");
     }
 
     /** Bound comparisons of each temporal operator: {A edge, operator, B edge}, A being the column instant. */
@@ -469,23 +474,56 @@ final class SqlBuilder {
 
     // ---- Geometries -----------------------------------------------------------------------
 
-    private static boolean isCRS84(Object crs) {
-        return crs == null || (crs instanceof CoordinateReferenceSystem c && Utilities.equalsIgnoreMetadata(c, TableMapping.CRS));
+    /** Whether a literal CRS is the table one; a literal without CRS is taken as in the table CRS. */
+    private boolean isTableCrs(Object crs) {
+        return crs == null || (crs instanceof CoordinateReferenceSystem c && Utilities.equalsIgnoreMetadata(c, mapping.crs()));
     }
 
-    /** Envelope of a bbox literal in CRS84, or {@code null} if it cannot be converted. */
-    private static Envelope envelope(Object value) {
+    /** Envelope of a bbox literal in the table CRS, or {@code null} if it cannot be converted. */
+    private Envelope envelope(Object value) {
         if (value instanceof org.opengis.geometry.Envelope e) {
             try {
                 final CoordinateReferenceSystem crs = e.getCoordinateReferenceSystem();
-                if (crs != null && !isCRS84(crs)) e = Envelopes.transform(e, TableMapping.CRS);
+                if (!isTableCrs(crs)) e = Envelopes.transform(e, mapping.crs());
             } catch (Exception ex) {
                 return null;
             }
             return new Envelope(e.getMinimum(0), e.getMaximum(0), e.getMinimum(1), e.getMaximum(1));
         }
-        if (value instanceof Geometry g && isCRS84(g.getUserData())) return g.getEnvelopeInternal();
+        if (value instanceof Geometry g) {
+            final Geometry t = toTableCrs(g);
+            return t == null ? null : t.getEnvelopeInternal();
+        }
         return null;
+    }
+
+    /** A geometry literal in the table CRS, or {@code null} if it cannot be converted (evaluated in Java). */
+    private Geometry toTableCrs(Geometry g) {
+        final Object crs = g.getUserData();
+        if (isTableCrs(crs)) return g;
+        if (!(crs instanceof CoordinateReferenceSystem source)) return null;
+        try {
+            final MathTransform mt = org.apache.sis.referencing.CRS.findOperation(source, mapping.crs(), null).getMathTransform();
+            final Geometry copy = g.copy();
+            final boolean[] failed = {false};
+            copy.apply(new CoordinateSequenceFilter() {
+                @Override public void filter(CoordinateSequence seq, int i) {
+                    final double[] p = {seq.getX(i), seq.getY(i)};
+                    try {
+                        mt.transform(p, 0, p, 0, 1);
+                    } catch (TransformException e) {
+                        failed[0] = true;
+                    }
+                    seq.setOrdinate(i, 0, p[0]);
+                    seq.setOrdinate(i, 1, p[1]);
+                }
+                @Override public boolean isDone() { return failed[0]; }
+                @Override public boolean isGeometryChanged() { return true; }
+            });
+            return failed[0] ? null : copy;
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     private static byte[] wkb(Geometry g) {
