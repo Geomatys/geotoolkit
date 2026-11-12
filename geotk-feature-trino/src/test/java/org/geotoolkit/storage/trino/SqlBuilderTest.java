@@ -190,6 +190,17 @@ public class SqlBuilderTest {
     }
 
     @Test
+    public void temporalOperatorsAsBoundComparisons() {
+        final Instant a = Instant.parse("2026-01-01T00:00:00Z"), b = Instant.parse("2026-02-01T00:00:00Z");
+        final var period = ff.literal(TemporalObjects.createPeriod(a, b));
+        assertEquals(SELECT + " WHERE (\"obs\" < ?)", select(where(ff.before(ff.property("obs"), period))).text());
+        assertEquals(SELECT + " WHERE (\"obs\" = ? AND \"obs\" < ?)", select(where(ff.begins(ff.property("obs"), period))).text());
+        final SqlBuilder.Sql any = select(where(ff.anyInteracts(ff.property("obs"), period)));
+        assertEquals(SELECT + " WHERE (\"obs\" <= ? AND \"obs\" >= ?)", any.text());
+        assertEquals(List.of(Timestamp.from(b), Timestamp.from(a)), any.params());
+    }
+
+    @Test
     public void partialPushdown() {
         final Filter<Feature> unsupported = ff.equal(ff.property("name"), ff.property("My\"Col"));
         final FeatureQuery q = where(ff.and(ff.equal(ff.property("name"), ff.literal("x")), unsupported));

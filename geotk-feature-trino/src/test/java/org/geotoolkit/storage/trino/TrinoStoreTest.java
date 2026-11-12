@@ -17,6 +17,7 @@
 package org.geotoolkit.storage.trino;
 
 import java.util.List;
+import org.apache.sis.storage.DataStoreContentException;
 import org.apache.sis.storage.DataStoreException;
 import org.junit.Test;
 import org.opengis.parameter.ParameterValueGroup;
@@ -65,5 +66,15 @@ public class TrinoStoreTest {
         final TrinoStore store = new TrinoStore(new TrinoProvider(), params("u"), null, jdbc::connect);
         assertEquals(2, store.components().size());
         assertEquals("s", jdbc.params.get(0).get(1));
+    }
+
+    @Test
+    public void invalidOverrideIsAContentError() throws Exception {
+        final ParameterValueGroup p = params("u");
+        p.parameter("geometry").setValue("stops=nope");
+        final TrinoStore store = new TrinoStore(new TrinoProvider(), p,
+                List.of(new TableStructure("c", "s", "stops", List.of(new TableStructure.Column("id", "bigint")))), null);
+        final DataStoreContentException e = assertThrows(DataStoreContentException.class, store::components);
+        assertTrue(e.getMessage(), e.getMessage().contains("nope"));
     }
 }
