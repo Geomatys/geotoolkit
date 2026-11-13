@@ -173,6 +173,7 @@
     <!-- associated projects dependencies -->
     <geoapi.version>4.0-M29</geoapi.version>
     <sis.version>2.0-M0132</sis.version>
+    <trino.version>483</trino.version>
 
     <!--
     SIS build helper version froozen to official release.
@@ -215,6 +216,11 @@
        =========================================================== -->
   <dependencyManagement>
     <dependencies>
+      <dependency>
+          <groupId>io.trino</groupId>
+          <artifactId>trino-jdbc</artifactId>
+          <version>${trino.version}</version>
+      </dependency>
       <dependency>
           <groupId>org.opengis</groupId>
           <artifactId>geoapi-conformance</artifactId>
@@ -967,6 +973,7 @@
     <module>geotk-feature-geojson</module>
     <module>geotk-feature-mapinfo</module>
     <module>geotk-feature-nmea</module>
+    <module>geotk-feature-trino</module>
     <module>geotk-coverage-geotiff</module>
     <module>geotk-coverage-imagery</module>
     <!-- Obsolete module, still contains interesting things, salvage what we can before removing it -->
