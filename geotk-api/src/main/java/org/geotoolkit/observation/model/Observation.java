@@ -17,6 +17,7 @@
 package org.geotoolkit.observation.model;
 
 import java.time.Instant;
+import java.time.ZoneOffset;
 import java.time.temporal.Temporal;
 import java.util.ArrayList;
 import java.util.Date;
@@ -25,8 +26,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import org.apache.sis.metadata.iso.DefaultIdentifier;
+import org.apache.sis.temporal.TemporalDate;
 import org.apache.sis.temporal.TemporalObjects;
-import org.geotoolkit.temporal.object.TemporalUtilities;
 import org.opengis.geometry.Envelope;
 import org.opengis.metadata.Identifier;
 import org.opengis.metadata.Metadata;
@@ -228,21 +229,21 @@ public class Observation implements org.opengis.observation.Observation {
      */
     public void extendSamplingTime(final Temporal newDate) {
         if (newDate != null) {
-            final Instant newInstant = TemporalUtilities.toInstant(newDate);
+            final Instant newInstant = TemporalDate.toInstant(newDate, ZoneOffset.UTC);
             if (samplingTime instanceof Period p) {
-                Temporal currentStDate = p.getBeginning().getPosition();
-                Temporal currentEnDate = p.getEnding().getPosition();
-                if (newInstant.isBefore(TemporalUtilities.toInstant(currentStDate))) {
+                Instant currentStDate = TemporalDate.toInstant(p.getBeginning().getPosition(), ZoneOffset.UTC);
+                Instant currentEnDate = TemporalDate.toInstant(p.getEnding().getPosition(), ZoneOffset.UTC);
+                if (newInstant.isBefore(currentStDate)) {
                     samplingTime = TemporalObjects.createPeriod(newDate, currentEnDate);
                     addIdentifiers((Period) samplingTime);
-                } else if (newInstant.isAfter(TemporalUtilities.toInstant(currentEnDate))) {
+                } else if (newInstant.isAfter(currentEnDate)) {
                     samplingTime = TemporalObjects.createPeriod(currentStDate, newDate);
                     addIdentifiers((Period) samplingTime);
                 }
                 // date is within to the current period so no changes are applied
             } else if (samplingTime instanceof org.opengis.temporal.Instant i) {
                 Temporal currentDate = i.getPosition();
-                Instant currentInstant = TemporalUtilities.toInstant(currentDate);
+                Instant currentInstant = TemporalDate.toInstant(currentDate, ZoneOffset.UTC);
                 if (newInstant.isBefore(currentInstant)) {
                     samplingTime = TemporalObjects.createPeriod(newDate, currentDate);
                     addIdentifiers((Period) samplingTime);
