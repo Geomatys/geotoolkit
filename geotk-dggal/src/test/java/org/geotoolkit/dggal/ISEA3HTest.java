@@ -19,6 +19,7 @@ package org.geotoolkit.dggal;
 import org.apache.sis.geometries.surface.Polygon;
 import org.apache.sis.referencing.dggs.Zone;
 import org.apache.sis.storage.dggs.DiscreteGlobalGridSystems;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.opengis.metadata.extent.GeographicExtent;
 import org.opengis.referencing.operation.TransformException;
@@ -31,6 +32,12 @@ public class ISEA3HTest extends DGGALTest {
 
     public ISEA3HTest() {
         super(DGGALDggrs.ISEA3H_INSTANCE);
+    }
+
+    @Test
+    @Disabled(PICKING_BUG_3H)
+    @Override
+    public void testPickingInCellGeometry() {
     }
 
     @Test

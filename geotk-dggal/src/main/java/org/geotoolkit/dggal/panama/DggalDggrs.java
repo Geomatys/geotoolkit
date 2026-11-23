@@ -26,6 +26,11 @@ import java.nio.ByteOrder;
  */
 public final class DggalDggrs implements AutoCloseable {
 
+    /**
+     * Maximum number of vertices of a zone, size of the native output buffers.
+     */
+    private static final int MAX_VERTICES = 6;
+
     private final String name;
     private final DGGAL dggal;
     private final MemorySegment pointer;
@@ -77,9 +82,22 @@ public final class DggalDggrs implements AutoCloseable {
      */
     public double[] getZoneWGS84Vertices(long zoneId) throws Throwable {
         try (Arena tempArena = Arena.ofConfined()){
-            final int nbVertices = countZoneEdges(zoneId);
-            final MemorySegment buffer = tempArena.allocate(DggalGeoPoint.LAYOUT.byteSize() * nbVertices);
+            final MemorySegment buffer = tempArena.allocate(DggalGeoPoint.LAYOUT.byteSize() * MAX_VERTICES);
             final int nb = (int) dggal.DGGAL_DGGRS_getZoneWGS84Vertices.invokeExact(pointer, zoneId, buffer);
+            final double[] vertices = new double[nb*2];
+            buffer.asByteBuffer().order(ByteOrder.LITTLE_ENDIAN).asDoubleBuffer().get(vertices);
+            return vertices;
+        }
+    }
+
+    /**
+     * @param crs CRS of the vertices, see {@link DggalCRSRegistry}
+     * @return vertices as [x0,y0, x1,y1, ...] in the given CRS
+     */
+    public double[] getZoneCRSVertices(long zoneId, long crs) throws Throwable {
+        try (Arena tempArena = Arena.ofConfined()){
+            final MemorySegment buffer = tempArena.allocate(DggalPointd.LAYOUT.byteSize() * MAX_VERTICES);
+            final int nb = (int) dggal.DGGAL_DGGRS_getZoneCRSVertices.invokeExact(pointer, zoneId, crs, buffer);
             final double[] vertices = new double[nb*2];
             buffer.asByteBuffer().order(ByteOrder.LITTLE_ENDIAN).asDoubleBuffer().get(vertices);
             return vertices;
@@ -141,6 +159,10 @@ public final class DggalDggrs implements AutoCloseable {
         return (long) dggal.DGGAL_DGGRS_getZoneCentroidChild.invokeExact(pointer, zoneId);
     }
 
+    public int isZoneCentroidChild(long zoneId) throws Throwable {
+        return (int) dggal.DGGAL_DGGRS_isZoneCentroidChild.invokeExact(pointer, zoneId);
+    }
+
     /**
      * @return [ll_lat,ll_lon, ur_lat, ur_lon] in radians
      */
@@ -174,8 +196,9 @@ public final class DggalDggrs implements AutoCloseable {
             extent.getLl().setLon(geoextent[1]);
             extent.getUr().setLat(geoextent[2]);
             extent.getUr().setLon(geoextent[3]);
-            try (final DggalArrayZone array = new DggalArrayZone(dggal,
-                    (MemorySegment) dggal.DGGAL_DGGRS_listZones.invokeExact(pointer, level, extent.struct))) {
+            final MemorySegment arrayPointer = (MemorySegment) dggal.DGGAL_DGGRS_listZones.invokeExact(pointer, level, extent.struct);
+            if (arrayPointer.address() == 0x0l) return new long[0];
+            try (final DggalArrayZone array = new DggalArrayZone(dggal, arrayPointer)) {
                 return array.toArray();
             }
         }
@@ -242,22 +265,25 @@ public final class DggalDggrs implements AutoCloseable {
     }
 
     public double[] getSubZoneCRSCentroids(long parent, long crs, int relativeDepth) throws Throwable {
-        try (final DggalArrayPointd array = new DggalArrayPointd(dggal,
-            (MemorySegment)dggal.DGGAL_DGGRS_getSubZoneCRSCentroids.invokeExact(pointer, parent, crs, relativeDepth))){
+        final MemorySegment arrayPointer = (MemorySegment) dggal.DGGAL_DGGRS_getSubZoneCRSCentroids.invokeExact(pointer, parent, crs, relativeDepth);
+        if (arrayPointer.address() == 0x0l) return new double[0];
+        try (final DggalArrayPointd array = new DggalArrayPointd(dggal, arrayPointer)) {
             return array.toArray();
         }
     }
 
     public double[] getSubZoneWGS84Centroids(long parent, int relativeDepth) throws Throwable {
-        try (final DggalArrayGeoPoint array = new DggalArrayGeoPoint(dggal,
-            (MemorySegment)dggal.DGGAL_DGGRS_getSubZoneWGS84Centroids.invokeExact(pointer, parent, relativeDepth))){
+        final MemorySegment arrayPointer = (MemorySegment) dggal.DGGAL_DGGRS_getSubZoneWGS84Centroids.invokeExact(pointer, parent, relativeDepth);
+        if (arrayPointer.address() == 0x0l) return new double[0];
+        try (final DggalArrayGeoPoint array = new DggalArrayGeoPoint(dggal, arrayPointer)) {
             return array.toArray();
         }
     }
 
     public double[] getZoneRefinedCRSVertices(long zone, long crs, int refinement) throws Throwable {
-        try (final DggalArrayPointd array = new DggalArrayPointd(dggal,
-            (MemorySegment)dggal.DGGAL_DGGRS_getZoneRefinedCRSVertices.invokeExact(pointer, zone, crs, refinement))){
+        final MemorySegment arrayPointer = (MemorySegment) dggal.DGGAL_DGGRS_getZoneRefinedCRSVertices.invokeExact(pointer, zone, crs, refinement);
+        if (arrayPointer.address() == 0x0l) return new double[0];
+        try (final DggalArrayPointd array = new DggalArrayPointd(dggal, arrayPointer)) {
             return array.toArray();
         }
     }
@@ -271,15 +297,16 @@ public final class DggalDggrs implements AutoCloseable {
     }
 
     /**
-     * @return [ll_lat,ll_lon, ur_lat, ur_lon] in radians
+     * @param crs CRS of the extent, see {@link DggalCRSRegistry}
+     * @return [tl_x,tl_y, br_x,br_y] in the given CRS
      */
     public double[] getZoneCRSExtent(long zone, long crs) throws Throwable {
         try (Arena tempArena = Arena.ofConfined()){
-            final DggalGeoExtent gp = new DggalGeoExtent(tempArena);
-            dggal.DGGAL_DGGRS_getZoneCRSExtent.invokeExact(pointer, zone, crs, gp.struct);
-            final DggalGeoPoint ll = gp.getLl();
-            final DggalGeoPoint ur = gp.getUr();
-            return new double[]{ll.getLat(), ll.getLon(), ur.getLat(), ur.getLon()};
+            final DggalCRSExtent extent = new DggalCRSExtent(tempArena);
+            dggal.DGGAL_DGGRS_getZoneCRSExtent.invokeExact(pointer, zone, crs, extent.struct);
+            final DggalPointd tl = extent.getTl();
+            final DggalPointd br = extent.getBr();
+            return new double[]{tl.getX(), tl.getY(), br.getX(), br.getY()};
         }
     }
 
