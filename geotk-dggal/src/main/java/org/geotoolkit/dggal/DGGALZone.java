@@ -23,9 +23,16 @@ import com.google.common.geometry.S2Polygon;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.LongStream;
+import java.util.stream.Stream;
+import javax.measure.Quantity;
+import javax.measure.quantity.Area;
 import org.apache.sis.geometry.DirectPosition2D;
 import org.apache.sis.geometry.wrapper.s2.S2;
 import org.apache.sis.maths.SampleSystem;
+import org.apache.sis.measure.Quantities;
+import org.apache.sis.measure.Units;
 import org.apache.sis.referencing.CommonCRS;
 import org.apache.sis.referencing.dggs.RefinementLevel;
 import org.apache.sis.referencing.dggs.Zone;
@@ -73,9 +80,9 @@ final class DGGALZone extends AbstractZone<DGGALDggrs> {
     }
 
     @Override
-    public Double getAreaMetersSquare() {
+    public Optional<Quantity<Area>> getArea() {
         try {
-            return dggrs.dggal.getZoneArea(hash);
+            return Optional.of(Quantities.create(dggrs.dggal.getZoneArea(hash), Units.SQUARE_METRE));
         } catch (Throwable ex) {
             throw new DGGALBindingException(ex);
         }
@@ -248,6 +255,21 @@ final class DGGALZone extends AbstractZone<DGGALDggrs> {
         return new DirectPosition2D(CRS84.getCoordinateReferenceSystem(),
                 Math.toDegrees(centroid[1]),
                 Math.toDegrees(centroid[0]));
+    }
+
+    /**
+     * Returns the DGGAL sub-zones, which may partially overlap this zone in hexagonal grids.
+     */
+    @Override
+    public Stream<Zone> getChildrenAtRelativeDepth(int depth) {
+        if (depth == 0) return Stream.of(this);
+        final long[] candidates;
+        try {
+            candidates = dggrs.dggal.getSubZones(hash, depth);
+        } catch (Throwable ex) {
+            throw new DGGALBindingException(ex);
+        }
+        return LongStream.of(candidates).mapToObj((long value) -> new DGGALZone(dggrs, value));
     }
 
     @Override

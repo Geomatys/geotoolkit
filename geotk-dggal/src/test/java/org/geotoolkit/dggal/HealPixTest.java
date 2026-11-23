@@ -16,10 +16,6 @@
  */
 package org.geotoolkit.dggal;
 
-import org.junit.Ignore;
-import org.opengis.referencing.operation.TransformException;
-import org.opengis.util.FactoryException;
-
 /**
  *
  * @author Johann Sorel (Geomatys)
@@ -28,12 +24,6 @@ public class HealPixTest extends DGGALTest {
 
     public HealPixTest() {
         super(DGGALDggrs.HEALPIX_INSTANCE);
-    }
-
-    @Ignore //healpix implementation has bugs
-    @Override
-    public void testSampling() throws TransformException, FactoryException {
-        super.testSampling();
     }
 
 }

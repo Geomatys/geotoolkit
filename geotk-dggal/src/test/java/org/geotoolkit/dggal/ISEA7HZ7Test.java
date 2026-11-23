@@ -16,13 +16,11 @@
  */
 package org.geotoolkit.dggal;
 
-import org.junit.jupiter.api.Disabled;
 
 /**
  *
  * @author Johann Sorel (Geomatys)
  */
-@Disabled //still has bugs
 public class ISEA7HZ7Test extends DGGALTest {
 
     public ISEA7HZ7Test() {

@@ -54,6 +54,7 @@ import org.opengis.util.InternationalString;
 public final class DGGALDggrs extends DiscreteGlobalGridReferenceSystem {
 
     public static final String HEALPIX_IDENTIFIER = "HEALPix";
+    public static final String HEALPIX_NUNIQ_IDENTIFIER = "HEALPix_NUNIQ";
     public static final String ISEA3H_IDENTIFIER = "ISEA3H";
     public static final String ISEA4R_IDENTIFIER = "ISEA4R";
     public static final String ISEA7H_IDENTIFIER = "ISEA7H";
@@ -73,6 +74,7 @@ public final class DGGALDggrs extends DiscreteGlobalGridReferenceSystem {
     public static final String GNOSISGLOBALGRID_IDENTIFIER = "GNOSISGlobalGrid";
 
     public static final DGGALDggrs HEALPIX_INSTANCE = new DGGALDggrs(HEALPIX_IDENTIFIER);
+    public static final DGGALDggrs HEALPIX_NUNIQ_INSTANCE = new DGGALDggrs(HEALPIX_NUNIQ_IDENTIFIER);
     public static final DGGALDggrs ISEA3H_INSTANCE = new DGGALDggrs(ISEA3H_IDENTIFIER);
     public static final DGGALDggrs ISEA4R_INSTANCE = new DGGALDggrs(ISEA4R_IDENTIFIER);
     public static final DGGALDggrs ISEA7H_INSTANCE = new DGGALDggrs(ISEA7H_IDENTIFIER);
@@ -91,7 +93,7 @@ public final class DGGALDggrs extends DiscreteGlobalGridReferenceSystem {
     public static final DGGALDggrs RHEALPIX_INSTANCE = new DGGALDggrs(RHEALPIX_IDENTIFIER);
     public static final DGGALDggrs GNOSISGLOBALGRID_INSTANCE = new DGGALDggrs(GNOSISGLOBALGRID_IDENTIFIER);
 
-    private static final ZonalReferenceSystem ZRS = new DefaultZonalReferenceSystem("default", "", true);
+    private static final ZonalReferenceSystem ZRS = new DefaultZonalReferenceSystem("default", "");
 
     private static DGGAL binding;
     private static MemorySegment mod;

@@ -101,6 +101,10 @@ public class DGGAL extends NativeFunctions {
      */
     private final MethodHandle DGGAL_terminate;
     /**
+     * {@snippet lang=c : const char ** DGGAL_DGGRS_list(unsigned int * count); }.
+     */
+    private final MethodHandle DGGAL_DGGRS_list;
+    /**
      * {@snippet lang=c : DGGRS DGGAL_DGGRS_new(DGGALModule mDGGAL, constString name); }.
      */
     final MethodHandle DGGAL_DGGRS_new;
@@ -134,9 +138,13 @@ public class DGGAL extends NativeFunctions {
      */
     final MethodHandle DGGAL_DGGRS_getZoneWGS84Centroid;
     /**
-     * int DGGAL_DGGRS_getZoneWGS84Vertices(const DGGRS self, DGGRSZone zone, GeoPoint * outVertices);
+     * int DGGAL_DGGRS_getZoneWGS84Vertices(const DGGRS self, DGGRSZone zone, GeoPoint outVertices[6]);
      */
     final MethodHandle DGGAL_DGGRS_getZoneWGS84Vertices;
+    /**
+     * int DGGAL_DGGRS_getZoneCRSVertices(DGGRS self, DGGRSZone zone, CRS crs, Pointd outVertices[6]);
+     */
+    final MethodHandle DGGAL_DGGRS_getZoneCRSVertices;
     /**
      * double DGGAL_DGGRS_getZoneArea(const DGGRS self, DGGRSZone zone);
      */
@@ -388,6 +396,7 @@ public class DGGAL extends NativeFunctions {
         DGGAL_init          = lookup("DGGAL_init",                                 of(C_POINTER));
         DGGAL_terminate     = lookup("DGGAL_terminate",                            ofVoid(C_POINTER));
 
+        DGGAL_DGGRS_list    = lookup("DGGAL_DGGRS_list",                           of(C_POINTER, C_POINTER));
         DGGAL_DGGRS_new     = lookup("DGGAL_DGGRS_new",                            of(C_POINTER, C_POINTER, C_POINTER));
         DGGAL_DGGRS_delete  = lookup("DGGAL_DGGRS_delete",                         ofVoid(C_POINTER));
 
@@ -398,6 +407,7 @@ public class DGGAL extends NativeFunctions {
         DGGAL_DGGRS_getMaxDGGRSZoneLevel            = lookup("DGGAL_DGGRS_getMaxDGGRSZoneLevel",        of(C_INT, C_POINTER));
         DGGAL_DGGRS_getZoneWGS84Centroid            = lookup("DGGAL_DGGRS_getZoneWGS84Centroid",        ofVoid(C_POINTER, C_LONG, C_POINTER));
         DGGAL_DGGRS_getZoneWGS84Vertices            = lookup("DGGAL_DGGRS_getZoneWGS84Vertices",        of(C_INT, C_POINTER, C_LONG, C_POINTER));
+        DGGAL_DGGRS_getZoneCRSVertices              = lookup("DGGAL_DGGRS_getZoneCRSVertices",          of(C_INT, C_POINTER, C_LONG, C_LONG, C_POINTER));
         DGGAL_DGGRS_getZoneArea                     = lookup("DGGAL_DGGRS_getZoneArea",                 of(C_DOUBLE, C_POINTER, C_LONG));
         DGGAL_DGGRS_countSubZones                   = lookup("DGGAL_DGGRS_countSubZones",               of(C_LONG, C_POINTER, C_LONG, C_INT));
         DGGAL_DGGRS_getZoneTextID                   = lookup("DGGAL_DGGRS_getZoneTextID",               ofVoid(C_POINTER, C_LONG, C_POINTER));
@@ -551,6 +561,24 @@ public class DGGAL extends NativeFunctions {
 
     public void terminate(MemorySegment module) throws Throwable {
         DGGAL_terminate.invokeExact(module);
+    }
+
+    /**
+     * Returns the names of the DGGRS available in the library.
+     *
+     * @return DGGRS names, as accepted by {@link #newDggrs(MemorySegment, String)}
+     */
+    public String[] listDggrs() throws Throwable {
+        try (Arena tempArena = Arena.ofConfined()) {
+            final MemorySegment count = tempArena.allocate(C_INT);
+            // The returned array is static in the library, it must not be released.
+            final MemorySegment names = (MemorySegment) DGGAL_DGGRS_list.invokeExact(count);
+            final String[] result = new String[count.get(C_INT, 0)];
+            for (int i = 0; i < result.length; i++) {
+                result[i] = names.getAtIndex(C_POINTER, i).getString(0);
+            }
+            return result;
+        }
     }
 
     public DggalDggrs newDggrs(MemorySegment module, String name) throws Throwable {

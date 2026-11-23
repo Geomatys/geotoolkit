@@ -16,6 +16,9 @@
  */
 package org.geotoolkit.dggal;
 
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
+
 /**
  *
  * @author Johann Sorel (Geomatys)
@@ -26,4 +29,9 @@ public class RTEA3HTest extends DGGALTest {
         super(DGGALDggrs.RTEA3H_INSTANCE);
     }
 
+    @Test
+    @Disabled(PICKING_BUG_3H)
+    @Override
+    public void testPickingInCellGeometry() {
+    }
 }

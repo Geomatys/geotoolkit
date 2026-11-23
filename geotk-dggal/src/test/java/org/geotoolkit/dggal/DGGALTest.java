@@ -25,6 +25,11 @@ import org.geotoolkit.dggs.AbstractDggrsTest;
  */
 public abstract class DGGALTest extends AbstractDggrsTest {
 
+    /**
+     * Reason for disabling the picking test on 3H grids.
+     */
+    static final String PICKING_BUG_3H = "DGGAL getZoneFromWGS84Centroid returns a zone not containing the point near some 3H zone corners";
+
     public DGGALTest(DiscreteGlobalGridReferenceSystem dggrs) {
         super(dggrs);
     }
