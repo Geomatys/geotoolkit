@@ -71,7 +71,7 @@ final class HealpixDgg extends AbstractDiscreteGlobalGrid<HealpixDggh> {
 
     @Override
     public Zone getZone(DirectPosition dp) throws TransformException {
-        final CoordinateReferenceSystem baseCrs = hierarchy.dggrs.dggs.getCrs();
+        final CoordinateReferenceSystem baseCrs = hierarchy.dggrs.dggs.getCoordinateReferenceSystem();
         final CoordinateReferenceSystem dpcrs = dp.getCoordinateReferenceSystem();
         if (dpcrs != null && !Utilities.equalsIgnoreMetadata(baseCrs, dpcrs)) {
             MathTransform trs;

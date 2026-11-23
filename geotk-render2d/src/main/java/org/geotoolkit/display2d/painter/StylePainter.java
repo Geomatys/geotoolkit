@@ -51,7 +51,7 @@ public final class StylePainter implements org.apache.sis.map.service.StylePaint
         final J2DCanvas canvas = new J2DCanvas(scene.grid.getCoordinateReferenceSystem(), new Hints()) {
             @Override
             public boolean repaint(Shape area) {
-                final RenderingContext2D context = prepareContext(scene.getGraphics());
+                final RenderingContext2D context = prepareContext(scene.graphics);
                 final GraphicContainer container = getContainer();
                 boolean dataPainted = false;
                 if (container != null){

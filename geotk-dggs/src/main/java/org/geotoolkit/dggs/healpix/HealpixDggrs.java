@@ -55,7 +55,7 @@ public final class HealpixDggrs extends DiscreteGlobalGridReferenceSystem {
     public static final String IDENTIFIER = "Healpix";
     public static final HealpixDggrs INSTANCE = new HealpixDggrs();
 
-    private static final ZonalReferenceSystem ZRS = new DefaultZonalReferenceSystem("default", "", true);
+    private static final ZonalReferenceSystem ZRS = new DefaultZonalReferenceSystem("default", "");
 
     final HealpixDggs dggs;
 

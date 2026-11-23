@@ -234,4 +234,25 @@ public class H3ZoneTest {
         }
     }
 
+    /**
+     * Tests that each cell has its own area: a pentagon is smaller than a hexagon of the same resolution,
+     * and hexagons at different latitudes have different areas.
+     */
+    @Test
+    public void testCellArea() {
+        final H3Dggrs dggrs = new H3Dggrs();
+        final int resolution = 3;
+        final long pentagon = H3Dggrs.H3.getPentagons(resolution).iterator().next();
+        final long equator  = H3Dggrs.H3.latLngToCell( 0, 0, resolution);
+        final long north    = H3Dggrs.H3.latLngToCell(60, 0, resolution);
+        final double pentagonArea = area(new H3Zone(dggrs, pentagon));
+        final double equatorArea  = area(new H3Zone(dggrs, equator));
+        final double northArea    = area(new H3Zone(dggrs, north));
+        Assertions.assertTrue(pentagonArea < equatorArea, "A pentagon shall be smaller than a hexagon.");
+        Assertions.assertNotEquals(equatorArea, northArea);
+    }
+
+    private static double area(final Zone zone) {
+        return zone.getArea().orElseThrow().getValue().doubleValue();
+    }
 }

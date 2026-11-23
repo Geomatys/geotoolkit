@@ -38,7 +38,6 @@ import org.apache.sis.maths.NDArrays;
 import org.apache.sis.maths.Vectors;
 import org.apache.sis.referencing.CommonCRS;
 import org.apache.sis.util.iso.Names;
-import org.geotoolkit.dggs.h3.H3Dggrs;
 import org.apache.sis.storage.dggs.internal.shared.ArrayDiscreteGlobalGridCoverage;
 import org.apache.sis.storage.dggs.DiscreteGlobalGridGeometry;
 import org.apache.sis.referencing.dggs.DiscreteGlobalGridReferenceSystem;
@@ -46,8 +45,6 @@ import org.apache.sis.storage.dggs.DiscreteGlobalGridSystems;
 import org.apache.sis.referencing.dggs.Zone;
 import org.apache.sis.storage.rs.CodeIterator;
 import static org.junit.jupiter.api.Assertions.*;
-import org.junit.jupiter.api.Assumptions;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.opengis.geometry.DirectPosition;
 import org.opengis.geometry.Envelope;
@@ -86,8 +83,6 @@ public abstract class AbstractDggrsTest {
 
     @Test
     public void testChildrenParentRelations() throws TransformException {
-        //todo fix H3, but how ?
-        Assumptions.assumeTrue(!(dggrs instanceof H3Dggrs));
 
         final List<Zone> rootZoneIds = dggrs.getGridSystem().getHierarchy().getGrids().get(0).getZones().limit(10).toList();
 
@@ -162,7 +157,6 @@ public abstract class AbstractDggrsTest {
 
     }
 
-    @Disabled //TODO does not pass for all H3 and Healpix cells yet
     @Test
     public void testSearchEnvelope() throws TransformException, IncommensurableException {
 
@@ -179,14 +173,13 @@ public abstract class AbstractDggrsTest {
 
     }
 
-    @Disabled //TODO does not pass for all A5 cells yet
     @Test
     public void testPickingInCellGeometry() throws TransformException, IncommensurableException {
 
         final List<Zone> rootZoneIds = dggrs.getGridSystem().getHierarchy().getGrids().get(0).getZones().toList();
         final DiscreteGlobalGridReferenceSystem.Coder coder = dggrs.createCoder();
 
-        final GeodeticCalculator calculator = GeodeticCalculator.create(dggrs.getGridSystem().getCrs());
+        final GeodeticCalculator calculator = GeodeticCalculator.create(dggrs.getGridSystem().getCoordinateReferenceSystem());
 
         for (Zone zone : rootZoneIds) {
             final List<Zone> candidates = zone.getChildrenAtRelativeDepth(3).toList();
@@ -224,7 +217,6 @@ public abstract class AbstractDggrsTest {
     }
 
     @Test
-    @Disabled //TODO this test is slow because of the EPSG hsql database
     public void testSampling() throws TransformException, FactoryException {
 
         final List<Zone> rootZoneIds = dggrs.getGridSystem().getHierarchy().getGrids().get(0).getZones().limit(3).toList();

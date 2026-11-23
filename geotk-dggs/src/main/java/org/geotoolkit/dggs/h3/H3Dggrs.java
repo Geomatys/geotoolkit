@@ -67,7 +67,7 @@ public final class H3Dggrs extends DiscreteGlobalGridReferenceSystem {
     public static final String IDENTIFIER = "H3";
     public static final H3Dggrs INSTANCE = new H3Dggrs();
 
-    private static final ZonalReferenceSystem ZRS = new DefaultZonalReferenceSystem("default", "", true);
+    private static final ZonalReferenceSystem ZRS = new DefaultZonalReferenceSystem("default", "");
 
 
     final H3Dggs dggs;

@@ -2,6 +2,8 @@
 package org.geotoolkit.pending.demo.dggs;
 
 import java.util.Collection;
+import javax.measure.Quantity;
+import javax.measure.quantity.Area;
 import org.apache.sis.geometry.DirectPosition2D;
 import org.apache.sis.referencing.dggs.DiscreteGlobalGridReferenceSystem;
 import org.apache.sis.referencing.dggs.DiscreteGlobalGridReferenceSystem.Coder;
@@ -34,7 +36,7 @@ public class DggrsDemo {
         final Collection<? extends Zone> parents    = zone.getParents();
         final Envelope envelope                     = zone.getEnvelope();
         final GeographicExtent geometry             = zone.getGeographicExtent();
-        final Double areaMetersSquare               = zone.getAreaMetersSquare();
+        final Quantity<Area> areaMetersSquare       = zone.getArea().get();
     }
 
 }

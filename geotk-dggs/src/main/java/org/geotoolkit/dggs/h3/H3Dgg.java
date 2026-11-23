@@ -55,7 +55,7 @@ final class H3Dgg extends AbstractDiscreteGlobalGrid<H3Dggh> {
 
     @Override
     public Zone getZone(DirectPosition dp) throws TransformException {
-        final CoordinateReferenceSystem baseCrs = hierarchy.dggrs.dggs.getCrs();
+        final CoordinateReferenceSystem baseCrs = hierarchy.dggrs.dggs.getCoordinateReferenceSystem();
         final CoordinateReferenceSystem dpcrs = dp.getCoordinateReferenceSystem();
         if (dpcrs != null && !Utilities.equalsIgnoreMetadata(baseCrs, dpcrs)) {
             MathTransform trs;
@@ -143,7 +143,10 @@ final class H3Dgg extends AbstractDiscreteGlobalGrid<H3Dggh> {
     @Override
     public Stream<Zone> getZones(Zone parent) {
         final int pz = parent.getLocationType().getRefinementLevel();
-        if (pz >= level) return Stream.empty();
+        if (pz > level) {
+            throw new IllegalArgumentException("Parent zone is at a finer level than this grid.");
+        }
+        if (pz == level) return Stream.of(parent);
         return H3Ext.getGeometricSubZones(parent.getLongIdentifier(), level-pz).mapToObj((long t) -> new H3Zone(hierarchy.dggrs, t));
     }
 
