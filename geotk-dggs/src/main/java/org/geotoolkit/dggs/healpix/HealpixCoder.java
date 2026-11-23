@@ -44,7 +44,7 @@ final class HealpixCoder extends DiscreteGlobalGridReferenceSystem.Coder{
 
     public HealpixCoder(HealpixDggrs dggrs) {
         this.dggrs = dggrs;
-        this.baseCrs = this.dggrs.dggs.getCrs();
+        this.baseCrs = this.dggrs.dggs.getCoordinateReferenceSystem();
     }
 
     @Override

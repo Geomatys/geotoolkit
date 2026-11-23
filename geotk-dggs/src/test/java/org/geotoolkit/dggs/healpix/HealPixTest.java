@@ -92,10 +92,10 @@ public class HealPixTest extends AbstractDggrsTest {
         final DiscreteGlobalGrid grid = hierarchy.getGrids().get(0);
         final List<Zone> zones = grid.getZones().toList();
         final Zone z = zones.get(0);
-        Double area = z.getAreaMetersSquare();
+        final double area = z.getArea().orElseThrow().getValue().doubleValue();
 
         for(Zone child : z.getChildren()) {
-            assertEquals(area/4, child.getAreaMetersSquare(), 0.0);
+            assertEquals(area/4, child.getArea().orElseThrow().getValue().doubleValue(), 0.0);
         }
     }
 
@@ -114,10 +114,12 @@ public class HealPixTest extends AbstractDggrsTest {
         assertEquals("POLYGON ((135 0, 180 41.810314895778596, 135 90, 90 41.810314895778596, 135 0))", polygon.asText());
         assertEquals("POLYGON ((135 90, 90 85.32051872234025, 90 80.63321111564838, 90.00000000000004 75.93013225242788, 90 71.20309496497133, 90 66.44353569089878, 90 61.64236342367203, 90 56.78978385189423, 90 51.87508837796015, 90 46.88639405410129, 90 41.810314895778596, 94.5 36.86989764584401, 99.00000000000001 32.23095263550211, 103.49999999999999 27.81813928465393, 108.00000000000001 23.578178478201828, 112.50000000000001 19.471220634490695, 117 15.466009953420548, 121.5 11.536959032815487, 126 7.662255660766063, 130.5 3.8225537292743432, 135 0, 139.5 3.822553729274344, 144 7.662255660766065, 148.5 11.53695903281549, 153 15.466009953420551, 157.5 19.47122063449069, 162 23.578178478201835, 166.5 27.81813928465393, 171 32.23095263550211, 175.5 36.86989764584401, 180 41.810314895778596, 180 46.88639405410129, 180 51.87508837796015, 180 56.789783851894256, 180 61.64236342367203, 180 66.44353569089878, 180 71.20309496497133, 180 75.9301322524279, 180 80.63321111564838, 135 90))", DiscreteGlobalGridSystems.toSISPolygon(extent10).asText());
 
+        // The zone touches the north pole, so the envelope covers all longitudes.
+        // S2 enlarges latitude bounds slightly against rounding errors.
         final Envelope envelope = zone.getEnvelope();
-        assertEquals(90, envelope.getMinimum(0), 0.0);
+        assertEquals(-180, envelope.getMinimum(0), 0.0);
         assertEquals(180, envelope.getMaximum(0), 0.0);
-        assertEquals(0, envelope.getMinimum(1), 0.0);
+        assertEquals(0, envelope.getMinimum(1), 1e-9);
         assertEquals(90, envelope.getMaximum(1), 0.0);
 
     }

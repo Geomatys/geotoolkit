@@ -30,23 +30,24 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.LongFunction;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
+import javax.measure.Quantity;
+import javax.measure.quantity.Area;
 import org.apache.sis.geometry.wrapper.s2.S2;
 import org.apache.sis.maths.SampleSystem;
 import org.apache.sis.maths.Vector;
 import org.apache.sis.maths.Vector2D;
 import org.apache.sis.maths.Vectors;
 import org.apache.sis.referencing.CommonCRS;
-import org.apache.sis.storage.dggs.DiscreteGlobalGridSystems;
 import org.apache.sis.referencing.dggs.RefinementLevel;
 import org.apache.sis.referencing.dggs.Zone;
 import org.apache.sis.referencing.dggs.internal.shared.AbstractZone;
 import org.opengis.geometry.DirectPosition;
 import org.opengis.metadata.extent.BoundingPolygon;
 import org.opengis.metadata.extent.GeographicExtent;
-import org.opengis.referencing.crs.GeographicCRS;
 
 /**
  *
@@ -103,12 +104,9 @@ public final class HealpixZone extends AbstractZone<HealpixDggrs> {
     }
 
     @Override
-    public Double getAreaMetersSquare() {
-        final double surfaceArea = DiscreteGlobalGridSystems.computeSurface((GeographicCRS) dggrs.getGridSystem().getCrs());
-        switch (level) {
-            case 0 : return surfaceArea / 12; // root cells
-            default : return (surfaceArea / 12) / Math.pow(4, level);
-        }
+    public Optional<Quantity<Area>> getArea() {
+        // 12 root cells, each cell divided in 4 at each level.
+        return areaFromSurfaceFraction(1.0 / (12 * Math.pow(4, level)));
     }
 
     @Override

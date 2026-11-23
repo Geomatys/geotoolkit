@@ -37,7 +37,7 @@ final class A5Coder extends DiscreteGlobalGridReferenceSystem.Coder{
 
     public A5Coder(A5Dggrs dggrs) {
         this.dggrs = dggrs;
-        this.baseCrs = this.dggrs.getGridSystem().getCrs();
+        this.baseCrs = this.dggrs.getGridSystem().getCoordinateReferenceSystem();
     }
 
     @Override

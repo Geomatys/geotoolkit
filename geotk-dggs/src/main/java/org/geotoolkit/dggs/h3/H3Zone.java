@@ -26,10 +26,15 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
+import javax.measure.Quantity;
+import javax.measure.quantity.Area;
 import org.apache.sis.geometry.DirectPosition2D;
 import org.apache.sis.geometry.wrapper.s2.S2;
 import org.apache.sis.maths.SampleSystem;
+import org.apache.sis.measure.Quantities;
+import org.apache.sis.measure.Units;
 import org.apache.sis.referencing.CommonCRS;
 import org.apache.sis.referencing.dggs.DiscreteGlobalGrid;
 import org.apache.sis.referencing.dggs.RefinementLevel;
@@ -85,10 +90,11 @@ final class H3Zone extends AbstractZone<H3Dggrs> {
     }
 
     @Override
-    public Double getAreaMetersSquare() {
-        if (areaMeterSquare != null) return areaMeterSquare;
-        areaMeterSquare = H3Dggrs.H3.getHexagonAreaAvg(H3Index.getResolution(hash), AreaUnit.m2);
-        return areaMeterSquare;
+    public Optional<Quantity<Area>> getArea() {
+        if (areaMeterSquare == null) {
+            areaMeterSquare = H3Dggrs.H3.cellArea(hash, AreaUnit.m2);
+        }
+        return Optional.of(Quantities.create(areaMeterSquare, Units.SQUARE_METRE));
     }
 
     @Override

@@ -24,6 +24,9 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
+import javax.measure.Quantity;
+import javax.measure.quantity.Area;
 import org.apache.sis.geometry.DirectPosition2D;
 import org.apache.sis.geometry.wrapper.s2.S2;
 import org.apache.sis.maths.SampleSystem;
@@ -31,10 +34,8 @@ import org.apache.sis.referencing.CommonCRS;
 import org.apache.sis.referencing.dggs.RefinementLevel;
 import org.apache.sis.referencing.dggs.Zone;
 import org.apache.sis.referencing.dggs.internal.shared.AbstractZone;
-import org.apache.sis.storage.dggs.DiscreteGlobalGridSystems;
 import org.opengis.geometry.DirectPosition;
 import org.opengis.metadata.extent.BoundingPolygon;
-import org.opengis.referencing.crs.GeographicCRS;
 
 /**
  *
@@ -77,11 +78,10 @@ final class A5Zone extends AbstractZone<A5Dggrs> {
     }
 
     @Override
-    public Double getAreaMetersSquare() {
-        final double surfaceArea = DiscreteGlobalGridSystems.computeSurface((GeographicCRS) dggrs.getGridSystem().getCrs());
+    public Optional<Quantity<Area>> getArea() {
         final int level = A5.getResolution(hash);
-        if (level < 0) return surfaceArea; // the world cell
-        return surfaceArea / A5.getNumCells(level);
+        // A negative level is the world cell.
+        return areaFromSurfaceFraction(level < 0 ? 1 : 1.0 / A5.getNumCells(level));
     }
 
     @Override

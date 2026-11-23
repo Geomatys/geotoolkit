@@ -58,7 +58,7 @@ public final class A5Dggrs extends DiscreteGlobalGridReferenceSystem {
     public static final String IDENTIFIER = "A5";
     public static final A5Dggrs INSTANCE = new A5Dggrs();
 
-    private static final ZonalReferenceSystem ZRS = new DefaultZonalReferenceSystem("default", "", true);
+    private static final ZonalReferenceSystem ZRS = new DefaultZonalReferenceSystem("default", "");
 
     final A5Dggs dggs;
 
