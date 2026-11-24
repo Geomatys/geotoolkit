@@ -124,6 +124,12 @@ public class StoreDelegatingObservationFilter implements ObservationFilterReader
     }
 
     @Override
+    public FilterAppend setParametersFilter(ComparisonOperator filter) throws DataStoreException {
+        if (filter != null) throw new UnsupportedOperationException("Parameters filtering is not supported yet.");
+        return new FilterAppend();
+    }
+
+    @Override
     public List<ObservationResult> filterResult() throws DataStoreException {
         throw new UnsupportedOperationException("Not supported yet.");
     }

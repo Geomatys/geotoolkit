@@ -144,6 +144,15 @@ public interface ObservationFilterReader {
     FilterAppend setPropertiesFilter(final ComparisonOperator filter) throws DataStoreException;
 
     /**
+     * Add a filter on the entity parameters.
+     *
+     * @param filter a comparison filter the parameter.
+     *
+     * @return informations about if the filter has been append or not
+     */
+    FilterAppend setParametersFilter(final ComparisonOperator filter) throws DataStoreException;
+
+    /**
      * Execute the current query and return a list of observation result.
      */
     List<ObservationResult> filterResult() throws DataStoreException;

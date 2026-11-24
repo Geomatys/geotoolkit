@@ -412,45 +412,59 @@ public abstract class AbstractFilteredObservationStore extends AbstractObservati
             return handleBBOXFilter(entityType, localOmFilter, bbox);
 
         } else if (type == ComparisonOperatorName.PROPERTY_IS_EQUAL_TO) {
-            final BinaryComparisonOperator ef = (BinaryComparisonOperator) filter;
-            final ValueReference name    = (ValueReference) ef.getOperand1();
-            final String pNameStr      = name.getXPath();
-            final Literal value        = (Literal) ef.getOperand2();
-            if (pNameStr.equals("observedProperty")) {
-                return localOmFilter.setObservedProperty((String) value.getValue());
-            } else if (pNameStr.equals("procedure")) {
-                return localOmFilter.setProcedure((String) value.getValue());
-            } else if (pNameStr.equals("featureOfInterest")) {
-                return localOmFilter.setFeatureOfInterest((String) value.getValue());
-            } else if (pNameStr.equals("observationId")) {
-                return localOmFilter.setObservationId((String) value.getValue());
-            } else if (pNameStr.equals("offering")) {
-                return localOmFilter.setOffering((String) value.getValue());
-            } else if (pNameStr.equals("sensorType")) {
-                return localOmFilter.setProcedureType((String) value.getValue());
-            } else if (pNameStr.contains("properties/")) {
-                return localOmFilter.setPropertiesFilter((BinaryComparisonOperator) filter);
-            }  else if (pNameStr.startsWith("result")) {
-                return localOmFilter.setResultFilter((BinaryComparisonOperator) filter);
-            } else {
-                throw new DataStoreException("Unsuported property for filtering:" + pNameStr);
-            }
-        } else if (filter instanceof ComparisonOperator binC) {
-            if (binC.getExpressions().size() != 2) throw new DataStoreException("Comparison filter must have 2 expression (property name and literal)");
-            final ValueReference name    = (ValueReference) binC.getExpressions().get(0);
-            final String pNameStr      = name.getXPath();
+            return handleEqualsFilter(entityType, localOmFilter, (BinaryComparisonOperator) filter);
 
-            if (pNameStr.contains("properties/")) {
-                return localOmFilter.setPropertiesFilter(binC);
-            } else if (pNameStr.startsWith("result")) {
-                return localOmFilter.setResultFilter(binC);
-            } else {
-                throw new DataStoreException("Unsuported property for filtering:" + pNameStr);
-            }
+        } else if (filter instanceof ComparisonOperator cOp) {
+            return handleComparisonFilter(entityType, localOmFilter, cOp);
         } else {
             throw new DataStoreException("Unknown filter operation.\nAnother possibility is that the content of your time filter is empty or unrecognized.");
         }
     }
+
+    protected FilterAppend handleEqualsFilter(final OMEntity entityType, final ObservationFilterReader localOmFilter, BinaryComparisonOperator filter) throws DataStoreException {
+        final BinaryComparisonOperator binOp = (BinaryComparisonOperator) filter;
+        final ValueReference name            = (ValueReference) binOp.getOperand1();
+        final String pNameStr                = name.getXPath();
+        final Literal value = (Literal) binOp.getOperand2();
+
+        if (pNameStr.equals("observedProperty")) {
+            return localOmFilter.setObservedProperty((String) value.getValue());
+        } else if (pNameStr.equals("procedure")) {
+            return localOmFilter.setProcedure((String) value.getValue());
+        } else if (pNameStr.equals("featureOfInterest")) {
+            return localOmFilter.setFeatureOfInterest((String) value.getValue());
+        } else if (pNameStr.equals("observationId")) {
+            return localOmFilter.setObservationId((String) value.getValue());
+        } else if (pNameStr.equals("offering")) {
+            return localOmFilter.setOffering((String) value.getValue());
+        } else if (pNameStr.equals("sensorType")) {
+            return localOmFilter.setProcedureType((String) value.getValue());
+        } else if (pNameStr.contains("properties/")) {
+            return localOmFilter.setPropertiesFilter(binOp);
+        } else if (pNameStr.contains("parameters/")) {
+            return localOmFilter.setParametersFilter(binOp);
+        }  else if (pNameStr.startsWith("result")) {
+            return localOmFilter.setResultFilter(binOp);
+        } else {
+            throw new DataStoreException("Unsuported property for filtering:" + pNameStr);
+        }
+    }
+
+    protected FilterAppend handleComparisonFilter(final OMEntity entityType, final ObservationFilterReader localOmFilter, ComparisonOperator filter) throws DataStoreException {
+        if (filter.getExpressions().size() != 2) throw new DataStoreException("Comparison filter must have 2 expression (property name and literal)");
+        final ValueReference name    = (ValueReference) filter.getExpressions().get(0);
+        final String pNameStr      = name.getXPath();
+
+        if (pNameStr.contains("properties/")) {
+            return localOmFilter.setPropertiesFilter(filter);
+        } else if (pNameStr.startsWith("result")) {
+            return localOmFilter.setResultFilter(filter);
+        } else if (pNameStr.startsWith("parameters/")) {
+            return localOmFilter.setParametersFilter(filter);
+        } else {
+            throw new DataStoreException("Unsuported property for filtering:" + pNameStr);
+        }
+     }
 
     protected FilterAppend handleLogicalFilter(final OMEntity entityType, final ObservationFilterReader localOmFilter, LogicalOperator<?> logFilter) throws DataStoreException {
         FilterAppend result = createNewFilterAppend();
