@@ -11,6 +11,8 @@ build:
       - sis-migration
   extends: .update-cache
   stage: build
+  variables:
+    KUBERNETES_CPU_LIMIT: "6"
   script:
     # Parallel modules mean parallel surefire forks sharing one $SIS_DATA. Install the
     # EPSG database once and mark it read-only, so the forks can open it without locking.
