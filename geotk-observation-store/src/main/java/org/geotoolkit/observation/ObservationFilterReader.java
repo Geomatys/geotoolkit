@@ -81,7 +81,7 @@ public interface ObservationFilterReader {
      *
      * @return informations about if the filter has been append or not
      */
-    FilterAppend setObservedProperty(final String phenomenon);
+    FilterAppend setObservedProperty(final String phenomenon) throws DataStoreException;
 
     /**
      * Add some feature of interest filter to the request.
@@ -90,7 +90,7 @@ public interface ObservationFilterReader {
      *
      * @return informations about if the filter has been append or not
      */
-    FilterAppend setFeatureOfInterest(final String foiId);
+    FilterAppend setFeatureOfInterest(final String foiId) throws DataStoreException;
 
     /**
      * Add some observation identifier filter to the request.
@@ -99,7 +99,7 @@ public interface ObservationFilterReader {
      *
      * @return informations about if the filter has been append or not
      */
-    FilterAppend setObservationId(final String id);
+    FilterAppend setObservationId(final String id) throws DataStoreException;
 
     /**
      * Add a Temporal filter to the current request.
@@ -142,6 +142,15 @@ public interface ObservationFilterReader {
      * @return informations about if the filter has been append or not
      */
     FilterAppend setPropertiesFilter(final ComparisonOperator filter) throws DataStoreException;
+
+    /**
+     * Add a filter on the entity parameters.
+     *
+     * @param filter a comparison filter the parameter.
+     *
+     * @return informations about if the filter has been append or not
+     */
+    FilterAppend setParametersFilter(final ComparisonOperator filter) throws DataStoreException;
 
     /**
      * Execute the current query and return a list of observation result.

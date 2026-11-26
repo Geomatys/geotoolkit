@@ -91,6 +91,7 @@ public abstract class AbstractObservationFilterReader implements ObservationFilt
     protected Envelope boundingbox;
     protected ComparisonOperator resultFilter;
     protected ComparisonOperator propertiesFilter;
+    protected ComparisonOperator parametersFilter;
     protected String procedureType;
 
     protected static final GeometryFactory GF = new GeometryFactory();
@@ -271,6 +272,12 @@ public abstract class AbstractObservationFilterReader implements ObservationFilt
     @Override
     public FilterAppend setPropertiesFilter(ComparisonOperator filter) throws DataStoreException {
         this.propertiesFilter = filter;
+        return new FilterAppend(true);
+    }
+
+    @Override
+    public FilterAppend setParametersFilter(ComparisonOperator filter) throws DataStoreException {
+        this.parametersFilter = filter;
         return new FilterAppend(true);
     }
 
