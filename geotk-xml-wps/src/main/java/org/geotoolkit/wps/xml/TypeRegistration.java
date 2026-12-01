@@ -58,7 +58,7 @@ public abstract class TypeRegistration {
      * Forces reloading of JAXB context and converters if the classpath changes.
      */
     static {
-        SystemListener.add(new SystemListener(Modules.UTILITIES) {
+        SystemListener.add(new SystemListener() {
             @Override protected void classpathChanged() {
                 synchronized (TypeRegistration.class) {
                     context    = null;
