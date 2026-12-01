@@ -102,7 +102,7 @@ import org.geotoolkit.filter.capability.TemporalOperators;
 import org.opengis.filter.BinaryComparisonOperator;
 import org.opengis.filter.BinarySpatialOperator;
 import org.opengis.filter.DistanceOperator;
-import org.opengis.filter.capability.GeometryOperand;
+import org.geotoolkit.filter.capability.GeometryOperand;
 import org.geotoolkit.filter.capability.DefaultIdCapabilities;
 import org.geotoolkit.filter.capability.Operator;
 import org.geotoolkit.filter.capability.ScalarCapabilities;

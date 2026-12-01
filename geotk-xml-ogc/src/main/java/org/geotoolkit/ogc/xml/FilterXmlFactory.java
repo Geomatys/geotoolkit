@@ -21,7 +21,7 @@ import java.util.List;
 import org.geotoolkit.ows.xml.AbstractDomain;
 import org.geotoolkit.filter.capability.ComparisonOperators;
 import org.geotoolkit.filter.capability.FilterCapabilities;
-import org.opengis.filter.capability.GeometryOperand;
+import org.geotoolkit.filter.capability.GeometryOperand;
 import org.geotoolkit.filter.capability.DefaultIdCapabilities;
 import org.geotoolkit.filter.capability.Operator;
 import org.geotoolkit.filter.capability.ScalarCapabilities;
