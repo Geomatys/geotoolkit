@@ -25,7 +25,7 @@ import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlElement;
 import jakarta.xml.bind.annotation.XmlType;
 import javax.xml.namespace.QName;
-import org.opengis.filter.capability.GeometryOperand;
+import org.geotoolkit.filter.capability.GeometryOperand;
 import org.geotoolkit.filter.capability.SpatialCapabilities;
 import org.geotoolkit.filter.capability.SpatialOperators;
 

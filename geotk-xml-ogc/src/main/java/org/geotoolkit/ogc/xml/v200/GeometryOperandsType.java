@@ -71,12 +71,12 @@ public class GeometryOperandsType {
     /**
      * build a new geometry Operands object with the specified array of GeometryOperand (from geoAPI)
      */
-    public GeometryOperandsType(org.opengis.filter.capability.GeometryOperand[] geometryOperands) {
+    public GeometryOperandsType(org.geotoolkit.filter.capability.GeometryOperand[] geometryOperands) {
         if (geometryOperands == null) {
-            geometryOperands = new org.opengis.filter.capability.GeometryOperand[0];
+            geometryOperands = new org.geotoolkit.filter.capability.GeometryOperand[0];
         }
         geometryOperand = new ArrayList<>();
-        for (org.opengis.filter.capability.GeometryOperand g: geometryOperands) {
+        for (org.geotoolkit.filter.capability.GeometryOperand g: geometryOperands) {
             geometryOperand.add(new GeometryOperand(new QName("http://www.opengis.net/gml/3.2", g.name())));
         }
     }
