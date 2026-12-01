@@ -16,7 +16,7 @@
  */
 package org.geotoolkit.display2d.painter;
 
-import org.opengis.style.Symbolizer;
+import org.geotoolkit.style.Symbolizer;
 
 /**
  * Resource symbolizers act on a resource as a whole, not on individual features.

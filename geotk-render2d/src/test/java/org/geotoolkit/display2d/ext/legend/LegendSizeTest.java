@@ -34,7 +34,7 @@ import org.geotoolkit.style.MutableStyleFactory;
 import org.geotoolkit.style.StyleConstants;
 import static org.junit.Assert.*;
 import org.junit.Test;
-import org.opengis.style.Symbolizer;
+import org.geotoolkit.style.Symbolizer;
 
 /**
  *

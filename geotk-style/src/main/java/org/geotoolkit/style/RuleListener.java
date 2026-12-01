@@ -26,7 +26,7 @@ import org.geotoolkit.internal.ReferenceQueueConsumer;
 import org.geotoolkit.util.collection.CollectionChangeEvent;
 import org.apache.sis.util.Disposable;
 
-import org.opengis.style.Symbolizer;
+import org.geotoolkit.style.Symbolizer;
 
 /**
  * Listener for Rule.

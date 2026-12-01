@@ -52,15 +52,15 @@ import org.opengis.filter.Expression;
 import org.opengis.filter.FilterFactory;
 import org.opengis.filter.Literal;
 import org.opengis.filter.ValueReference;
-import org.opengis.style.ContrastMethod;
-import org.opengis.style.LineSymbolizer;
-import org.opengis.style.Mark;
-import org.opengis.style.OverlapBehavior;
-import org.opengis.style.PointSymbolizer;
-import org.opengis.style.PolygonSymbolizer;
-import org.opengis.style.RasterSymbolizer;
-import org.opengis.style.SemanticType;
-import org.opengis.style.TextSymbolizer;
+import org.geotoolkit.style.ContrastMethod;
+import org.geotoolkit.style.LineSymbolizer;
+import org.geotoolkit.style.Mark;
+import org.geotoolkit.style.OverlapBehavior;
+import org.geotoolkit.style.PointSymbolizer;
+import org.geotoolkit.style.PolygonSymbolizer;
+import org.geotoolkit.style.RasterSymbolizer;
+import org.geotoolkit.style.SemanticType;
+import org.geotoolkit.style.TextSymbolizer;
 
 /**
  * Test class for style jaxb marshelling and unmarshelling.

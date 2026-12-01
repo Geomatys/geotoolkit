@@ -16,7 +16,7 @@
  */
 package org.geotoolkit.style.function;
 
-import org.opengis.annotation.XmlElement;
+import org.geotoolkit.annotation.XmlElement;
 
 
 /**

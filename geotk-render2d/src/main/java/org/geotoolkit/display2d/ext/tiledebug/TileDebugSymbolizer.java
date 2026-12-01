@@ -29,8 +29,8 @@ import org.apache.sis.measure.Units;
 import org.geotoolkit.display2d.GO2Utilities;
 import org.geotoolkit.se.xml.v110.SymbolizerType;
 import org.opengis.filter.Expression;
-import org.opengis.style.ExtensionSymbolizer;
-import org.opengis.style.StyleVisitor;
+import org.geotoolkit.style.ExtensionSymbolizer;
+import org.geotoolkit.style.StyleVisitor;
 
 /**
  * Display pyramid and mosaic tiles informations and boundaries.

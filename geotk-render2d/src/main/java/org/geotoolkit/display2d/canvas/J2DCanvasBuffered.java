@@ -45,7 +45,7 @@ import org.apache.sis.map.MapItem;
 import org.apache.sis.map.MapLayer;
 import org.geotoolkit.style.visitor.ListingColorVisitor;
 import org.opengis.referencing.crs.CoordinateReferenceSystem;
-import org.opengis.style.Style;
+import org.geotoolkit.style.Style;
 
 /**
  * Canvas based on a BufferedImage.

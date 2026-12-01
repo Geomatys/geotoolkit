@@ -25,9 +25,9 @@ import org.apache.sis.util.collection.Containers;
 
 
 import org.opengis.metadata.citation.OnlineResource;
-import org.opengis.style.ColorReplacement;
-import org.opengis.style.ExternalGraphic;
-import org.opengis.style.StyleVisitor;
+import org.geotoolkit.style.ColorReplacement;
+import org.geotoolkit.style.ExternalGraphic;
+import org.geotoolkit.style.StyleVisitor;
 
 /**
  * Immutable implementation of Types External graphic.

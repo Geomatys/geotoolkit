@@ -46,9 +46,9 @@ import org.geotoolkit.sld.xml.StyleXmlIO;
 import org.geotoolkit.style.function.ThreshholdsBelongTo;
 import org.opengis.filter.Expression;
 import org.opengis.filter.Literal;
-import org.opengis.style.ExtensionSymbolizer;
-import org.opengis.style.StyleVisitor;
-import org.opengis.style.Symbolizer;
+import org.geotoolkit.style.ExtensionSymbolizer;
+import org.geotoolkit.style.StyleVisitor;
+import org.geotoolkit.style.Symbolizer;
 
 /**
  *

@@ -28,7 +28,7 @@ import org.geotoolkit.style.visitor.ListingPropertyVisitor;
 import org.opengis.feature.FeatureType;
 import org.opengis.filter.FilterFactory;
 import org.opengis.filter.Expression;
-import org.opengis.style.*;
+import org.geotoolkit.style.*;
 import org.apache.sis.measure.Units;
 import javax.measure.quantity.Length;
 import javax.measure.Unit;

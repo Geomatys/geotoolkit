@@ -56,8 +56,8 @@ import org.opengis.feature.PropertyNotFoundException;
 import org.opengis.feature.PropertyType;
 import org.opengis.filter.Expression;
 import org.opengis.geometry.Envelope;
-import org.opengis.style.Rule;
-import org.opengis.style.Symbolizer;
+import org.geotoolkit.style.Rule;
+import org.geotoolkit.style.Symbolizer;
 
 /**
  * Abstract symbolizer renderer, stores graphics2d and often used object in

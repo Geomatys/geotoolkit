@@ -20,10 +20,10 @@ import org.geotoolkit.data.mapinfo.mif.geometry.MIFLineBuilder;
 import org.geotoolkit.style.DefaultDescription;
 import org.opengis.util.GenericName;
 import org.opengis.filter.Expression;
-import org.opengis.style.Description;
-import org.opengis.style.LineSymbolizer;
-import org.opengis.style.Stroke;
-import org.opengis.style.StyleVisitor;
+import org.geotoolkit.style.Description;
+import org.geotoolkit.style.LineSymbolizer;
+import org.geotoolkit.style.Stroke;
+import org.geotoolkit.style.StyleVisitor;
 
 import javax.measure.quantity.Length;
 import javax.measure.Unit;

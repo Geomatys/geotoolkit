@@ -21,7 +21,7 @@ import org.geotoolkit.data.mapinfo.mif.geometry.MIFLineBuilder;
 import org.geotoolkit.style.DefaultDescription;
 import org.opengis.util.GenericName;
 import org.opengis.filter.Expression;
-import org.opengis.style.*;
+import org.geotoolkit.style.*;
 
 import javax.measure.quantity.Length;
 import javax.measure.Unit;

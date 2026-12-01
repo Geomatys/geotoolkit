@@ -14,14 +14,14 @@ import static org.geotoolkit.style.StyleConstants.*;
 import static org.junit.Assert.*;
 import org.junit.Test;
 import org.opengis.filter.FilterFactory;
-import org.opengis.style.ExternalGraphic;
-import org.opengis.style.Graphic;
-import org.opengis.style.GraphicalSymbol;
-import org.opengis.style.PointSymbolizer;
+import org.geotoolkit.style.ExternalGraphic;
+import org.geotoolkit.style.Graphic;
+import org.geotoolkit.style.GraphicalSymbol;
+import org.geotoolkit.style.PointSymbolizer;
 import org.apache.sis.measure.Units;
 import org.geotoolkit.filter.FilterUtilities;
 import org.geotoolkit.style.DefaultStyleFactory;
-import org.opengis.style.Symbolizer;
+import org.geotoolkit.style.Symbolizer;
 
 /**
  *

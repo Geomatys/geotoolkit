@@ -20,9 +20,9 @@ import java.util.Collections;
 import java.util.Map;
 import javax.measure.Unit;
 import org.opengis.filter.Expression;
-import org.opengis.style.Description;
-import org.opengis.style.ExtensionSymbolizer;
-import org.opengis.style.StyleVisitor;
+import org.geotoolkit.style.Description;
+import org.geotoolkit.style.ExtensionSymbolizer;
+import org.geotoolkit.style.StyleVisitor;
 
 /**
  * Abstract implementation of Types extension symbolizer.

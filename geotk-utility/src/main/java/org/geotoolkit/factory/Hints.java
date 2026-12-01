@@ -142,7 +142,7 @@ public class Hints extends RenderingHints {
     public static final ClassKey FILTER_FACTORY = new ClassKey("org.opengis.filter.FilterFactory");
 
     /**
-     * The {@link org.opengis.style.StyleFactory} instance to use.
+     * The {@link org.geotoolkit.style.StyleFactory} instance to use.
      *
      * @see FactoryFinder#getStyleFactory(Hints)
      *
@@ -150,7 +150,7 @@ public class Hints extends RenderingHints {
      *
      * @since 3.00
      */
-    public static final ClassKey STYLE_FACTORY = new ClassKey("org.opengis.style.StyleFactory");
+    public static final ClassKey STYLE_FACTORY = new ClassKey("org.geotoolkit.style.StyleFactory");
 
     /**
      * When adding features in a datastore, it is not always necessary to have

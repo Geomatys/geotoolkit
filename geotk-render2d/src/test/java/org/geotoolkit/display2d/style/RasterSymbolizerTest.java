@@ -91,9 +91,9 @@ import org.opengis.filter.FilterFactory;
 import org.opengis.referencing.crs.CoordinateReferenceSystem;
 import org.apache.sis.coverage.grid.PixelInCell;
 import org.opengis.referencing.operation.TransformException;
-import org.opengis.style.ColorMap;
-import org.opengis.style.RasterSymbolizer;
-import org.opengis.style.Symbolizer;
+import org.geotoolkit.style.ColorMap;
+import org.geotoolkit.style.RasterSymbolizer;
+import org.geotoolkit.style.Symbolizer;
 import org.opengis.util.FactoryException;
 
 /**

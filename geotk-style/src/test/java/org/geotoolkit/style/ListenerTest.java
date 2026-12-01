@@ -30,8 +30,8 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 import org.opengis.filter.Filter;
 import org.opengis.filter.FilterFactory;
-import org.opengis.style.SemanticType;
-import org.opengis.style.Symbolizer;
+import org.geotoolkit.style.SemanticType;
+import org.geotoolkit.style.Symbolizer;
 import org.opengis.util.GenericName;
 
 /**

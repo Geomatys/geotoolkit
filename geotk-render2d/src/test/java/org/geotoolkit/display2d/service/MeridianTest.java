@@ -60,11 +60,11 @@ import org.opengis.feature.FeatureType;
 import org.opengis.filter.FilterFactory;
 import org.opengis.geometry.Envelope;
 import org.apache.sis.coverage.grid.PixelInCell;
-import org.opengis.style.Graphic;
-import org.opengis.style.GraphicalSymbol;
-import org.opengis.style.PointSymbolizer;
-import org.opengis.style.PolygonSymbolizer;
-import org.opengis.style.RasterSymbolizer;
+import org.geotoolkit.style.Graphic;
+import org.geotoolkit.style.GraphicalSymbol;
+import org.geotoolkit.style.PointSymbolizer;
+import org.geotoolkit.style.PolygonSymbolizer;
+import org.geotoolkit.style.RasterSymbolizer;
 
 /**
  * Test renderer support for datas crossing a wrap around axis.

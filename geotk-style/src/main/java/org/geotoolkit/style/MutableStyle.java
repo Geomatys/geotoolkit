@@ -20,9 +20,9 @@ import java.beans.PropertyChangeListener;
 import java.util.List;
 
 import org.geotoolkit.sld.MutableLayerStyle;
-import org.opengis.style.Description;
-import org.opengis.style.Style;
-import org.opengis.style.Symbolizer;
+import org.geotoolkit.style.Description;
+import org.geotoolkit.style.Style;
+import org.geotoolkit.style.Symbolizer;
 
 /**
  * Mutable interface of geoAPI Style.

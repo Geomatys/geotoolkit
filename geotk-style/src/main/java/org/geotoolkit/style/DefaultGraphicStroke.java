@@ -20,11 +20,11 @@ import java.util.List;
 import java.util.Objects;
 
 import org.opengis.filter.Expression;
-import org.opengis.style.AnchorPoint;
-import org.opengis.style.Displacement;
-import org.opengis.style.GraphicStroke;
-import org.opengis.style.GraphicalSymbol;
-import org.opengis.style.StyleVisitor;
+import org.geotoolkit.style.AnchorPoint;
+import org.geotoolkit.style.Displacement;
+import org.geotoolkit.style.GraphicStroke;
+import org.geotoolkit.style.GraphicalSymbol;
+import org.geotoolkit.style.StyleVisitor;
 
 import static org.geotoolkit.style.StyleConstants.*;
 

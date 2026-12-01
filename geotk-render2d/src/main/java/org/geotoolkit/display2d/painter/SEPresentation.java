@@ -21,7 +21,7 @@ import org.apache.sis.map.Presentation;
 import org.apache.sis.map.MapLayer;
 import org.apache.sis.storage.Resource;
 import org.opengis.feature.Feature;
-import org.opengis.style.Symbolizer;
+import org.geotoolkit.style.Symbolizer;
 
 /**
  * A presentation build with a standard Symbology Encoding Symbolizer.

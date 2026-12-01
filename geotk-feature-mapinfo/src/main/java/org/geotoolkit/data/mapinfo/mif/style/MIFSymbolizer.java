@@ -16,7 +16,7 @@
  */
 package org.geotoolkit.data.mapinfo.mif.style;
 
-import org.opengis.style.Symbolizer;
+import org.geotoolkit.style.Symbolizer;
 
 import java.io.Serializable;
 

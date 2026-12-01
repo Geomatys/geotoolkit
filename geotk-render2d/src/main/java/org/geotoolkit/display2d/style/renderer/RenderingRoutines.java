@@ -76,9 +76,9 @@ import org.opengis.geometry.Envelope;
 import org.opengis.metadata.extent.GeographicBoundingBox;
 import org.opengis.referencing.crs.CoordinateReferenceSystem;
 import org.opengis.referencing.operation.TransformException;
-import org.opengis.style.FeatureTypeStyle;
-import org.opengis.style.Rule;
-import org.opengis.style.Symbolizer;
+import org.geotoolkit.style.FeatureTypeStyle;
+import org.geotoolkit.style.Rule;
+import org.geotoolkit.style.Symbolizer;
 import org.opengis.util.FactoryException;
 
 /**

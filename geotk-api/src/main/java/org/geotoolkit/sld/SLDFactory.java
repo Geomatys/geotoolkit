@@ -26,7 +26,7 @@ import org.opengis.feature.Feature;
 import org.opengis.util.GenericName;
 import org.opengis.filter.Filter;
 import org.opengis.metadata.citation.OnlineResource;
-import org.opengis.style.Style;
+import org.geotoolkit.style.Style;
 
 
 /**

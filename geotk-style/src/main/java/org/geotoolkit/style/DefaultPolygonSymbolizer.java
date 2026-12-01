@@ -21,12 +21,12 @@ import javax.measure.Unit;
 import org.apache.sis.util.Classes;
 
 import org.opengis.filter.Expression;
-import org.opengis.style.Description;
-import org.opengis.style.Displacement;
-import org.opengis.style.Fill;
-import org.opengis.style.PolygonSymbolizer;
-import org.opengis.style.Stroke;
-import org.opengis.style.StyleVisitor;
+import org.geotoolkit.style.Description;
+import org.geotoolkit.style.Displacement;
+import org.geotoolkit.style.Fill;
+import org.geotoolkit.style.PolygonSymbolizer;
+import org.geotoolkit.style.Stroke;
+import org.geotoolkit.style.StyleVisitor;
 
 import static org.geotoolkit.style.StyleConstants.*;
 

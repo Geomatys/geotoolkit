@@ -78,8 +78,8 @@ import org.opengis.feature.FeatureType;
 import org.opengis.geometry.Envelope;
 import org.opengis.referencing.NoSuchAuthorityCodeException;
 import org.opengis.referencing.operation.TransformException;
-import org.opengis.style.GraphicalSymbol;
-import org.opengis.style.PointSymbolizer;
+import org.geotoolkit.style.GraphicalSymbol;
+import org.geotoolkit.style.PointSymbolizer;
 import org.opengis.util.FactoryException;
 
 import static org.junit.Assert.*;

@@ -27,8 +27,8 @@ import java.awt.image.BufferedImage;
 import org.geotoolkit.display2d.GO2Utilities;
 import static org.geotoolkit.style.StyleConstants.*;
 import org.opengis.filter.Expression;
-import org.opengis.style.GraphicFill;
-import org.opengis.style.Stroke;
+import org.geotoolkit.style.GraphicFill;
+import org.geotoolkit.style.Stroke;
 
 /**
  * The cached simple stroke work for strokes that have

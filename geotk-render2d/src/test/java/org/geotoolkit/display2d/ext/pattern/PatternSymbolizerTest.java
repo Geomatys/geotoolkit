@@ -35,7 +35,7 @@ import org.geotoolkit.style.function.ThreshholdsBelongTo;
 import org.junit.Test;
 import org.opengis.filter.Expression;
 import org.opengis.filter.FilterFactory;
-import org.opengis.style.Symbolizer;
+import org.geotoolkit.style.Symbolizer;
 
 /**
  *

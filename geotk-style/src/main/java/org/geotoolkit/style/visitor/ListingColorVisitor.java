@@ -22,19 +22,19 @@ import java.util.HashSet;
 import java.util.Set;
 import org.opengis.filter.Expression;
 import org.opengis.filter.Literal;
-import org.opengis.style.ExtensionSymbolizer;
-import org.opengis.style.ExternalGraphic;
-import org.opengis.style.FeatureTypeStyle;
-import org.opengis.style.Fill;
-import org.opengis.style.Graphic;
-import org.opengis.style.LineSymbolizer;
-import org.opengis.style.PointSymbolizer;
-import org.opengis.style.PolygonSymbolizer;
-import org.opengis.style.RasterSymbolizer;
-import org.opengis.style.Rule;
-import org.opengis.style.Stroke;
-import org.opengis.style.Style;
-import org.opengis.style.TextSymbolizer;
+import org.geotoolkit.style.ExtensionSymbolizer;
+import org.geotoolkit.style.ExternalGraphic;
+import org.geotoolkit.style.FeatureTypeStyle;
+import org.geotoolkit.style.Fill;
+import org.geotoolkit.style.Graphic;
+import org.geotoolkit.style.LineSymbolizer;
+import org.geotoolkit.style.PointSymbolizer;
+import org.geotoolkit.style.PolygonSymbolizer;
+import org.geotoolkit.style.RasterSymbolizer;
+import org.geotoolkit.style.Rule;
+import org.geotoolkit.style.Stroke;
+import org.geotoolkit.style.Style;
+import org.geotoolkit.style.TextSymbolizer;
 
 /**
  * Style visitor that returns a set of all colors used by this style.

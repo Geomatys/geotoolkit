@@ -21,10 +21,10 @@ import org.apache.sis.util.Classes;
 import javax.measure.Unit;
 
 import org.opengis.filter.Expression;
-import org.opengis.style.Description;
-import org.opengis.style.LineSymbolizer;
-import org.opengis.style.Stroke;
-import org.opengis.style.StyleVisitor;
+import org.geotoolkit.style.Description;
+import org.geotoolkit.style.LineSymbolizer;
+import org.geotoolkit.style.Stroke;
+import org.geotoolkit.style.StyleVisitor;
 
 import static org.geotoolkit.style.StyleConstants.*;
 

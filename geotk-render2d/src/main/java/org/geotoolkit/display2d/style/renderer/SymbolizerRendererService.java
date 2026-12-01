@@ -21,7 +21,7 @@ import java.awt.geom.Rectangle2D;
 import org.geotoolkit.display2d.canvas.RenderingContext2D;
 import org.geotoolkit.display2d.style.CachedSymbolizer;
 import org.apache.sis.map.MapLayer;
-import org.opengis.style.Symbolizer;
+import org.geotoolkit.style.Symbolizer;
 
 /**
  * A symbolizer renderer service is capable to paint a given symbolizer on a java2d

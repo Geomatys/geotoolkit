@@ -29,8 +29,8 @@ import javax.imageio.ImageIO;
 import javax.swing.Icon;
 import org.geotoolkit.renderer.style.DynamicSymbolFactoryFinder;
 import org.opengis.metadata.citation.OnlineResource;
-import org.opengis.style.ColorReplacement;
-import org.opengis.style.ExternalGraphic;
+import org.geotoolkit.style.ColorReplacement;
+import org.geotoolkit.style.ExternalGraphic;
 import org.geotoolkit.nio.IOUtilities;
 import org.opengis.filter.Expression;
 

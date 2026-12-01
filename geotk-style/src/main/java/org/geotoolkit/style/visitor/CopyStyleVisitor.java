@@ -22,10 +22,10 @@ import org.geotoolkit.style.MutableFeatureTypeStyle;
 import org.geotoolkit.style.MutableRule;
 import org.geotoolkit.style.MutableStyle;
 import org.geotoolkit.style.MutableStyleFactory;
-import org.opengis.style.FeatureTypeStyle;
-import org.opengis.style.Rule;
-import org.opengis.style.Style;
-import org.opengis.style.Symbolizer;
+import org.geotoolkit.style.FeatureTypeStyle;
+import org.geotoolkit.style.Rule;
+import org.geotoolkit.style.Style;
+import org.geotoolkit.style.Symbolizer;
 
 /**
  * Make a copy of a style object.

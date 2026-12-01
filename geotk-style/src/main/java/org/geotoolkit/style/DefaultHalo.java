@@ -17,9 +17,9 @@
 package org.geotoolkit.style;
 
 import org.opengis.filter.Expression;
-import org.opengis.style.Fill;
-import org.opengis.style.Halo;
-import org.opengis.style.StyleVisitor;
+import org.geotoolkit.style.Fill;
+import org.geotoolkit.style.Halo;
+import org.geotoolkit.style.StyleVisitor;
 
 import static org.geotoolkit.style.StyleConstants.*;
 

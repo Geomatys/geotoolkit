@@ -11,7 +11,7 @@ import org.junit.Test;
 import org.opengis.feature.Feature;
 import org.opengis.filter.Expression;
 import org.opengis.filter.FilterFactory;
-import org.opengis.style.Stroke;
+import org.geotoolkit.style.Stroke;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;

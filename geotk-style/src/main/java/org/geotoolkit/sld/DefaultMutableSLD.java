@@ -29,7 +29,7 @@ import org.apache.sis.measure.NumberRange;
 import org.geotoolkit.util.collection.NotifiedCheckedList;
 import org.apache.sis.util.Classes;
 
-import org.opengis.style.Description;
+import org.geotoolkit.style.Description;
 
 import static org.apache.sis.util.ArgumentChecks.*;
 import org.geotoolkit.util.StringUtilities;

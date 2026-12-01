@@ -26,12 +26,12 @@ import org.geotoolkit.display2d.GO2Utilities;
 import org.geotoolkit.display2d.canvas.RenderingContext2D;
 import org.geotoolkit.display2d.style.renderer.SymbolizerRendererService;
 import org.opengis.filter.Expression;
-import org.opengis.style.Fill;
-import org.opengis.style.Halo;
-import org.opengis.style.LabelPlacement;
-import org.opengis.style.LinePlacement;
-import org.opengis.style.PointPlacement;
-import org.opengis.style.TextSymbolizer;
+import org.geotoolkit.style.Fill;
+import org.geotoolkit.style.Halo;
+import org.geotoolkit.style.LabelPlacement;
+import org.geotoolkit.style.LinePlacement;
+import org.geotoolkit.style.PointPlacement;
+import org.geotoolkit.style.TextSymbolizer;
 
 /**
  * Cached text symbolizer.
@@ -53,7 +53,7 @@ public class CachedTextSymbolizer extends CachedSymbolizer<TextSymbolizer>{
             final SymbolizerRendererService<TextSymbolizer,? extends CachedSymbolizer<TextSymbolizer>> renderer){
         super(symbolizer,renderer);
 
-        final org.opengis.style.Font font = styleElement.getFont();
+        final org.geotoolkit.style.Font font = styleElement.getFont();
         cachedFont = CachedFont.cache(font);
 
         final Fill fill = styleElement.getFill();

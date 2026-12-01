@@ -28,10 +28,10 @@ import java.util.List;
 import org.geotoolkit.display.shape.TransformedShape;
 import org.geotoolkit.display2d.GO2Utilities;
 import org.opengis.filter.Expression;
-import org.opengis.style.ExternalGraphic;
-import org.opengis.style.Graphic;
-import org.opengis.style.GraphicalSymbol;
-import org.opengis.style.Mark;
+import org.geotoolkit.style.ExternalGraphic;
+import org.geotoolkit.style.Graphic;
+import org.geotoolkit.style.GraphicalSymbol;
+import org.geotoolkit.style.Mark;
 
 /**
  * Cached graphic.

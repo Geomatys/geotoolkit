@@ -21,8 +21,8 @@ import org.geotoolkit.se.xml.v110.SymbolizerType;
 import org.geotoolkit.sld.xml.StyleXmlIO;
 import org.geotoolkit.style.visitor.ListingPropertyVisitor;
 import org.opengis.filter.Expression;
-import org.opengis.style.ExtensionSymbolizer;
-import org.opengis.style.StyleVisitor;
+import org.geotoolkit.style.ExtensionSymbolizer;
+import org.geotoolkit.style.StyleVisitor;
 import org.apache.sis.measure.Units;
 
 import javax.measure.quantity.Length;
