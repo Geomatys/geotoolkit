@@ -39,7 +39,7 @@ import org.geotoolkit.sld.SLDVisitor;
 import org.geotoolkit.sld.Source;
 import org.geotoolkit.sld.StyledLayerDescriptor;
 import org.geotoolkit.sld.UserLayer;
-import org.opengis.style.Style;
+import org.geotoolkit.style.Style;
 
 /**
  * Abstract implementation of SLDVisitor that simply walks the data structure.

@@ -35,7 +35,7 @@ import org.geotoolkit.sld.SLDLibrary;
 import org.geotoolkit.sld.SLDVisitor;
 import org.geotoolkit.sld.StyledLayerDescriptor;
 import org.geotoolkit.sld.UserLayer;
-import org.opengis.style.Style;
+import org.geotoolkit.style.Style;
 
 /**
  * Transform a GT SLD in a jaxb SLD v1.1.0 object

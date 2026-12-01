@@ -32,8 +32,8 @@ import org.geotoolkit.renderer.style.DynamicSymbolFactoryFinder;
 import org.geotoolkit.renderer.style.MarkFactory;
 import org.opengis.filter.Expression;
 import org.opengis.metadata.citation.OnlineResource;
-import org.opengis.style.ExternalMark;
-import org.opengis.style.Mark;
+import org.geotoolkit.style.ExternalMark;
+import org.geotoolkit.style.Mark;
 
 /**
  * Cached Mark.

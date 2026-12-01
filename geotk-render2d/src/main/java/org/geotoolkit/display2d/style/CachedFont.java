@@ -20,7 +20,7 @@ import java.util.List;
 import org.geotoolkit.display2d.GO2Utilities;
 import static org.geotoolkit.style.StyleConstants.*;
 import org.opengis.filter.Expression;
-import org.opengis.style.Font;
+import org.geotoolkit.style.Font;
 
 /**
  *

@@ -19,7 +19,7 @@ package org.geotoolkit.display2d.style;
 
 import org.geotoolkit.display2d.canvas.RenderingContext2D;
 import org.geotoolkit.display2d.style.renderer.SymbolizerRendererService;
-import org.opengis.style.Symbolizer;
+import org.geotoolkit.style.Symbolizer;
 
 /**
  * This is a general interface for cached symbolizers.<br>

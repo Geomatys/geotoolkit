@@ -22,10 +22,10 @@ import org.geotoolkit.display2d.GO2Utilities;
 import org.geotoolkit.display2d.canvas.RenderingContext2D;
 import org.geotoolkit.display2d.style.renderer.SymbolizerRendererService;
 import org.opengis.filter.Expression;
-import org.opengis.style.LineSymbolizer;
-import org.opengis.style.PolygonSymbolizer;
-import org.opengis.style.RasterSymbolizer;
-import org.opengis.style.Symbolizer;
+import org.geotoolkit.style.LineSymbolizer;
+import org.geotoolkit.style.PolygonSymbolizer;
+import org.geotoolkit.style.RasterSymbolizer;
+import org.geotoolkit.style.Symbolizer;
 
 /**
  *

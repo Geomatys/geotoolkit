@@ -25,7 +25,7 @@ import org.apache.sis.storage.FeatureSet;
 import org.apache.sis.storage.Resource;
 import org.geotoolkit.display2d.style.CachedSymbolizer;
 import org.opengis.feature.FeatureType;
-import org.opengis.style.Symbolizer;
+import org.geotoolkit.style.Symbolizer;
 
 /**
  * Abstract symbolizer renderer service, will redirect most call on using

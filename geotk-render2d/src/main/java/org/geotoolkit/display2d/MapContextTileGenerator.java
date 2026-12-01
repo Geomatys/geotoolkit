@@ -76,15 +76,15 @@ import org.opengis.filter.Expression;
 import org.opengis.geometry.Envelope;
 import org.opengis.referencing.crs.CoordinateReferenceSystem;
 import org.opengis.referencing.operation.TransformException;
-import org.opengis.style.Displacement;
-import org.opengis.style.FeatureTypeStyle;
-import org.opengis.style.Fill;
-import org.opengis.style.PolygonSymbolizer;
-import org.opengis.style.RasterSymbolizer;
-import org.opengis.style.Rule;
-import org.opengis.style.Stroke;
-import org.opengis.style.Style;
-import org.opengis.style.Symbolizer;
+import org.geotoolkit.style.Displacement;
+import org.geotoolkit.style.FeatureTypeStyle;
+import org.geotoolkit.style.Fill;
+import org.geotoolkit.style.PolygonSymbolizer;
+import org.geotoolkit.style.RasterSymbolizer;
+import org.geotoolkit.style.Rule;
+import org.geotoolkit.style.Stroke;
+import org.geotoolkit.style.Style;
+import org.geotoolkit.style.Symbolizer;
 
 /**
  *

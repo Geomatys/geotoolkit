@@ -20,7 +20,7 @@ import java.awt.Composite;
 import java.awt.Paint;
 import java.awt.RenderingHints;
 import org.geotoolkit.display2d.GO2Utilities;
-import org.opengis.style.Halo;
+import org.geotoolkit.style.Halo;
 
 /**
  * @author Johann Sorel (Geomatys)

@@ -58,7 +58,7 @@ import org.geotoolkit.sld.xml.StyleXmlIO;
 import org.geotoolkit.sld.xml.v110.UserStyle;
 import org.geotoolkit.style.MutableStyle;
 import org.opengis.geometry.Envelope;
-import org.opengis.style.Style;
+import org.geotoolkit.style.Style;
 import org.opengis.util.FactoryException;
 import org.w3._2005.atom.EntryType;
 import org.w3._2005.atom.FeedType;

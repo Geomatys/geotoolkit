@@ -16,7 +16,7 @@
  */
 package org.geotoolkit.display2d.style;
 
-import org.opengis.style.LabelPlacement;
+import org.geotoolkit.style.LabelPlacement;
 
 /**
  * Superclass for CachedPointPlacement and CachedLinePlacement.

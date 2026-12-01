@@ -26,7 +26,7 @@ import org.geotoolkit.internal.ReferenceQueueConsumer;
 import org.geotoolkit.util.collection.CollectionChangeEvent;
 import org.apache.sis.util.Disposable;
 
-import org.opengis.style.SemanticType;
+import org.geotoolkit.style.SemanticType;
 import org.opengis.util.GenericName;
 
 /**

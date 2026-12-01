@@ -16,9 +16,9 @@
  */
 package org.geotoolkit.style;
 
-import org.opengis.style.ContrastEnhancement;
-import org.opengis.style.SelectedChannelType;
-import org.opengis.style.StyleVisitor;
+import org.geotoolkit.style.ContrastEnhancement;
+import org.geotoolkit.style.SelectedChannelType;
+import org.geotoolkit.style.StyleVisitor;
 
 import static org.geotoolkit.style.StyleConstants.*;
 import static org.apache.sis.util.ArgumentChecks.*;

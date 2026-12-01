@@ -30,10 +30,10 @@ import org.apache.sis.util.Classes;
 
 import org.opengis.filter.Filter;
 import org.opengis.metadata.citation.OnlineResource;
-import org.opengis.style.Description;
-import org.opengis.style.GraphicLegend;
-import org.opengis.style.StyleVisitor;
-import org.opengis.style.Symbolizer;
+import org.geotoolkit.style.Description;
+import org.geotoolkit.style.GraphicLegend;
+import org.geotoolkit.style.StyleVisitor;
+import org.geotoolkit.style.Symbolizer;
 
 import static org.apache.sis.util.ArgumentChecks.*;
 import org.geotoolkit.util.StringUtilities;

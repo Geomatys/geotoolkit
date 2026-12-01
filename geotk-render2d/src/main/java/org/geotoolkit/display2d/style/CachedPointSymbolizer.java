@@ -21,7 +21,7 @@ import java.awt.image.BufferedImage;
 import org.geotoolkit.display2d.canvas.RenderingContext2D;
 import org.geotoolkit.display2d.style.renderer.SymbolizerRendererService;
 import org.geotoolkit.util.collection.UnSynchronizedCache;
-import org.opengis.style.PointSymbolizer;
+import org.geotoolkit.style.PointSymbolizer;
 
 /**
  * Cached point symbolizer.

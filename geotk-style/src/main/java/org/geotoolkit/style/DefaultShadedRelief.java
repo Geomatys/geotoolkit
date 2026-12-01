@@ -17,8 +17,8 @@
 package org.geotoolkit.style;
 
 import org.opengis.filter.Expression;
-import org.opengis.style.ShadedRelief;
-import org.opengis.style.StyleVisitor;
+import org.geotoolkit.style.ShadedRelief;
+import org.geotoolkit.style.StyleVisitor;
 
 import static org.geotoolkit.style.StyleConstants.*;
 

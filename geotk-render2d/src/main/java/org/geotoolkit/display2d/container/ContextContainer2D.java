@@ -30,16 +30,16 @@ import org.geotoolkit.style.MutableFeatureTypeStyle;
 import org.geotoolkit.style.MutableStyle;
 import org.geotoolkit.style.StyleConstants;
 import org.opengis.filter.Expression;
-import org.opengis.style.AnchorPoint;
-import org.opengis.style.Displacement;
-import org.opengis.style.Fill;
-import org.opengis.style.Graphic;
-import org.opengis.style.GraphicalSymbol;
-import org.opengis.style.Mark;
-import org.opengis.style.SemanticType;
-import org.opengis.style.Stroke;
-import org.opengis.style.Style;
-import org.opengis.style.Symbolizer;
+import org.geotoolkit.style.AnchorPoint;
+import org.geotoolkit.style.Displacement;
+import org.geotoolkit.style.Fill;
+import org.geotoolkit.style.Graphic;
+import org.geotoolkit.style.GraphicalSymbol;
+import org.geotoolkit.style.Mark;
+import org.geotoolkit.style.SemanticType;
+import org.geotoolkit.style.Stroke;
+import org.geotoolkit.style.Style;
+import org.geotoolkit.style.Symbolizer;
 
 /**
  * This is the general use case of a renderer, this renderer is made to work

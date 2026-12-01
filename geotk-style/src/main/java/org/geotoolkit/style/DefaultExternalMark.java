@@ -20,8 +20,8 @@ import java.util.Objects;
 import javax.swing.Icon;
 import org.geotoolkit.util.Utilities;
 import org.opengis.metadata.citation.OnlineResource;
-import org.opengis.style.ExternalMark;
-import org.opengis.style.StyleVisitor;
+import org.geotoolkit.style.ExternalMark;
+import org.geotoolkit.style.StyleVisitor;
 
 /**
  * Immutable implementation of Types External mark.

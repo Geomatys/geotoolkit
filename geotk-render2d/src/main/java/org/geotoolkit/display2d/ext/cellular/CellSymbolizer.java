@@ -52,9 +52,9 @@ import org.opengis.feature.FeatureType;
 import org.opengis.feature.PropertyType;
 import org.opengis.filter.Expression;
 import org.opengis.referencing.crs.CoordinateReferenceSystem;
-import org.opengis.style.ExtensionSymbolizer;
-import org.opengis.style.Rule;
-import org.opengis.style.StyleVisitor;
+import org.geotoolkit.style.ExtensionSymbolizer;
+import org.geotoolkit.style.Rule;
+import org.geotoolkit.style.StyleVisitor;
 import org.opengis.util.FactoryException;
 
 /**

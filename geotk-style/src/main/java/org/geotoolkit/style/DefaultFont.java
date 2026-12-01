@@ -20,8 +20,8 @@ import java.util.List;
 
 
 import org.opengis.filter.Expression;
-import org.opengis.style.Font;
-import org.opengis.style.StyleVisitor;
+import org.geotoolkit.style.Font;
+import org.geotoolkit.style.StyleVisitor;
 
 import static org.geotoolkit.style.StyleConstants.*;
 

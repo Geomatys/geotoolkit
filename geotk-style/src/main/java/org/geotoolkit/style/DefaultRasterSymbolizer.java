@@ -21,15 +21,15 @@ import org.apache.sis.util.Classes;
 import javax.measure.Unit;
 
 import org.opengis.filter.Expression;
-import org.opengis.style.ChannelSelection;
-import org.opengis.style.ColorMap;
-import org.opengis.style.ContrastEnhancement;
-import org.opengis.style.Description;
-import org.opengis.style.OverlapBehavior;
-import org.opengis.style.RasterSymbolizer;
-import org.opengis.style.ShadedRelief;
-import org.opengis.style.StyleVisitor;
-import org.opengis.style.Symbolizer;
+import org.geotoolkit.style.ChannelSelection;
+import org.geotoolkit.style.ColorMap;
+import org.geotoolkit.style.ContrastEnhancement;
+import org.geotoolkit.style.Description;
+import org.geotoolkit.style.OverlapBehavior;
+import org.geotoolkit.style.RasterSymbolizer;
+import org.geotoolkit.style.ShadedRelief;
+import org.geotoolkit.style.StyleVisitor;
+import org.geotoolkit.style.Symbolizer;
 
 import static org.geotoolkit.style.StyleConstants.*;
 

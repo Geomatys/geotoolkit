@@ -21,8 +21,8 @@ import java.util.List;
 
 import org.opengis.filter.ResourceId;
 import org.opengis.metadata.citation.OnlineResource;
-import org.opengis.style.Description;
-import org.opengis.style.FeatureTypeStyle;
+import org.geotoolkit.style.Description;
+import org.geotoolkit.style.FeatureTypeStyle;
 
 /**
  * Mutable interface of geoAPI FeatureTypeStyle.

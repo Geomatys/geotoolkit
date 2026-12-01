@@ -34,12 +34,12 @@ import static org.geotoolkit.style.StyleConstants.*;
 import static org.junit.Assert.*;
 import org.junit.Test;
 import org.opengis.filter.FilterFactory;
-import org.opengis.style.Fill;
-import org.opengis.style.Graphic;
-import org.opengis.style.GraphicalSymbol;
-import org.opengis.style.Mark;
-import org.opengis.style.PointSymbolizer;
-import org.opengis.style.Stroke;
+import org.geotoolkit.style.Fill;
+import org.geotoolkit.style.Graphic;
+import org.geotoolkit.style.GraphicalSymbol;
+import org.geotoolkit.style.Mark;
+import org.geotoolkit.style.PointSymbolizer;
+import org.geotoolkit.style.Stroke;
 import org.opengis.util.FactoryException;
 
 /**

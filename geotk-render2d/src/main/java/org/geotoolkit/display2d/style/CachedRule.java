@@ -25,8 +25,8 @@ import org.geotoolkit.filter.visitor.ListingPropertyVisitor;
 import org.opengis.feature.Feature;
 import org.opengis.feature.FeatureType;
 import org.opengis.filter.Filter;
-import org.opengis.style.Rule;
-import org.opengis.style.Symbolizer;
+import org.geotoolkit.style.Rule;
+import org.geotoolkit.style.Symbolizer;
 
 /**
  * A cached rule is a container for cachedSymbolizer. those objects act as

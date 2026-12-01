@@ -53,8 +53,8 @@ import org.apache.sis.util.ObjectConverters;
 import org.apache.sis.measure.NumberRange;
 import org.apache.sis.measure.Range;
 import org.opengis.filter.Expression;
-import org.opengis.style.ColorMap;
-import org.opengis.style.RasterSymbolizer;
+import org.geotoolkit.style.ColorMap;
+import org.geotoolkit.style.RasterSymbolizer;
 import org.apache.sis.util.UnconvertibleObjectException;
 import org.apache.sis.util.logging.Logging;
 

@@ -18,7 +18,7 @@
 package org.geotoolkit.sld;
 
 import java.util.List;
-import org.opengis.style.Style;
+import org.geotoolkit.style.Style;
 
 
 /**

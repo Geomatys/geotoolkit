@@ -16,7 +16,7 @@
  */
 package org.geotoolkit.sld;
 
-import org.opengis.style.Description;
+import org.geotoolkit.style.Description;
 
 
 /**

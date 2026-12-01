@@ -18,8 +18,8 @@ package org.geotoolkit.style;
 
 import java.util.Objects;
 import org.opengis.filter.Expression;
-import org.opengis.style.ColorMap;
-import org.opengis.style.StyleVisitor;
+import org.geotoolkit.style.ColorMap;
+import org.geotoolkit.style.StyleVisitor;
 
 
 /**

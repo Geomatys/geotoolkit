@@ -17,10 +17,10 @@
 package org.geotoolkit.style;
 
 import org.opengis.filter.Expression;
-import org.opengis.style.AnchorPoint;
-import org.opengis.style.Displacement;
-import org.opengis.style.PointPlacement;
-import org.opengis.style.StyleVisitor;
+import org.geotoolkit.style.AnchorPoint;
+import org.geotoolkit.style.Displacement;
+import org.geotoolkit.style.PointPlacement;
+import org.geotoolkit.style.StyleVisitor;
 
 import static org.geotoolkit.style.StyleConstants.*;
 

@@ -33,7 +33,7 @@ import org.geotoolkit.sld.SLDLibrary;
 import org.geotoolkit.sld.SLDVisitor;
 import org.geotoolkit.sld.StyledLayerDescriptor;
 import org.geotoolkit.sld.UserLayer;
-import org.opengis.style.Style;
+import org.geotoolkit.style.Style;
 import org.opengis.util.GenericName;
 
 /**

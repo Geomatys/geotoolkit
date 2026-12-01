@@ -30,7 +30,7 @@ import org.geotoolkit.display2d.canvas.RenderingContext2D;
 import org.geotoolkit.display2d.style.CachedTextSymbolizer;
 import org.apache.sis.map.MapLayer;
 import org.opengis.filter.Expression;
-import org.opengis.style.TextSymbolizer;
+import org.geotoolkit.style.TextSymbolizer;
 
 /**
  * @author Johann Sorel (Geomatys)

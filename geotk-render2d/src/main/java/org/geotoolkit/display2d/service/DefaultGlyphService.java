@@ -30,12 +30,12 @@ import org.geotoolkit.display2d.style.CachedSymbolizer;
 import org.geotoolkit.display2d.style.renderer.SymbolizerRendererService;
 import org.apache.sis.map.MapLayer;
 import static org.apache.sis.util.ArgumentChecks.*;
-import org.opengis.style.FeatureTypeStyle;
-import org.opengis.style.Fill;
-import org.opengis.style.Rule;
-import org.opengis.style.Stroke;
-import org.opengis.style.Style;
-import org.opengis.style.Symbolizer;
+import org.geotoolkit.style.FeatureTypeStyle;
+import org.geotoolkit.style.Fill;
+import org.geotoolkit.style.Rule;
+import org.geotoolkit.style.Stroke;
+import org.geotoolkit.style.Style;
+import org.geotoolkit.style.Symbolizer;
 import org.apache.sis.measure.Units;
 
 /**

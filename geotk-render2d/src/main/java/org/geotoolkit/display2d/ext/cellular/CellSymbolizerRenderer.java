@@ -75,8 +75,8 @@ import org.opengis.referencing.crs.CoordinateReferenceSystem;
 import org.apache.sis.coverage.grid.PixelInCell;
 import org.opengis.referencing.operation.MathTransform;
 import org.opengis.referencing.operation.TransformException;
-import org.opengis.style.Rule;
-import org.opengis.style.Symbolizer;
+import org.geotoolkit.style.Rule;
+import org.geotoolkit.style.Symbolizer;
 
 /**
  * TODO : For features, compute statistics only if input symbolizer needs

@@ -41,7 +41,7 @@ import org.geotoolkit.map.MapBuilder;
 import org.apache.sis.map.MapLayer;
 import org.geotoolkit.storage.memory.InMemoryFeatureSet;
 import org.opengis.feature.FeatureType;
-import org.opengis.style.PointSymbolizer;
+import org.geotoolkit.style.PointSymbolizer;
 
 /**
  *

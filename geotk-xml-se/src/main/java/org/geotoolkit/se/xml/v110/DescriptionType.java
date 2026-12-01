@@ -24,8 +24,8 @@ import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 import org.apache.sis.xml.bind.gco.InternationalStringAdapter;
 import org.geotoolkit.se.xml.DirectStringAdapter;
 import org.apache.sis.util.SimpleInternationalString;
-import org.opengis.style.Description;
-import org.opengis.style.StyleVisitor;
+import org.geotoolkit.style.Description;
+import org.geotoolkit.style.StyleVisitor;
 import org.opengis.util.InternationalString;
 
 
