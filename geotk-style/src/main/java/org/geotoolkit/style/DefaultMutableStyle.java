@@ -30,10 +30,10 @@ import org.geotoolkit.util.collection.CollectionChangeEvent;
 import org.geotoolkit.util.collection.NotifiedCheckedList;
 import org.apache.sis.util.Classes;
 
-import org.opengis.style.Description;
-import org.opengis.style.SemanticType;
-import org.opengis.style.StyleVisitor;
-import org.opengis.style.Symbolizer;
+import org.geotoolkit.style.Description;
+import org.geotoolkit.style.SemanticType;
+import org.geotoolkit.style.StyleVisitor;
+import org.geotoolkit.style.Symbolizer;
 import org.opengis.util.GenericName;
 
 import static org.apache.sis.util.ArgumentChecks.*;

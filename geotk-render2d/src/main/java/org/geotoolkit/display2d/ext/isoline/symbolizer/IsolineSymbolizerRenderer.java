@@ -40,10 +40,10 @@ import org.geotoolkit.storage.memory.InMemoryGridCoverageResource;
 import org.geotoolkit.style.MutableStyle;
 import org.geotoolkit.style.function.Jenks;
 import org.opengis.parameter.ParameterValueGroup;
-import org.opengis.style.ColorMap;
-import org.opengis.style.LineSymbolizer;
-import org.opengis.style.RasterSymbolizer;
-import org.opengis.style.TextSymbolizer;
+import org.geotoolkit.style.ColorMap;
+import org.geotoolkit.style.LineSymbolizer;
+import org.geotoolkit.style.RasterSymbolizer;
+import org.geotoolkit.style.TextSymbolizer;
 
 /**
  * @author Quentin Boileau (Geomatys)

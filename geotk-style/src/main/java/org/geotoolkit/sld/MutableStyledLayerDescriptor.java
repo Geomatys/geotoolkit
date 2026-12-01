@@ -17,7 +17,7 @@
 package org.geotoolkit.sld;
 
 import java.util.List;
-import org.opengis.style.Description;
+import org.geotoolkit.style.Description;
 import org.geotoolkit.util.Cloneable;
 
 

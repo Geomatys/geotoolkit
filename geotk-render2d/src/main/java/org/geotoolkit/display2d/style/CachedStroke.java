@@ -17,8 +17,8 @@
 package org.geotoolkit.display2d.style;
 
 
-import org.opengis.style.GraphicStroke;
-import org.opengis.style.Stroke;
+import org.geotoolkit.style.GraphicStroke;
+import org.geotoolkit.style.Stroke;
 
 
 /**

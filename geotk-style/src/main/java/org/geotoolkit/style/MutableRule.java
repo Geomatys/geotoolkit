@@ -22,10 +22,10 @@ import java.util.List;
 
 import org.opengis.filter.Filter;
 import org.opengis.metadata.citation.OnlineResource;
-import org.opengis.style.Description;
-import org.opengis.style.GraphicLegend;
-import org.opengis.style.Rule;
-import org.opengis.style.Symbolizer;
+import org.geotoolkit.style.Description;
+import org.geotoolkit.style.GraphicLegend;
+import org.geotoolkit.style.Rule;
+import org.geotoolkit.style.Symbolizer;
 
 /**
  * Mutable interface of geoAPI Rule.

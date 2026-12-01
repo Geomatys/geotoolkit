@@ -43,10 +43,10 @@ import org.geotoolkit.display2d.ext.BackgroundTemplate;
 import org.geotoolkit.display2d.ext.BackgroundUtilities;
 import org.geotoolkit.display2d.service.DefaultGlyphService;
 import org.geotoolkit.map.MapBuilder;
-import org.opengis.style.Description;
-import org.opengis.style.FeatureTypeStyle;
-import org.opengis.style.Rule;
-import org.opengis.style.Style;
+import org.geotoolkit.style.Description;
+import org.geotoolkit.style.FeatureTypeStyle;
+import org.geotoolkit.style.Rule;
+import org.geotoolkit.style.Style;
 import org.opengis.util.GenericName;
 import org.opengis.util.InternationalString;
 

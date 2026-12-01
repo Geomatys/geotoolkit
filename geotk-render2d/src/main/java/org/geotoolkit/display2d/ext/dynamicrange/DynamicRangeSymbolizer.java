@@ -31,8 +31,8 @@ import jakarta.xml.bind.annotation.XmlType;
 
 import org.opengis.feature.FeatureType;
 import org.opengis.filter.Expression;
-import org.opengis.style.ExtensionSymbolizer;
-import org.opengis.style.StyleVisitor;
+import org.geotoolkit.style.ExtensionSymbolizer;
+import org.geotoolkit.style.StyleVisitor;
 
 import org.apache.sis.feature.builder.FeatureTypeBuilder;
 import org.apache.sis.measure.Units;

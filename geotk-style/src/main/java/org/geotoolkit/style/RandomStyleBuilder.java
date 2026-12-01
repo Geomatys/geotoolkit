@@ -41,7 +41,7 @@ import org.opengis.feature.PropertyType;
 import org.opengis.filter.Expression;
 import org.opengis.filter.FilterFactory;
 import org.opengis.filter.Literal;
-import org.opengis.style.*;
+import org.geotoolkit.style.*;
 
 /**
  * Random style builder. This is a convini class if you dont need special styles.

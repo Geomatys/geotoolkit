@@ -18,7 +18,7 @@ package org.geotoolkit.display2d.style;
 
 import org.geotoolkit.display2d.GO2Utilities;
 import org.opengis.filter.Expression;
-import org.opengis.style.LinePlacement;
+import org.geotoolkit.style.LinePlacement;
 
 /**
  * Cached line placement.

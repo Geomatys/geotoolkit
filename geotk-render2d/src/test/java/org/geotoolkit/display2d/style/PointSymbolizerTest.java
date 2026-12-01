@@ -49,9 +49,9 @@ import org.opengis.feature.Feature;
 import org.opengis.feature.FeatureType;
 import org.opengis.filter.Expression;
 import org.opengis.filter.FilterFactory;
-import org.opengis.style.Graphic;
-import org.opengis.style.GraphicalSymbol;
-import org.opengis.style.PointSymbolizer;
+import org.geotoolkit.style.Graphic;
+import org.geotoolkit.style.GraphicalSymbol;
+import org.geotoolkit.style.PointSymbolizer;
 
 import static org.junit.Assert.*;
 

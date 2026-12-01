@@ -19,9 +19,9 @@ package org.geotoolkit.style;
 import java.util.Arrays;
 import java.util.Objects;
 import org.geotoolkit.util.StringUtilities;
-import org.opengis.style.ChannelSelection;
-import org.opengis.style.SelectedChannelType;
-import org.opengis.style.StyleVisitor;
+import org.geotoolkit.style.ChannelSelection;
+import org.geotoolkit.style.SelectedChannelType;
+import org.geotoolkit.style.StyleVisitor;
 
 import static org.apache.sis.util.ArgumentChecks.*;
 

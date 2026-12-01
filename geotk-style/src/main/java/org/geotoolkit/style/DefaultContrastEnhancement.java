@@ -18,9 +18,9 @@ package org.geotoolkit.style;
 
 import java.util.Objects;
 import org.opengis.filter.Expression;
-import org.opengis.style.ContrastEnhancement;
-import org.opengis.style.ContrastMethod;
-import org.opengis.style.StyleVisitor;
+import org.geotoolkit.style.ContrastEnhancement;
+import org.geotoolkit.style.ContrastMethod;
+import org.geotoolkit.style.StyleVisitor;
 
 import static org.geotoolkit.style.StyleConstants.*;
 

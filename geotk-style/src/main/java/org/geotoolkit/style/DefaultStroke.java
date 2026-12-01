@@ -20,10 +20,10 @@ import java.util.Arrays;
 import java.util.Objects;
 
 import org.opengis.filter.Expression;
-import org.opengis.style.GraphicFill;
-import org.opengis.style.GraphicStroke;
-import org.opengis.style.Stroke;
-import org.opengis.style.StyleVisitor;
+import org.geotoolkit.style.GraphicFill;
+import org.geotoolkit.style.GraphicStroke;
+import org.geotoolkit.style.Stroke;
+import org.geotoolkit.style.StyleVisitor;
 
 import static org.geotoolkit.style.StyleConstants.*;
 

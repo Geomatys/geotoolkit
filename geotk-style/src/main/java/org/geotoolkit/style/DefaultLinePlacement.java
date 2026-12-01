@@ -17,8 +17,8 @@
 package org.geotoolkit.style;
 
 import org.opengis.filter.Expression;
-import org.opengis.style.LinePlacement;
-import org.opengis.style.StyleVisitor;
+import org.geotoolkit.style.LinePlacement;
+import org.geotoolkit.style.StyleVisitor;
 
 import static org.geotoolkit.style.StyleConstants.*;
 

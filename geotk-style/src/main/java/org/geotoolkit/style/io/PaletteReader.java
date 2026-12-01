@@ -37,7 +37,7 @@ import org.geotoolkit.style.function.Mode;
 import org.geotoolkit.style.function.ThreshholdsBelongTo;
 import org.opengis.filter.FilterFactory;
 import org.opengis.filter.Expression;
-import org.opengis.style.ColorMap;
+import org.geotoolkit.style.ColorMap;
 
 /**
  * Palette reader based on pattern.

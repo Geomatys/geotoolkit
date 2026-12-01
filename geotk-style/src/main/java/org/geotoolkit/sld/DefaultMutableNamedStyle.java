@@ -25,7 +25,7 @@ import javax.swing.event.EventListenerList;
 import org.geotoolkit.style.StyleConstants;
 import org.geotoolkit.style.StyleListener;
 
-import org.opengis.style.Description;
+import org.geotoolkit.style.Description;
 
 import static org.apache.sis.util.ArgumentChecks.*;
 

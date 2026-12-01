@@ -24,7 +24,7 @@ import org.geotoolkit.display2d.GO2Utilities;
 import org.geotoolkit.display2d.canvas.RenderingContext2D;
 import org.geotoolkit.display2d.style.CachedLineSymbolizer;
 import org.apache.sis.map.MapLayer;
-import org.opengis.style.LineSymbolizer;
+import org.geotoolkit.style.LineSymbolizer;
 
 /**
  * @author Johann Sorel (Geomatys)

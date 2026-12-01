@@ -19,11 +19,11 @@ package org.geotoolkit.style;
 import java.util.Objects;
 
 import org.opengis.filter.Expression;
-import org.opengis.style.ExternalMark;
-import org.opengis.style.Fill;
-import org.opengis.style.Mark;
-import org.opengis.style.Stroke;
-import org.opengis.style.StyleVisitor;
+import org.geotoolkit.style.ExternalMark;
+import org.geotoolkit.style.Fill;
+import org.geotoolkit.style.Mark;
+import org.geotoolkit.style.Stroke;
+import org.geotoolkit.style.StyleVisitor;
 
 import static org.geotoolkit.style.StyleConstants.*;
 

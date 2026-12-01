@@ -120,12 +120,12 @@ import org.opengis.metadata.content.CoverageDescription;
 import org.opengis.referencing.crs.CoordinateReferenceSystem;
 import org.opengis.referencing.cs.CoordinateSystemAxis;
 import org.opengis.referencing.operation.TransformException;
-import org.opengis.style.ChannelSelection;
-import org.opengis.style.ColorMap;
-import org.opengis.style.ContrastEnhancement;
-import org.opengis.style.ContrastMethod;
-import org.opengis.style.RasterSymbolizer;
-import org.opengis.style.SelectedChannelType;
+import org.geotoolkit.style.ChannelSelection;
+import org.geotoolkit.style.ColorMap;
+import org.geotoolkit.style.ContrastEnhancement;
+import org.geotoolkit.style.ContrastMethod;
+import org.geotoolkit.style.RasterSymbolizer;
+import org.geotoolkit.style.SelectedChannelType;
 import org.opengis.util.FactoryException;
 import org.opengis.util.InternationalString;
 import org.opengis.util.LocalName;
@@ -203,7 +203,7 @@ public class RasterSymbolizerRenderer extends AbstractCoverageSymbolizerRenderer
      * @throws TransformException if problem during apply shaded relief style.
      * @throws PortrayalException if problem during apply contrast enhancement style.
      * @throws java.io.IOException if problem during style application
-     * @see #applyContrastEnhancement(java.awt.image.RenderedImage, org.opengis.style.RasterSymbolizer)
+     * @see #applyContrastEnhancement(java.awt.image.RenderedImage, org.geotoolkit.style.RasterSymbolizer)
      */
     public static GridCoverage2D applyStyle(GridCoverageResource ref, GridCoverage coverage,
             final RasterSymbolizer styleElement)

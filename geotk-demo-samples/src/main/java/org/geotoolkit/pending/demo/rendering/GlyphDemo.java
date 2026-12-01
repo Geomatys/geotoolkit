@@ -12,7 +12,7 @@ import org.geotoolkit.pending.demo.Demos;
 import org.geotoolkit.style.DefaultStyleFactory;
 import org.geotoolkit.style.MutableStyleFactory;
 import org.geotoolkit.style.StyleConstants;
-import org.opengis.style.Style;
+import org.geotoolkit.style.Style;
 
 
 public class GlyphDemo {

@@ -17,7 +17,7 @@
 package org.geotoolkit.style.function;
 
 import java.util.List;
-import org.opengis.annotation.XmlElement;
+import org.geotoolkit.annotation.XmlElement;
 import org.opengis.filter.Expression;
 import org.opengis.filter.Literal;
 

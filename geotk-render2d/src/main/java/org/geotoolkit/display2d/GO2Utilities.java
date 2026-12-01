@@ -131,7 +131,7 @@ import org.apache.sis.coverage.grid.PixelInCell;
 import org.apache.sis.geometry.wrapper.jts.JTS;
 import org.opengis.referencing.operation.MathTransform;
 import org.opengis.referencing.operation.TransformException;
-import org.opengis.style.*;
+import org.geotoolkit.style.*;
 import org.opengis.util.GenericName;
 
 /**

@@ -27,8 +27,8 @@ import org.geotoolkit.style.function.Interpolate;
 import org.geotoolkit.style.function.InterpolationPoint;
 import org.geotoolkit.style.function.Jenks;
 import org.opengis.filter.Expression;
-import org.opengis.style.ColorMap;
-import org.opengis.style.RasterSymbolizer;
+import org.geotoolkit.style.ColorMap;
+import org.geotoolkit.style.RasterSymbolizer;
 
 import java.awt.*;
 import java.util.*;

@@ -19,8 +19,8 @@ package org.geotoolkit.data.mapinfo.mif.style;
 import org.locationtech.jts.geom.Coordinate;
 import java.util.Collections;
 import org.opengis.util.GenericName;
-import org.opengis.style.Description;
-import org.opengis.style.StyleVisitor;
+import org.geotoolkit.style.Description;
+import org.geotoolkit.style.StyleVisitor;
 
 import javax.measure.quantity.Length;
 import javax.measure.Unit;

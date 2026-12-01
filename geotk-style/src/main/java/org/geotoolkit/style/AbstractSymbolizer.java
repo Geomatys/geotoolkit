@@ -19,8 +19,8 @@ package org.geotoolkit.style;
 
 import javax.measure.Unit;
 
-import org.opengis.style.Description;
-import org.opengis.style.Symbolizer;
+import org.geotoolkit.style.Description;
+import org.geotoolkit.style.Symbolizer;
 
 import static org.geotoolkit.style.StyleConstants.*;
 import org.opengis.filter.Expression;

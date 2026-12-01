@@ -54,9 +54,9 @@ import org.opengis.feature.FeatureType;
 import org.opengis.filter.Expression;
 import org.opengis.filter.FilterFactory;
 import org.opengis.referencing.crs.CoordinateReferenceSystem;
-import org.opengis.style.Fill;
-import org.opengis.style.PolygonSymbolizer;
-import org.opengis.style.Stroke;
+import org.geotoolkit.style.Fill;
+import org.geotoolkit.style.PolygonSymbolizer;
+import org.geotoolkit.style.Stroke;
 
 /**
  *

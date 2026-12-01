@@ -21,13 +21,13 @@ import org.apache.sis.util.Classes;
 import javax.measure.Unit;
 
 import org.opengis.filter.Expression;
-import org.opengis.style.Description;
-import org.opengis.style.Fill;
-import org.opengis.style.Font;
-import org.opengis.style.Halo;
-import org.opengis.style.LabelPlacement;
-import org.opengis.style.StyleVisitor;
-import org.opengis.style.TextSymbolizer;
+import org.geotoolkit.style.Description;
+import org.geotoolkit.style.Fill;
+import org.geotoolkit.style.Font;
+import org.geotoolkit.style.Halo;
+import org.geotoolkit.style.LabelPlacement;
+import org.geotoolkit.style.StyleVisitor;
+import org.geotoolkit.style.TextSymbolizer;
 
 import static org.geotoolkit.style.StyleConstants.*;
 import static org.apache.sis.util.ArgumentChecks.*;

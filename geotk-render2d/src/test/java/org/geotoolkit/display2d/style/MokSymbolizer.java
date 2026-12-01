@@ -24,8 +24,8 @@ import org.geotoolkit.style.DefaultDescription;
 import org.apache.sis.measure.Units;
 import org.apache.sis.util.SimpleInternationalString;
 import org.opengis.filter.Expression;
-import org.opengis.style.ExtensionSymbolizer;
-import org.opengis.style.StyleVisitor;
+import org.geotoolkit.style.ExtensionSymbolizer;
+import org.geotoolkit.style.StyleVisitor;
 
 /**
  * Test that symbolizer renderer are properly called and only once.

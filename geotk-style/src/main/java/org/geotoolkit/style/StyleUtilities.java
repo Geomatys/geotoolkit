@@ -38,7 +38,7 @@ import org.geotoolkit.sld.LayerStyle;
 import org.geotoolkit.sld.NamedLayer;
 import org.geotoolkit.sld.StyledLayerDescriptor;
 import org.geotoolkit.sld.UserLayer;
-import org.opengis.style.*;
+import org.geotoolkit.style.*;
 
 /**
  * Convenient methods to transform a style in tree.
@@ -269,7 +269,7 @@ public final class StyleUtilities extends Static {
                     }
                 }
             } else if (sldLayer instanceof UserLayer ul) {
-                for (org.opengis.style.Style ls : ul.styles()) {
+                for (org.geotoolkit.style.Style ls : ul.styles()) {
                     if (ls instanceof MutableStyle ms) {
                         styles.add(ms);
                     }

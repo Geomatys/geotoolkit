@@ -18,7 +18,7 @@
 package org.geotoolkit.sld;
 
 import org.geotoolkit.sld.SLDVisitor;
-import org.opengis.style.Description;
+import org.geotoolkit.style.Description;
 
 
 /**

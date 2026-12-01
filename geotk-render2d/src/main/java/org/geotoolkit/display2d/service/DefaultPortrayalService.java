@@ -125,11 +125,11 @@ import org.opengis.filter.Filter;
 import org.opengis.geometry.Envelope;
 import org.opengis.referencing.crs.CoordinateReferenceSystem;
 import org.opengis.referencing.operation.TransformException;
-import org.opengis.style.FeatureTypeStyle;
-import org.opengis.style.Rule;
-import org.opengis.style.Style;
-import org.opengis.style.Symbolizer;
-import org.opengis.style.portrayal.PortrayalService;
+import org.geotoolkit.style.FeatureTypeStyle;
+import org.geotoolkit.style.Rule;
+import org.geotoolkit.style.Style;
+import org.geotoolkit.style.Symbolizer;
+import org.geotoolkit.style.portrayal.PortrayalService;
 import org.opengis.util.FactoryException;
 
 /**

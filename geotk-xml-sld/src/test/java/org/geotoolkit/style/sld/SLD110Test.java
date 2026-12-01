@@ -49,7 +49,7 @@ import org.geotoolkit.sld.NamedStyle;
 import org.geotoolkit.sld.RemoteOWS;
 import org.geotoolkit.sld.UserLayer;
 import org.opengis.filter.FilterFactory;
-import org.opengis.style.TextSymbolizer;
+import org.geotoolkit.style.TextSymbolizer;
 import org.opengis.util.FactoryException;
 
 /**

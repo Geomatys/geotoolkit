@@ -69,10 +69,10 @@ import org.opengis.feature.PropertyType;
 import org.opengis.filter.Filter;
 import org.opengis.filter.FilterFactory;
 import org.opengis.filter.Expression;
-import org.opengis.style.FeatureTypeStyle;
-import org.opengis.style.Rule;
-import org.opengis.style.SemanticType;
-import org.opengis.style.Symbolizer;
+import org.geotoolkit.style.FeatureTypeStyle;
+import org.geotoolkit.style.Rule;
+import org.geotoolkit.style.SemanticType;
+import org.geotoolkit.style.Symbolizer;
 
 // Optional-dependencies (TODO: make library-independent)
 import org.locationtech.jts.geom.Geometry;
@@ -82,7 +82,7 @@ import org.locationtech.jts.geom.MultiPoint;
 import org.locationtech.jts.geom.MultiPolygon;
 import org.locationtech.jts.geom.Point;
 import org.locationtech.jts.geom.Polygon;
-import org.opengis.style.Style;
+import org.geotoolkit.style.Style;
 
 
 /**

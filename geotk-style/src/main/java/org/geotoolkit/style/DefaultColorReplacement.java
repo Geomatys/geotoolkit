@@ -17,8 +17,8 @@
 package org.geotoolkit.style;
 
 import org.opengis.filter.Expression;
-import org.opengis.style.ColorReplacement;
-import org.opengis.style.StyleVisitor;
+import org.geotoolkit.style.ColorReplacement;
+import org.geotoolkit.style.StyleVisitor;
 
 import static org.apache.sis.util.ArgumentChecks.*;
 

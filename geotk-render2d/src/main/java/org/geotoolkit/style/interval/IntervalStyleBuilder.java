@@ -57,18 +57,18 @@ import org.opengis.filter.Expression;
 import org.opengis.filter.Literal;
 import org.opengis.filter.LogicalOperatorName;
 import org.opengis.filter.ValueReference;
-import org.opengis.style.FeatureTypeStyle;
-import org.opengis.style.Fill;
-import org.opengis.style.Graphic;
-import org.opengis.style.GraphicalSymbol;
-import org.opengis.style.LineSymbolizer;
-import org.opengis.style.Mark;
-import org.opengis.style.PointSymbolizer;
-import org.opengis.style.PolygonSymbolizer;
-import org.opengis.style.Rule;
-import org.opengis.style.Stroke;
-import org.opengis.style.Style;
-import org.opengis.style.Symbolizer;
+import org.geotoolkit.style.FeatureTypeStyle;
+import org.geotoolkit.style.Fill;
+import org.geotoolkit.style.Graphic;
+import org.geotoolkit.style.GraphicalSymbol;
+import org.geotoolkit.style.LineSymbolizer;
+import org.geotoolkit.style.Mark;
+import org.geotoolkit.style.PointSymbolizer;
+import org.geotoolkit.style.PolygonSymbolizer;
+import org.geotoolkit.style.Rule;
+import org.geotoolkit.style.Stroke;
+import org.geotoolkit.style.Style;
+import org.geotoolkit.style.Symbolizer;
 
 /**
  *

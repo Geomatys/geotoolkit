@@ -70,7 +70,7 @@ import org.apache.sis.images.ImageBuilder;
 import org.opengis.referencing.operation.MathTransform;
 import org.opengis.referencing.operation.NoninvertibleTransformException;
 import org.opengis.referencing.operation.TransformException;
-import org.opengis.style.Symbolizer;
+import org.geotoolkit.style.Symbolizer;
 import org.opengis.util.FactoryException;
 
 

@@ -19,10 +19,10 @@ package org.geotoolkit.data.mapinfo.mif.style;
 import org.geotoolkit.data.mapinfo.mif.geometry.MIFPointBuilder;
 import org.geotoolkit.style.DefaultDescription;
 import org.opengis.util.GenericName;
-import org.opengis.style.Description;
-import org.opengis.style.Graphic;
-import org.opengis.style.PointSymbolizer;
-import org.opengis.style.StyleVisitor;
+import org.geotoolkit.style.Description;
+import org.geotoolkit.style.Graphic;
+import org.geotoolkit.style.PointSymbolizer;
+import org.geotoolkit.style.StyleVisitor;
 
 import javax.measure.quantity.Length;
 import javax.measure.Unit;
