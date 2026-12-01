@@ -18,7 +18,7 @@
 package org.geotoolkit.style;
 
 import javax.swing.Icon;
-import org.opengis.annotation.XmlElement;
+import org.geotoolkit.annotation.XmlElement;
 import org.opengis.metadata.citation.OnlineResource;
 
 

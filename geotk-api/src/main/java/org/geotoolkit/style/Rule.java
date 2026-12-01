@@ -19,7 +19,7 @@ package org.geotoolkit.style;
 
 import java.util.List;
 import org.opengis.filter.Filter;
-import org.opengis.annotation.XmlElement;
+import org.geotoolkit.annotation.XmlElement;
 
 import org.opengis.metadata.citation.OnlineResource;
 

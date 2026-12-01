@@ -19,7 +19,7 @@ package org.geotoolkit.style;
 
 import java.util.List;
 
-import org.opengis.annotation.XmlElement;
+import org.geotoolkit.annotation.XmlElement;
 
 /**
  * A UserStyle is at the same semantic level as a NamedStyle used in the context of a WMS.

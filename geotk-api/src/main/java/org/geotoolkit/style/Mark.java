@@ -18,7 +18,7 @@
 package org.geotoolkit.style;
 
 import org.opengis.filter.Expression;
-import org.opengis.annotation.XmlElement;
+import org.geotoolkit.annotation.XmlElement;
 
 
 /**

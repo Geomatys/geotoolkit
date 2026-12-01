@@ -22,7 +22,7 @@ import javax.measure.quantity.Length;
 import org.opengis.feature.Feature;
 import org.opengis.filter.Expression;
 import org.opengis.filter.ValueReference;
-import org.opengis.annotation.XmlElement;
+import org.geotoolkit.annotation.XmlElement;
 
 
 /**
