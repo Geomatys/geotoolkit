@@ -15,13 +15,14 @@
  */
 package org.geotoolkit.dggs.a5.internal.traversal;
 
+import org.apache.sis.maths.Vector2D;
+
 import java.util.Arrays;
 import org.geotoolkit.dggs.a5.internal.coverings.SlotRuns;
 import org.geotoolkit.dggs.a5.internal.lattice.Orientation;
 import org.geotoolkit.dggs.a5.internal.lattice.Triple;
 import org.geotoolkit.dggs.a5.internal.lattice.lsystem.CurveNode;
 import org.geotoolkit.dggs.a5.internal.lattice.lsystem.LSystem.CurveNodeResult;
-import org.geotoolkit.dggs.a5.internal.math.Vec2;
 import org.geotoolkit.dggs.a5.internal.utils.IntList;
 import static org.geotoolkit.dggs.a5.internal.core.Serialization.FIRST_CURVE_RESOLUTION;
 import static org.geotoolkit.dggs.a5.internal.core.Serialization.SLOT_COUNTS;
@@ -66,11 +67,11 @@ public final class CurveDescent {
         /**
          * @param originId origin (face) id
          * @param resolution resolution of the cell
-         * @param center Face [x, y] of the cell center, in its face's frame (reused, do not keep)
+         * @param center Face [x, y] of the cell center, in its face's frame
          * @param slot first slot of the cell (unsigned 64 bits)
          * @return {@link #OUTSIDE}, {@link #INSIDE} or {@link #SPLIT}
          */
-        int classify(int originId, int resolution, double[] center, long slot);
+        int classify(int originId, int resolution, Vector2D.Double center, long slot);
     }
 
     /**
@@ -90,7 +91,6 @@ public final class CurveDescent {
         /** Triples [x, y, z] by level (curveChild out params). */
         int[][] triples;
         CurveNode[] nodes;
-        double[] center;
     }
 
     private CurveDescent() {
@@ -137,7 +137,6 @@ public final class CurveDescent {
         d.runs = runs;
         d.triples = new int[targetLevel + 1][];
         d.nodes = new CurveNode[targetLevel + 1];
-        d.center = Vec2.create();
         for (int level = 0; level <= targetLevel; level++) {
             d.triples[level] = new int[3];
             d.nodes[level] = new CurveNode(0, 0, 0, 0);
@@ -167,8 +166,8 @@ public final class CurveDescent {
     private static void descend(Descent d, int level, int flavor, long slot) {
         final int resolution = level + FIRST_CURVE_RESOLUTION - 1;
         final int[] t = d.triples[level];
-        getPentagonCenter(level, d.quintant, new Triple(t[0], t[1], t[2]), flavor, d.center);
-        final int kind = d.classify.classify(d.originId, resolution, d.center, slot);
+        final Vector2D.Double center = getPentagonCenter(level, d.quintant, new Triple(t[0], t[1], t[2]), flavor);
+        final int kind = d.classify.classify(d.originId, resolution, center, slot);
         if (kind == INSIDE) {
             appendSlotRun(d.runs, slot, slot + SLOT_COUNTS[resolution]);
             return;

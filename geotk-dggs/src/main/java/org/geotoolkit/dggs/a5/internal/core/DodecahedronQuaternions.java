@@ -15,6 +15,9 @@
  */
 package org.geotoolkit.dggs.a5.internal.core;
 
+import org.apache.sis.maths.Quaternion;
+import org.apache.sis.maths.Vector2D;
+
 /**
  * Quaternions rotating the north pole to each of the twelve dodecahedron face centers.
  *
@@ -68,46 +71,45 @@ public final class DodecahedronQuaternions {
     // 1-5: First pentagon ring
     // 6-10: Second pentagon ring
     // 11: South pole
-    private static final double[][] faceCenters = {
-        {0, 0}, // Doesn't actually matter as rotation is 0
+    private static final Vector2D.Double[] faceCenters = {
+        new Vector2D.Double(0, 0), // Doesn't actually matter as rotation is 0
 
         // First ring: five vertices, CCW, multiplied by sinAlpha
-        {sinAlpha, 0}, // [cos0, sin0]
-        {B, A}, // [cos72, sin72]
-        {-D, F}, // [-cos36, sin36]
-        {-D, -F}, // [-cos36, -sin36]
-        {B, -A}, // [cos72, -sin72]
+        new Vector2D.Double(sinAlpha, 0), // [cos0, sin0]
+        new Vector2D.Double(B, A), // [cos72, sin72]
+        new Vector2D.Double(-D, F), // [-cos36, sin36]
+        new Vector2D.Double(-D, -F), // [-cos36, -sin36]
+        new Vector2D.Double(B, -A), // [cos72, -sin72]
 
         // Second ring: the same five vertices but negated (180deg rotation), multiplied by cosAlpha
-        {-cosAlpha, 0}, // [-cos0, -sin0]
-        {-E, -G}, // [-cos72, -sin72]
-        {C, -A}, // [cos36, -sin36]
-        {C, A}, // [cos36, sin36]
-        {-E, G}, // [-cos72, sin72]
+        new Vector2D.Double(-cosAlpha, 0), // [-cos0, -sin0]
+        new Vector2D.Double(-E, -G), // [-cos72, -sin72]
+        new Vector2D.Double(C, -A), // [cos36, -sin36]
+        new Vector2D.Double(C, A), // [cos36, sin36]
+        new Vector2D.Double(-E, G), // [-cos72, sin72]
 
-        {0, 0}
+        new Vector2D.Double(0, 0)
     };
 
     /**
-     * Quaternions [x, y, z, w] for each origin, indexed by origin id (0 to 11).
-     * Shared constant: callers must not modify the arrays.
+     * Quaternions for each origin, indexed by origin id (0 to 11).
+     * Shared constant: callers must not modify the quaternions.
      */
-    public static final double[][] quaternions;
+    public static final Quaternion[] quaternions;
     static {
         // Obtain by cross product with the z-axis
-        final double[][] axes = new double[faceCenters.length][];
+        final Vector2D.Double[] axes = new Vector2D.Double[faceCenters.length];
         for (int i = 0; i < faceCenters.length; i++) {
-            final double x = faceCenters[i][0], y = faceCenters[i][1];
-            axes[i] = new double[]{-y, x};
+            axes[i] = new Vector2D.Double(-faceCenters[i].y, faceCenters[i].x);
         }
 
         // Quaternions are obtained from axis of rotation & angle of rotation
-        quaternions = new double[axes.length][];
+        quaternions = new Quaternion[axes.length];
         for (int i = 0; i < axes.length; i++) {
-            final double[] axis = axes[i];
-            if (i == 0) quaternions[i] = new double[]{0, 0, 0, 1};
-            else if (i == 11) quaternions[i] = new double[]{0, -1, 0, 0}; // TODO better to use 1, 0, 0, 0?
-            else quaternions[i] = new double[]{axis[0], axis[1], 0, i < 6 ? cosAlpha : sinAlpha};
+            final Vector2D.Double axis = axes[i];
+            if (i == 0) quaternions[i] = new Quaternion(0, 0, 0, 1);
+            else if (i == 11) quaternions[i] = new Quaternion(0, -1, 0, 0); // TODO better to use 1, 0, 0, 0?
+            else quaternions[i] = new Quaternion(axis.x, axis.y, 0, i < 6 ? cosAlpha : sinAlpha);
         }
     }
 }

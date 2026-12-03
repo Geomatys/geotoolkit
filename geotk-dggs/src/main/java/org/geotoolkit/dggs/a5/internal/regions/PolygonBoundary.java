@@ -19,6 +19,10 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import org.apache.sis.geometries.spherical.SphericalPolygon;
+import org.apache.sis.maths.Vector;
+import org.apache.sis.maths.Vector2D;
+import org.apache.sis.maths.Vector3D;
 import org.geotoolkit.dggs.a5.internal.geometry.PreparedPolygon;
 import org.geotoolkit.dggs.a5.internal.traversal.TripleCells.TripleCellVisitor;
 import org.geotoolkit.dggs.a5.internal.utils.IntList;
@@ -26,8 +30,6 @@ import org.geotoolkit.dggs.a5.internal.utils.LongList;
 import static org.geotoolkit.dggs.a5.internal.core.Cell.cellToSpherical;
 import static org.geotoolkit.dggs.a5.internal.core.CoordinateTransforms.toCartesian;
 import static org.geotoolkit.dggs.a5.internal.geometry.PreparedPolygon.pointInPreparedPolygon;
-import static org.geotoolkit.dggs.a5.internal.geometry.SphericalPolygon.ringWindingSign;
-import static org.geotoolkit.dggs.a5.internal.geometry.SphericalPolygon.sphericalTriangleArea;
 import static org.geotoolkit.dggs.a5.internal.traversal.Line.tracePath;
 import static org.geotoolkit.dggs.a5.internal.traversal.TripleCells.tripleCellKey;
 
@@ -37,8 +39,8 @@ import static org.geotoolkit.dggs.a5.internal.traversal.TripleCells.tripleCellKe
  * cells next to it without a full point-in-polygon test.
  *
  * <p>Port of upstream {@code regions/polygon-boundary.ts}. TS {@code LonLat[][]} rings are
- * {@code double[][][]} ([ring][vertex][lon, lat] in degrees), {@code Cartesian} vectors are
- * {@code double[3]}. The TS {@code SegmentMap} ({@code Map<bigint, number[]>}) is a
+ * {@code Vector2D.Double[][]} ([ring][vertex] of [lon, lat] in degrees), {@code Cartesian} vectors are
+ * {@code Vector3D.Double}. The TS {@code SegmentMap} ({@code Map<bigint, number[]>}) is a
  * {@code HashMap<Long, IntList>}, flat triple arrays ({@code number[]}) are {@link IntList}.
  * Stateless, thread-safe.</p>
  *
@@ -56,7 +58,7 @@ public final class PolygonBoundary {
      * @param normals segment great-circle normals (Cartesian)
      * @param signs side of the interior (1 or -1)
      */
-    public record Segments(double[][] starts, double[][] ends, double[][] normals, int[] signs) {
+    public record Segments(Vector3D.Double[] starts, Vector3D.Double[] ends, Vector<?>[] normals, int[] signs) {
     }
 
     /**
@@ -81,7 +83,7 @@ public final class PolygonBoundary {
      * @param segments the ring segments
      * @param prep the prepared polygon
      */
-    public record Boundary(long[] cells, HashSet<Long> set, byte[] inside, double[][] centers,
+    public record Boundary(long[] cells, HashSet<Long> set, byte[] inside, Vector3D.Double[] centers,
             HashMap<Long, IntList> segmentMap, Segments segments, PreparedPolygon prep) {
     }
 
@@ -118,7 +120,7 @@ public final class PolygonBoundary {
      * @param resolution target resolution
      * @return the sampled boundary
      */
-    public static SampledBoundary sampleBoundary(double[][][] rings, int resolution) {
+    public static SampledBoundary sampleBoundary(Vector2D.Double[][] rings, int resolution) {
         final LongList cells = new LongList();
         final HashSet<Long> set = new HashSet<>();
         final HashMap<Long, IntList> segmentMap = new HashMap<>();
@@ -149,15 +151,15 @@ public final class PolygonBoundary {
      * The polygon's ring segments, flattened. The polygon interior lies on the
      * <em>outside</em> of a hole ring, so hole segments get the opposite sign.
      */
-    private static Segments ringSegments(double[][][] ringVecsList, PreparedPolygon prep) {
-        final List<double[]> starts = new ArrayList<>();
-        final List<double[]> ends = new ArrayList<>();
-        final List<double[]> normalsList = new ArrayList<>();
+    private static Segments ringSegments(Vector3D.Double[][] ringVecsList, PreparedPolygon prep) {
+        final List<Vector3D.Double> starts = new ArrayList<>();
+        final List<Vector3D.Double> ends = new ArrayList<>();
+        final List<Vector<?>> normalsList = new ArrayList<>();
         final IntList signs = new IntList();
         for (int r = 0; r < ringVecsList.length; r++) {
-            final int sign = (r == 0 ? 1 : -1) * ringWindingSign(ringVecsList[r]);
-            final double[][] vecs = ringVecsList[r];
-            final double[][] normals = prep.ringNormals()[r];
+            final int sign = (r == 0 ? 1 : -1) * SphericalPolygon.orientation(ringVecsList[r]);
+            final Vector3D.Double[] vecs = ringVecsList[r];
+            final Vector<?>[] normals = prep.ringNormals()[r];
             for (int i = 0; i < normals.length; i++) {
                 starts.add(vecs[i]);
                 ends.add(vecs[(i + 1) % vecs.length]);
@@ -165,20 +167,18 @@ public final class PolygonBoundary {
                 signs.push(sign);
             }
         }
-        return new Segments(starts.toArray(new double[0][]), ends.toArray(new double[0][]),
-                normalsList.toArray(new double[0][]), signs.toArray());
+        return new Segments(starts.toArray(new Vector3D.Double[0]), ends.toArray(new Vector3D.Double[0]),
+                normalsList.toArray(new Vector<?>[0]), signs.toArray());
     }
 
     /**
      * Whether {@code p} lies in the lune of the segment a-&gt;b (normal {@code n} = a × b): its
      * projection onto the great circle falls between a and b.
      */
-    private static boolean projectsOntoSegment(double[] p, double[] a, double[] b, double[] n) {
+    private static boolean projectsOntoSegment(Vector3D.Double p, Vector3D.Double a, Vector3D.Double b, Vector<?> n) {
         // n × a points along the arc from a towards b, b × n from b back towards a
-        final double fromA =
-                p[0] * (n[1] * a[2] - n[2] * a[1]) + p[1] * (n[2] * a[0] - n[0] * a[2]) + p[2] * (n[0] * a[1] - n[1] * a[0]);
-        final double fromB =
-                p[0] * (b[1] * n[2] - b[2] * n[1]) + p[1] * (b[2] * n[0] - b[0] * n[2]) + p[2] * (b[0] * n[1] - b[1] * n[0]);
+        final double fromA = p.dot(n.cross(a));
+        final double fromB = p.dot(b.cross(n));
         return fromA > 0 && fromB > 0;
     }
 
@@ -196,14 +196,14 @@ public final class PolygonBoundary {
      * @param prep the prepared polygon
      * @return the classified boundary
      */
-    public static Boundary classifyBoundary(SampledBoundary sampled, double[][][] ringVecsList, PreparedPolygon prep) {
+    public static Boundary classifyBoundary(SampledBoundary sampled, Vector3D.Double[][] ringVecsList, PreparedPolygon prep) {
         final long[] cells = sampled.cells();
         final HashMap<Long, IntList> segmentMap = sampled.segmentMap();
         final Segments segments = ringSegments(ringVecsList, prep);
         final byte[] inside = new byte[cells.length];
-        final double[][] centers = new double[cells.length][];
+        final Vector3D.Double[] centers = new Vector3D.Double[cells.length];
         for (int c = 0; c < cells.length; c++) {
-            final double[] cv = toCartesian(cellToSpherical(cells[c]));
+            final Vector3D.Double cv = toCartesian(cellToSpherical(cells[c]));
             centers[c] = cv;
             final IntList segs = segmentMap.get(cells[c]);
             if (segs == null) {
@@ -215,8 +215,8 @@ public final class PolygonBoundary {
             boolean ambiguous = false;
             for (int k = 0; k < segs.length(); k++) {
                 final int segIdx = segs.get(k);
-                final double[] n = segments.normals()[segIdx];
-                final double dot = n[0] * cv[0] + n[1] * cv[1] + n[2] * cv[2];
+                final Vector<?> n = segments.normals()[segIdx];
+                final double dot = n.dot(cv);
                 if (Math.abs(dot) < 1e-14) {
                     ambiguous = true;
                     break;
@@ -273,22 +273,20 @@ public final class PolygonBoundary {
      * (proper crossings, by the signs of four triple products), or undefined (null) on a
      * near-degenerate sign.
      */
-    private static Boolean arcCrossingParity(double[] p, double[] q, IntList segIdxs, Segments segments) {
-        final double abx = p[1] * q[2] - p[2] * q[1];
-        final double aby = p[2] * q[0] - p[0] * q[2];
-        final double abz = p[0] * q[1] - p[1] * q[0];
+    private static Boolean arcCrossingParity(Vector3D.Double p, Vector3D.Double q, IntList segIdxs, Segments segments) {
+        final Vector3D.Double ab = p.cross(q);
         boolean odd = false;
         for (int k = 0; k < segIdxs.length(); k++) {
             final int seg = segIdxs.get(k);
-            final double[] c = segments.starts()[seg];
-            final double[] d = segments.ends()[seg];
-            final double acb = -(abx * c[0] + aby * c[1] + abz * c[2]);
-            final double bda = abx * d[0] + aby * d[1] + abz * d[2];
+            final Vector3D.Double c = segments.starts()[seg];
+            final Vector3D.Double d = segments.ends()[seg];
+            final double acb = -ab.dot(c);
+            final double bda = ab.dot(d);
             if (Math.abs(acb) < CROSSING_EPS || Math.abs(bda) < CROSSING_EPS) return null;
             if (acb * bda < 0) continue;
-            final double[] cd = segments.normals()[seg];
-            final double cbd = -(cd[0] * q[0] + cd[1] * q[1] + cd[2] * q[2]);
-            final double dac = cd[0] * p[0] + cd[1] * p[1] + cd[2] * p[2];
+            final Vector<?> cd = segments.normals()[seg];
+            final double cbd = -cd.dot(q);
+            final double dac = cd.dot(p);
             if (Math.abs(cbd) < CROSSING_EPS || Math.abs(dac) < CROSSING_EPS) return null;
             if (acb * cbd > 0 && acb * dac > 0) odd = !odd;
         }
@@ -305,7 +303,7 @@ public final class PolygonBoundary {
      * @param parent index into the boundary cells
      * @return whether the point is inside the polygon
      */
-    public static boolean insideNextTo(Boundary boundary, double[] center, int parent) {
+    public static boolean insideNextTo(Boundary boundary, Vector3D.Double center, int parent) {
         final IntList segIdxs = boundary.segmentMap().get(boundary.cells()[parent]);
         final Boolean odd = arcCrossingParity(center, boundary.centers()[parent], segIdxs, boundary.segments());
         return odd == null ? pointInPreparedPolygon(center, boundary.prep()) : ((boundary.inside()[parent] & 0xFF) == 1) != odd;
@@ -345,23 +343,5 @@ public final class PolygonBoundary {
             }
         }
         return new BoundaryNeighbors(cells, parents);
-    }
-
-    /**
-     * Area of the polygon (outer ring minus holes) on the unit sphere, in steradians.
-     *
-     * @param ringVecsList rings as Cartesian vectors, outer first
-     * @return area in steradians
-     */
-    public static double polygonArea(double[][][] ringVecsList) {
-        double total = 0;
-        for (int r = 0; r < ringVecsList.length; r++) {
-            // Signed fan from the first vertex: concave rings come out right too
-            final double[][] ring = ringVecsList[r];
-            double area = 0;
-            for (int i = 1; i + 1 < ring.length; i++) area += sphericalTriangleArea(ring[0], ring[i], ring[i + 1]);
-            total += r == 0 ? Math.abs(area) : -Math.abs(area);
-        }
-        return total;
     }
 }

@@ -15,6 +15,8 @@
  */
 package org.geotoolkit.dggs.a5.internal.traversal;
 
+import org.apache.sis.maths.Vector2D;
+
 import org.geotoolkit.dggs.a5.internal.core.A5Cell;
 import org.geotoolkit.dggs.a5.internal.coverings.SlotRuns;
 import org.geotoolkit.dggs.a5.internal.projections.DodecahedronProjection;
@@ -144,7 +146,7 @@ public final class Cap {
      * (edge and vertex) come from the per-flavor triple deltas plus the boundary
      * delta tables, and a cell's center straight from its triple.
      */
-    private static IntList coarseCapCells(long startCell, double[] center, double hExpanded) {
+    private static IntList coarseCapCells(long startCell, Vector2D.Double center, double hExpanded) {
         final int curveLevel = getResolution(startCell) - FIRST_CURVE_RESOLUTION + 1;
         final int maxRow = (1 << curveLevel) - 1;
         final IntList cells = cellIdsToTriples(new long[]{startCell});
@@ -178,7 +180,7 @@ public final class Cap {
     public static long[] sphericalCap(long cellId, double radius) {
         final int targetRes = getResolution(cellId);
         final int coarseRes = pickCoarseResolution(radius, targetRes);
-        final double[] center = cellToSpherical(cellId);
+        final Vector2D.Double center = cellToSpherical(cellId);
 
         // Pre-compute haversine thresholds: the exact radius, and the radius expanded
         // so the coarse BFS captures every overlapping cell
@@ -228,7 +230,7 @@ public final class Cap {
     }
 
     /** Upstream closure {@code near}: whether the face cell center is within {@code h} of {@code center}. */
-    private static boolean nearFace(double[] center, int face, double h) {
+    private static boolean nearFace(Vector2D.Double center, int face, double h) {
         return haversine(center, cellToSpherical(faceCell(face))) <= h;
     }
 }

@@ -15,6 +15,8 @@
  */
 package org.geotoolkit.dggs.a5.internal.projections;
 
+import static org.geotoolkit.dggs.a5.internal.Fixtures.vec2;
+import org.apache.sis.maths.Vector2D;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.geotoolkit.dggs.a5.internal.Fixtures;
 import static org.geotoolkit.dggs.a5.internal.Fixtures.assertCloseToArray;
@@ -37,17 +39,17 @@ public class GnomonicProjectionTest {
     @Test
     void forward_projections() {
         for (JsonNode testCase : TEST_DATA.get("forward")) {
-            final double[] result = gnomonic.forward(doubles(testCase.get("input")));
-            assertCloseToArray(doubles(testCase.get("expected")), result);
+            final Vector2D.Double result = gnomonic.forward(vec2(testCase.get("input")));
+            assertCloseToArray(vec2(testCase.get("expected")), result);
         }
     }
 
     @Test
     void round_trip_forward_projections() {
         for (JsonNode testCase : TEST_DATA.get("forward")) {
-            final double[] spherical = doubles(testCase.get("input"));
-            final double[] polar = gnomonic.forward(spherical);
-            final double[] result = gnomonic.inverse(polar);
+            final Vector2D.Double spherical = vec2(testCase.get("input"));
+            final Vector2D.Double polar = gnomonic.forward(spherical);
+            final Vector2D.Double result = gnomonic.inverse(polar);
             assertCloseToArray(spherical, result);
         }
     }
@@ -56,17 +58,17 @@ public class GnomonicProjectionTest {
     @Test
     void inverse_projections() {
         for (JsonNode testCase : TEST_DATA.get("inverse")) {
-            final double[] result = gnomonic.inverse(doubles(testCase.get("input")));
-            assertCloseToArray(doubles(testCase.get("expected")), result);
+            final Vector2D.Double result = gnomonic.inverse(vec2(testCase.get("input")));
+            assertCloseToArray(vec2(testCase.get("expected")), result);
         }
     }
 
     @Test
     void round_trip_inverse_projections() {
         for (JsonNode testCase : TEST_DATA.get("inverse")) {
-            final double[] polar = doubles(testCase.get("input"));
-            final double[] spherical = gnomonic.inverse(polar);
-            final double[] result = gnomonic.forward(spherical);
+            final Vector2D.Double polar = vec2(testCase.get("input"));
+            final Vector2D.Double spherical = gnomonic.inverse(polar);
+            final Vector2D.Double result = gnomonic.forward(spherical);
             assertCloseToArray(polar, result);
         }
     }

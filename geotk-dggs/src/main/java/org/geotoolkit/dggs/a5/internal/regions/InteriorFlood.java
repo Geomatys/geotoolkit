@@ -15,17 +15,25 @@
  */
 package org.geotoolkit.dggs.a5.internal.regions;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import org.apache.sis.geometries.spherical.SphericalPolygon;
+import org.apache.sis.maths.Array;
+import org.apache.sis.maths.DataType;
+import org.apache.sis.maths.NDArrays;
+import org.apache.sis.maths.Vector3D;
 import org.geotoolkit.dggs.a5.internal.regions.PolygonBoundary.Boundary;
 import org.geotoolkit.dggs.a5.internal.regions.PolygonBoundary.BoundaryNeighbors;
 import org.geotoolkit.dggs.a5.internal.utils.IntList;
 import org.geotoolkit.dggs.a5.internal.utils.LongList;
 import static org.geotoolkit.dggs.a5.internal.core.CellInfo.getNumCells;
+import static org.geotoolkit.dggs.a5.internal.core.Constants.UNIT_SPHERE;
 import static org.geotoolkit.dggs.a5.internal.core.CoordinateTransforms.toCartesian;
 import static org.geotoolkit.dggs.a5.internal.core.Serialization.FIRST_CURVE_RESOLUTION;
 import static org.geotoolkit.dggs.a5.internal.regions.PolygonBoundary.boundaryNeighbors;
 import static org.geotoolkit.dggs.a5.internal.regions.PolygonBoundary.boundaryOutput;
 import static org.geotoolkit.dggs.a5.internal.regions.PolygonBoundary.insideNextTo;
-import static org.geotoolkit.dggs.a5.internal.regions.PolygonBoundary.polygonArea;
 import static org.geotoolkit.dggs.a5.internal.traversal.LatticeFloodFill.tripleSpaceFloodFill;
 import static org.geotoolkit.dggs.a5.internal.traversal.TripleCells.forEachLatticeNeighbor;
 import static org.geotoolkit.dggs.a5.internal.traversal.TripleCells.tripleCellCenter;
@@ -63,7 +71,7 @@ public final class InteriorFlood {
      * @param capHoldsQuintant whether the polygon might swallow a quintant whole
      * @return whether to fill by flooding
      */
-    public static boolean prefersFlood(double[][][] ringVecsList, int boundaryCount, int resolution, boolean capHoldsQuintant) {
+    public static boolean prefersFlood(Vector3D.Double[][] ringVecsList, int boundaryCount, int resolution, boolean capHoldsQuintant) {
         return !capHoldsQuintant
                 && (polygonArea(ringVecsList) / (4 * Math.PI)) * getNumCells(resolution) < FLOOD_INTERIOR_PER_BOUNDARY * (double) boundaryCount;
     }
@@ -94,7 +102,7 @@ public final class InteriorFlood {
         final IntList firewall = triples.slice();
         for (int c = 0; c < shell.length(); c += 5) {
             final IntList s = shell;
-            final double[] center = toCartesian(tripleCellCenter(s.get(c), s.get(c + 1), s.get(c + 2), s.get(c + 3), s.get(c + 4), curveLevel, maxRow));
+            final Vector3D.Double center = toCartesian(tripleCellCenter(s.get(c), s.get(c + 1), s.get(c + 2), s.get(c + 3), s.get(c + 4), curveLevel, maxRow));
             final IntList side = insideNextTo(boundary, center, parents.get(c / 5)) ? seeds : firewall;
             for (int k = 0; k < 5; k++) side.push(s.get(c + k));
         }
@@ -106,5 +114,28 @@ public final class InteriorFlood {
             for (int i = 0; i < interiorCells.length; i++) out.push(interiorCells[i]);
         }
         return out.toArray();
+    }
+
+    /**
+     * Area of the polygon (outer ring minus holes) on the unit sphere, in steradians.
+     *
+     * @param ringVecsList rings as Cartesian vectors (not closed), outer first
+     * @return area in steradians
+     */
+    private static double polygonArea(Vector3D.Double[][] ringVecsList) {
+        final Array[] holes = new Array[ringVecsList.length - 1];
+        for (int r = 1; r < ringVecsList.length; r++) {
+            holes[r - 1] = closedRing(ringVecsList[r]);
+        }
+        return new SphericalPolygon(UNIT_SPHERE, closedRing(ringVecsList[0]), holes).getArea();
+    }
+
+    /**
+     * The ring with its first point repeated at the end, as expected by the SIS spherical polygons.
+     */
+    private static Array closedRing(Vector3D.Double[] ring) {
+        final List<Vector3D.Double> points = new ArrayList<>(Arrays.asList(ring));
+        points.add(ring[0]);
+        return NDArrays.of(points, 3, DataType.DOUBLE);
     }
 }

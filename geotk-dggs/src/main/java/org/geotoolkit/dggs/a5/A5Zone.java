@@ -16,6 +16,7 @@
  */
 package org.geotoolkit.dggs.a5;
 
+import org.apache.sis.maths.Vector2D;
 import com.google.common.geometry.S2LatLng;
 import com.google.common.geometry.S2Loop;
 import com.google.common.geometry.S2Point;
@@ -147,21 +148,21 @@ final class A5Zone extends AbstractZone<A5Dggrs> {
     @Override
     public BoundingPolygon getGeographicExtent() {
         if (hash == A5.WORLD_CELL) return null; //root sphere
-        //final double[][] boundary = A5.cellToBoundary(hash); //default version produces a lot of vertices
-        final double[][] boundary = A5.cellToBoundary(hash, false, 1);
+        //final Vector2D.Double[] boundary = A5.cellToBoundary(hash); //default version produces a lot of vertices
+        final Vector2D.Double[] boundary = A5.cellToBoundary(hash, false, 1);
 
         if (boundary == null) return null;
         final List<S2Point> contour = new ArrayList<>(boundary.length);
         for (int i = 0, n = boundary.length; i < n ; i++) {
-            contour.add(S2LatLng.fromDegrees(boundary[i][1], boundary[i][0]).toPoint());
+            contour.add(S2LatLng.fromDegrees(boundary[i].y, boundary[i].x).toPoint());
         }
         return S2.toGeographicExtent(new S2Polygon(new S2Loop(contour)));
     }
 
     @Override
     public DirectPosition getPosition() {
-        final double[] lonlat = A5.cellToLonLat(hash);
-        return new DirectPosition2D(CRS84.getCoordinateReferenceSystem(), lonlat[0], lonlat[1]);
+        final Vector2D.Double lonlat = A5.cellToLonLat(hash);
+        return new DirectPosition2D(CRS84.getCoordinateReferenceSystem(), lonlat.x, lonlat.y);
     }
 
 }

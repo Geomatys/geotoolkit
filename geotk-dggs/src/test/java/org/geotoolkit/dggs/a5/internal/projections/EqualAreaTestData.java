@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
-import org.geotoolkit.dggs.a5.internal.math.Vec3;
+import org.apache.sis.maths.Vector3D;
 
 /**
  * Test data shared by the equal-area projection and coordinate transform tests.
@@ -112,9 +112,10 @@ public final class EqualAreaTestData {
         final double[] ZEROED_VERTEX = {(φ - 1) / Math.cos(Math.PI / 5), φ - 1, 1};
         final double[] ZEROED_EDGE_MIDPOINT = {0, φ - 1, 1};
 
-        TEST_SPHERICAL_TRIANGLE = new double[][]{ZEROED_CENTER, ZEROED_VERTEX, ZEROED_EDGE_MIDPOINT};
+        final double[][] triangle = {ZEROED_CENTER, ZEROED_VERTEX, ZEROED_EDGE_MIDPOINT};
         // Project to sphere
-        for (double[] p : TEST_SPHERICAL_TRIANGLE) Vec3.normalize(p, p);
+        for (int i = 0; i < triangle.length; i++) triangle[i] = new Vector3D.Double(triangle[i]).normalize().toArrayDouble();
+        TEST_SPHERICAL_TRIANGLE = triangle;
         // (The unused DODEC_FACE / DODEC_FACE_CENTER / DODEC_EDGE_MIDPOINT construction of the
         // alternative, commented-out triangle is not ported.)
     }

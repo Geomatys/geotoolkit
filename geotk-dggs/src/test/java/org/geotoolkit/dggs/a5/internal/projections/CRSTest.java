@@ -15,10 +15,10 @@
  */
 package org.geotoolkit.dggs.a5.internal.projections;
 
+import org.apache.sis.maths.Vector3D;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.List;
 import org.geotoolkit.dggs.a5.internal.Fixtures;
-import org.geotoolkit.dggs.a5.internal.math.Vec3;
 import static org.geotoolkit.dggs.a5.internal.Fixtures.assertCloseTo;
 import static org.geotoolkit.dggs.a5.internal.Fixtures.assertCloseToArray;
 import static org.geotoolkit.dggs.a5.internal.Fixtures.doubles;
@@ -40,7 +40,7 @@ public class CRSTest {
     @Test
     void should_have_exactly_62_vertices() {
         final CRS crs = new CRS();
-        final List<double[]> vertices = crs.vertices();
+        final List<Vector3D.Double> vertices = crs.vertices();
 
         assertEquals(62, vertices.size());
     }
@@ -48,7 +48,7 @@ public class CRSTest {
     @Test
     void should_match_expected_vertices_from_JSON_file() {
         final CRS crs = new CRS();
-        final List<double[]> vertices = crs.vertices();
+        final List<Vector3D.Double> vertices = crs.vertices();
 
         assertEquals(expectedVertices.size(), vertices.size());
         for (int index = 0; index < vertices.size(); index++) {
@@ -60,7 +60,7 @@ public class CRSTest {
     @Test
     void should_throw_error_for_non_existent_vertex() {
         final CRS crs = new CRS();
-        final double[] nonVertexPoint = {1, 0, 0};
+        final Vector3D.Double nonVertexPoint = new Vector3D.Double(1, 0, 0);
         final Exception ex = assertThrows(IllegalArgumentException.class, () -> crs.getVertex(nonVertexPoint));
         assertEquals("Failed to find vertex in CRS", ex.getMessage());
     }
@@ -68,11 +68,11 @@ public class CRSTest {
     @Test
     void should_validate_vertex_structure() {
         final CRS crs = new CRS();
-        final List<double[]> vertices = crs.vertices();
+        final List<Vector3D.Double> vertices = crs.vertices();
 
         // All vertices should be normalized (unit length)
-        for (final double[] vertex : vertices) {
-            assertCloseTo(1, Vec3.length(vertex), 15);
+        for (final Vector3D.Double vertex : vertices) {
+            assertCloseTo(1, vertex.length(), 15);
         }
     }
 }

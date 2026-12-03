@@ -15,6 +15,8 @@
  */
 package org.geotoolkit.dggs.a5.internal.core;
 
+import org.apache.sis.maths.Quaternion;
+import org.apache.sis.maths.Vector2D;
 import org.geotoolkit.dggs.a5.internal.lattice.Orientation;
 
 /**
@@ -24,8 +26,8 @@ import org.geotoolkit.dggs.a5.internal.lattice.Orientation;
  *
  * @param id origin identifier, {@code OriginId} in range 0 to 11
  * @param axis Spherical [theta, phi] in radians, the face center
- * @param quat quaternion [x, y, z, w] rotating the north pole to the face center
- * @param inverseQuat inverse of {@code quat}
+ * @param quat quaternion rotating the north pole to the face center, must not be modified
+ * @param inverseQuat inverse of {@code quat}, must not be modified
  * @param angle rotation angle of the face, in radians
  * @param orientation orientation of the space-filling curve for each of the five quintants
  * @param firstQuintant index of the first quintant
@@ -35,9 +37,9 @@ import org.geotoolkit.dggs.a5.internal.lattice.Orientation;
  */
 public record Origin(
         int id,
-        double[] axis,
-        double[] quat,
-        double[] inverseQuat,
+        Vector2D.Double axis,
+        Quaternion quat,
+        Quaternion inverseQuat,
         double angle,
         Orientation[] orientation,
         int firstQuintant) {

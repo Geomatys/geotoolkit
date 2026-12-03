@@ -17,6 +17,7 @@
 package org.geotoolkit.dggs.a5;
 
 import java.math.BigInteger;
+import org.apache.sis.maths.Vector2D;
 import org.geotoolkit.dggs.a5.internal.core.Cell;
 import org.geotoolkit.dggs.a5.internal.core.CellInfo;
 import org.geotoolkit.dggs.a5.internal.core.CompactionMarker;
@@ -41,7 +42,7 @@ import org.geotoolkit.dggs.a5.internal.traversal.Line;
  * <ul>
  *   <li>Cell identifiers are unsigned 64 bits integers stored in a {@code long}. Use {@link Long#compareUnsigned(long, long)}
  *       to order them and {@link #u64ToHex(long)} / {@link #hexToU64(String)} for their text form.</li>
- *   <li>Geographic coordinates are {@code double[] {longitude, latitude}} in degrees.</li>
+ *   <li>Geographic coordinates are {@code Vector2D.Double {longitude, latitude}} in degrees.</li>
  *   <li>Coverings (sets of cells at one resolution) are {@code long[]}. When produced by this API they are compacted
  *       and end with a compaction marker (see {@link #isCompactionMarker(long)}), use {@link #uncompact(long[])}
  *       to obtain the cells at the covering resolution.</li>
@@ -73,7 +74,7 @@ public final class A5 {
      * @param cellId cell identifier
      * @return boundary as {lon, lat} points in degrees
      */
-    public static double[][] cellToBoundary(long cellId) {
+    public static Vector2D.Double[] cellToBoundary(long cellId) {
         return Cell.cellToBoundary(cellId);
     }
 
@@ -85,7 +86,7 @@ public final class A5 {
      * @param segments number of segments per edge, or {@link Cell.CellToBoundaryOptions#AUTO}
      * @return boundary as {lon, lat} points in degrees
      */
-    public static double[][] cellToBoundary(long cellId, boolean closedRing, int segments) {
+    public static Vector2D.Double[] cellToBoundary(long cellId, boolean closedRing, int segments) {
         return Cell.cellToBoundary(cellId, new Cell.CellToBoundaryOptions(closedRing, segments));
     }
 
@@ -93,7 +94,7 @@ public final class A5 {
      * @param cellId cell identifier
      * @return cell center as {lon, lat} in degrees
      */
-    public static double[] cellToLonLat(long cellId) {
+    public static Vector2D.Double cellToLonLat(long cellId) {
         return Cell.cellToLonLat(cellId);
     }
 
@@ -102,7 +103,7 @@ public final class A5 {
      * @param resolution cell resolution
      * @return identifier of the cell containing the point
      */
-    public static long lonLatToCell(double[] lonLat, int resolution) {
+    public static long lonLatToCell(Vector2D.Double lonLat, int resolution) {
         return Cell.lonLatToCell(lonLat, resolution);
     }
 
@@ -371,7 +372,7 @@ public final class A5 {
      * @param resolution cell resolution
      * @return cells along the great-circle arcs, in path order
      */
-    public static long[] lineStringToCells(double[][] waypoints, int resolution) {
+    public static long[] lineStringToCells(Vector2D.Double[] waypoints, int resolution) {
         return Line.lineStringToCells(waypoints, resolution);
     }
 
@@ -383,7 +384,7 @@ public final class A5 {
      * @param overlapping true to include cells overlapping the polygon, false for cells whose center is inside
      * @return compacted cells, ending with a compaction marker
      */
-    public static long[] polygonToCells(double[][] ring, int resolution, boolean overlapping) {
+    public static long[] polygonToCells(Vector2D.Double[] ring, int resolution, boolean overlapping) {
         return Polygon.polygonToCells(ring, resolution, overlapping ? PolygonContainment.overlapping : PolygonContainment.center);
     }
 
@@ -393,7 +394,7 @@ public final class A5 {
      * @param overlapping true to include cells overlapping the polygon, false for cells whose center is inside
      * @return compacted cells, ending with a compaction marker
      */
-    public static long[] polygonToCells(double[][][] rings, int resolution, boolean overlapping) {
+    public static long[] polygonToCells(Vector2D.Double[][] rings, int resolution, boolean overlapping) {
         return Polygon.polygonToCells(rings, resolution, overlapping ? PolygonContainment.overlapping : PolygonContainment.center);
     }
 }

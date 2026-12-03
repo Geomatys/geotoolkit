@@ -22,6 +22,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import org.apache.sis.maths.Vector2D;
+import org.apache.sis.maths.Vector3D;
 import org.geotoolkit.dggs.a5.internal.lattice.lsystem.Turtle.AB;
 import static org.geotoolkit.dggs.a5.internal.lattice.lsystem.Grammar.expandOnce;
 import static org.geotoolkit.dggs.a5.internal.lattice.lsystem.Grammar.reverseMotif;
@@ -103,7 +105,7 @@ public final class Tables {
     }
 
     /** A child digit and its footprint polygon ([number, number[][]] in TS). */
-    private record ChildPoly(int d, double[][] verts) {
+    private record ChildPoly(int d, Vector2D.Double[] verts) {
     }
 
     /** The 4 child footprint polygons for state (motif, pflip), normalised (scale-invariant). */
@@ -117,9 +119,9 @@ public final class Tables {
             final double oa = t.childOffA[ci];
             final double ob = t.childOffB[ci];
             final double[] edges = t.fpEdges[tok * 2 + (pflip ^ cfl)];
-            final List<double[]> verts = new ArrayList<>();
-            for (int e = 0; e < edges.length; e += 4) verts.add(new double[] {3 * oa * psign + edges[e], 3 * ob * psign + edges[e + 1]});
-            out.add(new ChildPoly(d, verts.toArray(double[][]::new)));
+            final List<Vector2D.Double> verts = new ArrayList<>();
+            for (int e = 0; e < edges.length; e += 4) verts.add(new Vector2D.Double(3 * oa * psign + edges[e], 3 * ob * psign + edges[e + 1]));
+            out.add(new ChildPoly(d, verts.toArray(Vector2D.Double[]::new)));
         }
         return out;
     }
@@ -128,11 +130,11 @@ public final class Tables {
     private static Bsp buildBsp(List<ChildPoly> children) {
         if (children.size() == 1) return new Bsp(children.get(0).d);
         for (final ChildPoly child : children) {
-            final double[][] poly = child.verts;
+            final Vector2D.Double[] poly = child.verts;
             final int n = poly.length;
             for (int i = 0; i < n; i++) {
-                final double x1 = poly[i][0], y1 = poly[i][1];
-                final double x2 = poly[(i + 1) % n][0], y2 = poly[(i + 1) % n][1];
+                final double x1 = poly[i].x, y1 = poly[i].y;
+                final double x2 = poly[(i + 1) % n].x, y2 = poly[(i + 1) % n].y;
                 final double nx = y2 - y1,
                         ny = -(x2 - x1),
                         c = -(nx * x1 + ny * y1);
@@ -142,8 +144,8 @@ public final class Tables {
                 for (final ChildPoly cp : children) {
                     double mn = Double.POSITIVE_INFINITY,
                             mx = Double.NEGATIVE_INFINITY;
-                    for (final double[] xy : cp.verts) {
-                        final double val = nx * xy[0] + ny * xy[1] + c;
+                    for (final Vector2D.Double xy : cp.verts) {
+                        final double val = nx * xy.x + ny * xy.y + c;
                         if (val < mn) mn = val;
                         if (val > mx) mx = val;
                     }
@@ -160,12 +162,12 @@ public final class Tables {
         throw new IllegalStateException("lsystem: no clean BSP split for child set");
     }
 
-    private static void collectSeps(Bsp tree, List<double[]> seps) {
+    private static void collectSeps(Bsp tree, List<Vector3D.Double> seps) {
         if (tree.isLeaf()) return;
-        final double[] key = {tree.nx, tree.ny, tree.c};
+        final Vector3D.Double key = new Vector3D.Double(tree.nx, tree.ny, tree.c);
         boolean found = false;
-        for (final double[] s : seps) {
-            if (s[0] == key[0] && s[1] == key[1] && s[2] == key[2]) {
+        for (final Vector3D.Double s : seps) {
+            if (s.x == key.x && s.y == key.y && s.z == key.z) {
                 found = true;
                 break;
             }
@@ -175,12 +177,12 @@ public final class Tables {
         collectSeps(tree.neg, seps);
     }
 
-    private static int walkBsp(Bsp tree, int p, List<double[]> seps) {
+    private static int walkBsp(Bsp tree, int p, List<Vector3D.Double> seps) {
         if (tree.isLeaf()) return tree.leaf;
         int idx = -1;
         for (int i = 0; i < seps.size(); i++) {
-            final double[] s = seps.get(i);
-            if (s[0] == tree.nx && s[1] == tree.ny && s[2] == tree.c) {
+            final Vector3D.Double s = seps.get(i);
+            if (s.x == tree.nx && s.y == tree.ny && s.z == tree.c) {
                 idx = i;
                 break;
             }
@@ -303,12 +305,10 @@ public final class Tables {
             for (int f = 0; f < 2; f++) {
                 final int k = m * 2 + f;
                 final Bsp tree = buildBsp(childPolys(tables, m, f));
-                final List<double[]> seps = new ArrayList<>();
+                final List<Vector3D.Double> seps = new ArrayList<>();
                 collectSeps(tree, seps);
                 for (int i = 0; i < seps.size(); i++) {
-                    tables.classSep[k * 9 + i * 3] = seps.get(i)[0];
-                    tables.classSep[k * 9 + i * 3 + 1] = seps.get(i)[1];
-                    tables.classSep[k * 9 + i * 3 + 2] = seps.get(i)[2];
+                    seps.get(i).toArrayDouble(tables.classSep, k * 9 + i * 3);
                 }
                 for (int p = 0; p < 8; p++) tables.classLut[k * 8 + p] = (byte) walkBsp(tree, p, seps);
             }

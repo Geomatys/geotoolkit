@@ -15,6 +15,8 @@
  */
 package org.geotoolkit.dggs.a5.internal.core;
 
+import static org.geotoolkit.dggs.a5.internal.Fixtures.v2;
+import static org.geotoolkit.dggs.a5.internal.Fixtures.toArrays;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.geotoolkit.dggs.a5.internal.Fixtures;
 import org.geotoolkit.dggs.a5.internal.geometry.PentagonShape;
@@ -38,9 +40,9 @@ public class TilingTest {
     private static final JsonNode fixtures = Fixtures.load("fixtures/tiling.json");
 
     private static void assertPentagon(JsonNode output, PentagonShape pentagon) {
-        final double[][] vertices = pentagon.getVertices();
+        final double[][] vertices = toArrays(pentagon.getVertices());
         final double area = pentagon.getArea();
-        final double[] center = pentagon.getCenter();
+        final double[] center = pentagon.getCenter().toArrayDouble();
 
         // Check that vertices match (within floating point tolerance)
         final JsonNode expectedVertices = output.get("vertices");
@@ -96,7 +98,7 @@ public class TilingTest {
             final double[] polar = Fixtures.doubles(testCase.get("input").get("polar"));
             final int quintant = testCase.get("output").get("quintant").asInt();
 
-            final int result = getQuintantPolar(polar);
+            final int result = getQuintantPolar(v2(polar));
             assertEquals(quintant, result);
         }
     }

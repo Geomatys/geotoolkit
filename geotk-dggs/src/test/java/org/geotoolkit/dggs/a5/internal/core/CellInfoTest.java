@@ -15,6 +15,7 @@
  */
 package org.geotoolkit.dggs.a5.internal.core;
 
+import static org.geotoolkit.dggs.a5.internal.Fixtures.toArrays;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.math.BigInteger;
 import org.geotoolkit.dggs.a5.internal.Fixtures;
@@ -93,7 +94,7 @@ public class CellInfoTest {
             final long cell = Hex.hexToU64(hex);
             final int resolution = Serialization.getResolution(cell);
             final double avg = cellEdgeLengthAvg(resolution);
-            final double[][] boundary = Cell.cellToBoundary(cell, new Cell.CellToBoundaryOptions(true, SEGMENTS));
+            final double[][] boundary = toArrays(Cell.cellToBoundary(cell, new Cell.CellToBoundaryOptions(true, SEGMENTS)));
             final int numEdges = (boundary.length - 1) / SEGMENTS;
             for (int e = 0; e < numEdges; e++) {
                 double length = 0;

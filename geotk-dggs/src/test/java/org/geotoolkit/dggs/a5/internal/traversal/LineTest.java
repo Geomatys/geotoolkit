@@ -15,6 +15,7 @@
  */
 package org.geotoolkit.dggs.a5.internal.traversal;
 
+import static org.geotoolkit.dggs.a5.internal.Fixtures.v2s;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -46,7 +47,7 @@ public class LineTest {
     }
 
     private static void traceCase(String name, JsonNode f) {
-        final long[] result = lineStringToCells(new double[][]{Fixtures.doubles(f.get("start")), Fixtures.doubles(f.get("end"))}, f.get("resolution").asInt());
+        final long[] result = lineStringToCells(v2s(new double[][]{Fixtures.doubles(f.get("start")), Fixtures.doubles(f.get("end"))}), f.get("resolution").asInt());
         final long[] sorted = result.clone();
         BigInts.sortUnsigned(sorted);
         final List<String> resultHex = new ArrayList<>();
@@ -58,12 +59,12 @@ public class LineTest {
 
     @Test
     void lineStringToCells_should_return_empty_for_empty_waypoints() {
-        assertArrayEquals(new long[0], lineStringToCells(new double[0][], 5));
+        assertArrayEquals(new long[0], lineStringToCells(v2s(new double[0][]), 5));
     }
 
     @Test
     void lineStringToCells_should_return_single_cell_for_single_waypoint() {
-        final long[] result = lineStringToCells(new double[][]{{10, 50}}, 5);
+        final long[] result = lineStringToCells(v2s(new double[][]{{10, 50}}), 5);
         assertEquals(1, result.length);
     }
 
@@ -74,7 +75,7 @@ public class LineTest {
             {10, 50},
             {10, 45}
         };
-        final long[] result = lineStringToCells(waypoints, 3);
+        final long[] result = lineStringToCells(v2s(waypoints), 3);
         final HashSet<Long> unique = new HashSet<>();
         for (long c : result) unique.add(c);
         assertEquals(unique.size(), result.length);

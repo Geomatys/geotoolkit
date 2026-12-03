@@ -16,6 +16,7 @@
  */
 package org.geotoolkit.dggs.a5;
 
+import org.apache.sis.maths.Vector2D;
 import com.google.common.geometry.S2Polygon;
 import java.math.BigInteger;
 import java.util.ArrayList;
@@ -57,7 +58,7 @@ final class A5Dgg extends AbstractDiscreteGlobalGrid<A5Dggh> {
             }
         }
 
-        final long hash = A5.lonLatToCell(new double[]{dp.getCoordinate(0), dp.getCoordinate(1)}, level);
+        final long hash = A5.lonLatToCell(new Vector2D.Double(dp.getCoordinate(0), dp.getCoordinate(1)), level);
         return new A5Zone(hierarchy.dggrs, hash);
     }
 
@@ -99,14 +100,12 @@ final class A5Dgg extends AbstractDiscreteGlobalGrid<A5Dggh> {
 
     @Override
     protected long getZoneLongIdentifier(double[] source, int soffset) {
-        return A5.lonLatToCell(new double[]{source[soffset], source[soffset+1]}, level);
+        return A5.lonLatToCell(new Vector2D.Double(source[soffset], source[soffset+1]), level);
     }
 
     @Override
     protected void getZonePosition(long zoneId, double[] target, int toffset) {
-        final double[] lonlat = A5.cellToLonLat(zoneId);
-        target[toffset] = lonlat[0];
-        target[toffset+1] = lonlat[1];
+        A5.cellToLonLat(zoneId).toArrayDouble(target, toffset);
     }
 
 }

@@ -15,16 +15,16 @@
  */
 package org.geotoolkit.dggs.a5.internal.utils;
 
-import org.geotoolkit.dggs.a5.internal.math.Vec3;
-import static org.geotoolkit.dggs.a5.internal.Fixtures.assertCloseToArray;
-import static org.geotoolkit.dggs.a5.internal.utils.Vector.slerp;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.apache.sis.geometries.spherical.GreatCircleArc;
+import org.apache.sis.maths.Vector;
+import org.apache.sis.maths.Vector3D;
 import org.junit.jupiter.api.Test;
+import static org.geotoolkit.dggs.a5.internal.Fixtures.assertCloseToArray;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Port of upstream {@code tests/utils/vector.test.ts}.
- * The gl-matrix {@code vec3.create()} used upstream is replaced by {@link Vec3#create()}.
+ * Port of upstream {@code tests/utils/vector.test.ts}, applied to {@link GreatCircleArc#interpolate}.
+ * Vectors are immutable, so upstream checks that the result is the {@code out} argument are not ported.
  *
  * @author Felix Palmer - original source code in TypeScript
  * @author Johann Sorel (Geomatys) - code ported to Java
@@ -35,69 +35,57 @@ public class VectorTest {
 
     @Test
     void interpolates_between_two_vectors() {
-        final double[] A = {1, 0, 0};
-        final double[] B = {0, 1, 0};
-        final double[] out = Vec3.create();
+        final Vector3D.Double A = new Vector3D.Double(1, 0, 0);
+        final Vector3D.Double B = new Vector3D.Double(0, 1, 0);
 
-        final double[] result = slerp(out, A, B, 0.5);
+        final Vector<?> result = GreatCircleArc.interpolate(A, B, 0.5);
 
-        assertSame(out, result);
         assertCloseToArray(new double[]{1 / Math.sqrt(2), 1 / Math.sqrt(2), 0}, result, 6);
     }
 
     @Test
     void returns_first_vector_at_t_0() {
-        final double[] A = {1, 0, 0};
-        final double[] B = {0, 1, 0};
-        final double[] out = Vec3.create();
+        final Vector3D.Double A = new Vector3D.Double(1, 0, 0);
+        final Vector3D.Double B = new Vector3D.Double(0, 1, 0);
 
-        final double[] result = slerp(out, A, B, 0);
+        final Vector<?> result = GreatCircleArc.interpolate(A, B, 0);
 
-        assertSame(out, result);
         assertCloseToArray(new double[]{1, 0, 0}, result, 6);
     }
 
     @Test
     void returns_second_vector_at_t_1() {
-        final double[] A = {1, 0, 0};
-        final double[] B = {0, 1, 0};
-        final double[] out = Vec3.create();
+        final Vector3D.Double A = new Vector3D.Double(1, 0, 0);
+        final Vector3D.Double B = new Vector3D.Double(0, 1, 0);
 
-        final double[] result = slerp(out, A, B, 1);
+        final Vector<?> result = GreatCircleArc.interpolate(A, B, 1);
 
-        assertSame(out, result);
         assertCloseToArray(new double[]{0, 1, 0}, result, 6);
     }
 
     @Test
     void handles_identical_vectors() {
-        final double[] A = {1, 0, 0};
-        final double[] B = {1, 0, 0};
-        final double[] out = Vec3.create();
+        final Vector3D.Double A = new Vector3D.Double(1, 0, 0);
+        final Vector3D.Double B = new Vector3D.Double(1, 0, 0);
 
-        final double[] result = slerp(out, A, B, 0.5);
+        final Vector<?> result = GreatCircleArc.interpolate(A, B, 0.5);
 
-        assertSame(out, result);
         // For identical vectors, slerp should return the same vector
-        // Note: The current implementation may have issues with identical vectors
-        // due to division by zero in the angle calculation
         assertCloseToArray(new double[]{1, 0, 0}, result, 6);
     }
 
     @Test
     void interpolates_at_different_t_values() {
-        final double[] A = {1, 0, 0};
-        final double[] B = {0, 1, 0};
-        final double[] out1 = Vec3.create();
-        final double[] out2 = Vec3.create();
+        final Vector3D.Double A = new Vector3D.Double(1, 0, 0);
+        final Vector3D.Double B = new Vector3D.Double(0, 1, 0);
 
-        final double[] result1 = slerp(out1, A, B, 0.25);
-        final double[] result2 = slerp(out2, A, B, 0.75);
+        final Vector<?> result1 = GreatCircleArc.interpolate(A, B, 0.25);
+        final Vector<?> result2 = GreatCircleArc.interpolate(A, B, 0.75);
 
         // At 0.25, should be closer to A (larger x component)
-        assertTrue(result1[0] > result1[1]);
+        assertTrue(result1.get(0) > result1.get(1));
 
         // At 0.75, should be closer to B (larger y component)
-        assertTrue(result2[1] > result2[0]);
+        assertTrue(result2.get(1) > result2.get(0));
     }
 }

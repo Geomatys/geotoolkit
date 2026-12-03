@@ -15,12 +15,15 @@
  */
 package org.geotoolkit.dggs.a5.internal.regions;
 
+import org.apache.sis.maths.Affine2D;
+import org.apache.sis.maths.Vector2D;
+import org.apache.sis.maths.Vector3D;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import org.geotoolkit.dggs.a5.internal.core.A5Cell;
 import org.geotoolkit.dggs.a5.internal.coverings.SlotRuns;
-import org.geotoolkit.dggs.a5.internal.math.Vec3;
 import org.geotoolkit.dggs.a5.internal.traversal.CurveDescent.CurveDescentClassifier;
 import org.geotoolkit.dggs.a5.internal.utils.IntList;
 import static org.geotoolkit.dggs.a5.internal.core.Cell.cellCenterToCell;
@@ -71,16 +74,7 @@ public final class Subcell {
     private static final double EDGE_EPS = 1e-12;
 
     // The edge lines of the face pentagon (upstream filled on first use, here eagerly)
-    private static final double[] FACE_EDGES;
-    static {
-        final double[][] vertices = getFaceVertices().getVertices();
-        final double[] flat = new double[2 * vertices.length];
-        for (int i = 0; i < vertices.length; i++) {
-            flat[2 * i] = vertices[i][0];
-            flat[2 * i + 1] = vertices[i][1];
-        }
-        FACE_EDGES = edgeLines(flat);
-    }
+    private static final Vector3D.Double[] FACE_EDGES = edgeLines(getFaceVertices().getVertices());
 
     private Subcell() {
     }
@@ -138,25 +132,19 @@ public final class Subcell {
         // the cell's pentagon reaches into, in that face's frame (see seamTransform).
         final A5Cell a5cell = deserialize(cell);
         final int originId = a5cell.origin().id();
-        final double[][] vertices = getPentagon(a5cell).getVertices();
-        final double[] own = new double[10];
-        for (int i = 0; i < 5; i++) {
-            own[2 * i] = vertices[i][0];
-            own[2 * i + 1] = vertices[i][1];
-        }
+        final Vector2D.Double[] own = getPentagon(a5cell).getVertices();
         final List<Integer> frameOrigins = new ArrayList<>();
         frameOrigins.add(originId);
-        final List<double[]> frameVertices = new ArrayList<>();
+        final List<Vector2D.Double[]> frameVertices = new ArrayList<>();
         frameVertices.add(own);
         for (int q = 0; q < 5; q++) {
             final int adjacentId = FACE_ADJACENCY[originId][q][0];
-            final double[] map = seamTransform(originId, q);
-            final double[] mapped = new double[10];
+            final Affine2D map = seamTransform(originId, q);
+            final Vector2D.Double[] mapped = new Vector2D.Double[5];
             boolean reaches = false;
-            for (int i = 0; i < 10; i += 2) {
-                mapped[i] = map[0] * own[i] + map[2] * own[i + 1] + map[4];
-                mapped[i + 1] = map[1] * own[i] + map[3] * own[i + 1] + map[5];
-                if (signedMargin(FACE_EDGES, mapped[i], mapped[i + 1]) > -EDGE_EPS) reaches = true;
+            for (int i = 0; i < 5; i++) {
+                mapped[i] = map.transform(own[i]);
+                if (signedMargin(FACE_EDGES, mapped[i].x, mapped[i].y) > -EDGE_EPS) reaches = true;
             }
             if (reaches) {
                 frameOrigins.add(adjacentId);
@@ -176,7 +164,7 @@ public final class Subcell {
 
         // Descend each face from its resolution-1 cells, classifying a cell by the
         // signed distance of its center from the pentagon's edges, in that face's frame
-        final double[][] linesByOrigin = new double[12][];
+        final Vector3D.Double[][] linesByOrigin = new Vector3D.Double[12][];
         Arrays.fill(linesByOrigin, FACE_EDGES);
         final IntList starts = new IntList();
         for (int f = 0; f < frameOrigins.size(); f++) {
@@ -190,7 +178,7 @@ public final class Subcell {
         final double[] reaches = new double[target + 1];
         for (int res = 1; res < target; res++) reaches[res] = DESCENDANT_REACH / Math.pow(2, res - FIRST_CURVE_RESOLUTION + 1);
         final CurveDescentClassifier classify = (id, res, center, slot) -> {
-            final double margin = signedMargin(linesByOrigin[id], center[0], center[1]);
+            final double margin = signedMargin(linesByOrigin[id], center.x, center.y);
             final double reach = reaches[res] + EDGE_EPS;
             if (margin > reach) return INSIDE;
             if (margin < -reach) return OUTSIDE;
@@ -204,40 +192,37 @@ public final class Subcell {
     }
 
     /**
-     * A convex pentagon ([x0, y0, ..., x4, y4]) as its edge lines: inward unit
+     * A convex pentagon as its edge lines (nx, ny, offset): inward unit
      * normal and offset, so a point's margin ({@code signedMargin}) is its signed
      * distance to the nearest edge line, positive inside.
      */
-    private static double[] edgeLines(double[] vertices) {
+    private static Vector3D.Double[] edgeLines(Vector2D.Double[] vertices) {
         double cx = 0;
         double cy = 0;
-        for (int i = 0; i < 10; i += 2) {
-            cx += vertices[i] / 5;
-            cy += vertices[i + 1] / 5;
-        }
-        final double[] lines = new double[15];
         for (int i = 0; i < 5; i++) {
-            final double x1 = vertices[2 * i];
-            final double y1 = vertices[2 * i + 1];
-            final int j = i == 4 ? 0 : 2 * i + 2;
-            final double length = Vec3.hypot(vertices[j] - x1, vertices[j + 1] - y1);
-            double nx = (y1 - vertices[j + 1]) / length;
-            double ny = (vertices[j] - x1) / length;
-            if (nx * (cx - x1) + ny * (cy - y1) < 0) {
+            cx += vertices[i].x / 5;
+            cy += vertices[i].y / 5;
+        }
+        final Vector3D.Double[] lines = new Vector3D.Double[5];
+        for (int i = 0; i < 5; i++) {
+            final Vector2D.Double v1 = vertices[i];
+            final Vector2D.Double v2 = vertices[i == 4 ? 0 : i + 1];
+            final double length = v2.distance(v1);
+            double nx = (v1.y - v2.y) / length;
+            double ny = (v2.x - v1.x) / length;
+            if (nx * (cx - v1.x) + ny * (cy - v1.y) < 0) {
                 nx = -nx;
                 ny = -ny;
             }
-            lines[3 * i] = nx;
-            lines[3 * i + 1] = ny;
-            lines[3 * i + 2] = nx * x1 + ny * y1;
+            lines[i] = new Vector3D.Double(nx, ny, nx * v1.x + ny * v1.y);
         }
         return lines;
     }
 
-    private static double signedMargin(double[] lines, double x, double y) {
+    private static double signedMargin(Vector3D.Double[] lines, double x, double y) {
         double margin = Double.POSITIVE_INFINITY;
-        for (int i = 0; i < 15; i += 3) {
-            final double d = lines[i] * x + lines[i + 1] * y - lines[i + 2];
+        for (final Vector3D.Double line : lines) {
+            final double d = line.x * x + line.y * y - line.z;
             if (d < margin) margin = d;
         }
         return margin;

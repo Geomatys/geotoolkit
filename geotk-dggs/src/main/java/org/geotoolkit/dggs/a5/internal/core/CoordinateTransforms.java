@@ -15,8 +15,9 @@
  */
 package org.geotoolkit.dggs.a5.internal.core;
 
-import org.geotoolkit.dggs.a5.internal.math.Vec2;
-import org.geotoolkit.dggs.a5.internal.math.Vec3;
+import org.apache.sis.maths.Vector;
+import org.apache.sis.maths.Vector2D;
+import org.apache.sis.maths.Vector3D;
 import org.geotoolkit.dggs.a5.internal.projections.AuthalicProjection;
 import static org.geotoolkit.dggs.a5.internal.core.Pentagon.BASIS;
 import static org.geotoolkit.dggs.a5.internal.core.Pentagon.BASIS_INVERSE;
@@ -24,11 +25,11 @@ import static org.geotoolkit.dggs.a5.internal.core.Pentagon.BASIS_INVERSE;
 /**
  * Conversions between the coordinate systems of upstream {@code core/coordinate-systems.ts}.
  *
- * <p>Port of upstream {@code core/coordinate-transforms.ts}. The branded tuple types are plain
- * {@code double[]} : Face [x, y], Polar [rho, gamma], IJ [i, j], Cartesian [x, y, z],
- * Spherical [theta, phi] in radians, LonLat [longitude, latitude] in degrees,
- * Barycentric [b0, b1, b2]. A {@code FaceTriangle} and a {@code Contour} are {@code double[][]}.
- * Every function returns a new array and is thread-safe.</p>
+ * <p>Port of upstream {@code core/coordinate-transforms.ts}. The branded tuple types are SIS vectors :
+ * Face [x, y], Polar [rho, gamma], IJ [i, j], Spherical [theta, phi] in radians and
+ * LonLat [longitude, latitude] in degrees are {@link Vector2D.Double}, Cartesian [x, y, z] and
+ * Barycentric [b0, b1, b2] are {@link Vector3D.Double}. A {@code FaceTriangle} and a {@code Contour}
+ * are arrays of vectors. Every function returns new vectors and is thread-safe.</p>
  *
  * @author Felix Palmer - original source code in TypeScript
  * @author Johann Sorel (Geomatys) - code ported to Java
@@ -60,37 +61,37 @@ public final class CoordinateTransforms {
      * @param xy Face [x, y]
      * @return Polar [rho, gamma]
      */
-    public static double[] toPolar(double[] xy) {
-        final double rho = Vec2.length(xy); // Radial distance from face center
-        final double gamma = Math.atan2(xy[1], xy[0]); // Azimuthal angle
-        return new double[]{rho, gamma};
+    public static Vector2D.Double toPolar(Vector2D.Double xy) {
+        final double rho = xy.length(); // Radial distance from face center
+        final double gamma = Math.atan2(xy.y, xy.x); // Azimuthal angle
+        return new Vector2D.Double(rho, gamma);
     }
 
     /**
      * @param polar Polar [rho, gamma]
      * @return Face [x, y]
      */
-    public static double[] toFace(double[] polar) {
-        final double rho = polar[0], gamma = polar[1];
+    public static Vector2D.Double toFace(Vector2D.Double polar) {
+        final double rho = polar.x, gamma = polar.y;
         final double x = rho * Math.cos(gamma);
         final double y = rho * Math.sin(gamma);
-        return new double[]{x, y};
+        return new Vector2D.Double(x, y);
     }
 
     /**
      * @param face Face [x, y]
      * @return IJ [i, j]
      */
-    public static double[] FaceToIJ(double[] face) {
-        return Vec2.transformMat2(Vec2.create(), face, BASIS_INVERSE);
+    public static Vector2D.Double FaceToIJ(Vector2D.Double face) {
+        return BASIS_INVERSE.transform(face);
     }
 
     /**
      * @param ij IJ [i, j]
      * @return Face [x, y]
      */
-    public static double[] IJToFace(double[] ij) {
-        return Vec2.transformMat2(Vec2.create(), ij, BASIS);
+    public static Vector2D.Double IJToFace(Vector2D.Double ij) {
+        return BASIS.transform(ij);
     }
 
     /**
@@ -100,17 +101,17 @@ public final class CoordinateTransforms {
      * @param triangle FaceTriangle, three Face [x, y] points
      * @return Barycentric [b0, b1, b2]
      */
-    public static double[] faceToBarycentric(double[] p, double[][] triangle) {
-        final double[] p1 = triangle[0], p2 = triangle[1], p3 = triangle[2];
-        final double[] d31 = {p1[0] - p3[0], p1[1] - p3[1]};
-        final double[] d23 = {p3[0] - p2[0], p3[1] - p2[1]};
-        final double[] d3p = {p[0] - p3[0], p[1] - p3[1]};
+    public static Vector3D.Double faceToBarycentric(Vector2D.Double p, Vector2D.Double[] triangle) {
+        final Vector2D.Double p1 = triangle[0], p2 = triangle[1], p3 = triangle[2];
+        final Vector2D.Double d31 = p1.subtract(p3);
+        final Vector2D.Double d23 = p3.subtract(p2);
+        final Vector2D.Double d3p = p.subtract(p3);
 
-        final double det = d23[0] * d31[1] - d23[1] * d31[0];
-        final double b0 = (d23[0] * d3p[1] - d23[1] * d3p[0]) / det;
-        final double b1 = (d31[0] * d3p[1] - d31[1] * d3p[0]) / det;
+        final double det = d23.x * d31.y - d23.y * d31.x;
+        final double b0 = (d23.x * d3p.y - d23.y * d3p.x) / det;
+        final double b1 = (d31.x * d3p.y - d31.y * d3p.x) / det;
         final double b2 = 1 - (b0 + b1);
-        return new double[]{b0, b1, b2};
+        return new Vector3D.Double(b0, b1, b2);
     }
 
     /**
@@ -120,35 +121,35 @@ public final class CoordinateTransforms {
      * @param triangle FaceTriangle, three Face [x, y] points
      * @return Face [x, y]
      */
-    public static double[] barycentricToFace(double[] b, double[][] triangle) {
-        final double[] p1 = triangle[0], p2 = triangle[1], p3 = triangle[2];
-        return new double[]{b[0] * p1[0] + b[1] * p2[0] + b[2] * p3[0], b[0] * p1[1] + b[1] * p2[1] + b[2] * p3[1]};
+    public static Vector2D.Double barycentricToFace(Vector3D.Double b, Vector2D.Double[] triangle) {
+        return triangle[0].combine(b.x, triangle[1], b.y).combine(1.0, triangle[2], b.z);
     }
 
     /**
      * @param xyz Cartesian [x, y, z]
      * @return Spherical [theta, phi] in radians
      */
-    public static double[] toSpherical(double[] xyz) {
-        final double theta = Math.atan2(xyz[1], xyz[0]);
+    public static Vector2D.Double toSpherical(Vector<?> xyz) {
+        final double x = xyz.get(0), y = xyz.get(1), z = xyz.get(2);
+        final double theta = Math.atan2(y, x);
         // atan2 keeps full precision near the poles, where acos(z/r) loses half of
         // the digits carried (its derivative blows up as z/r → ±1)
-        final double rxy = Math.sqrt(xyz[0] * xyz[0] + xyz[1] * xyz[1]);
-        final double phi = Math.atan2(rxy, xyz[2]);
-        return new double[]{theta, phi};
+        final double rxy = Math.sqrt(x * x + y * y);
+        final double phi = Math.atan2(rxy, z);
+        return new Vector2D.Double(theta, phi);
     }
 
     /**
      * @param spherical Spherical [theta, phi] in radians
      * @return Cartesian [x, y, z]
      */
-    public static double[] toCartesian(double[] spherical) {
-        final double theta = spherical[0], phi = spherical[1];
+    public static Vector3D.Double toCartesian(Vector2D.Double spherical) {
+        final double theta = spherical.x, phi = spherical.y;
         final double sinPhi = Math.sin(phi);
         final double x = sinPhi * Math.cos(theta);
         final double y = sinPhi * Math.sin(theta);
         final double z = Math.cos(phi);
-        return new double[]{x, y, z};
+        return new Vector3D.Double(x, y, z);
     }
 
     /**
@@ -167,14 +168,14 @@ public final class CoordinateTransforms {
      * @param lonLat LonLat [longitude, latitude] in degrees, longitude 0 to 360, latitude -90 to 90
      * @return Spherical [theta, phi] in radians
      */
-    public static double[] fromLonLat(double[] lonLat) {
-        final double longitude = lonLat[0], latitude = lonLat[1];
+    public static Vector2D.Double fromLonLat(Vector2D.Double lonLat) {
+        final double longitude = lonLat.x, latitude = lonLat.y;
         final double theta = degToRad((longitude + LONGITUDE_OFFSET));
 
         final double geodeticLat = degToRad(latitude);
         final double authalicLat = authalic.forward(geodeticLat);
         final double phi = (Math.PI / 2 - authalicLat);
-        return new double[]{theta, phi};
+        return new Vector2D.Double(theta, phi);
     }
 
     /**
@@ -193,48 +194,47 @@ public final class CoordinateTransforms {
      * @param spherical Spherical [theta, phi] in radians, theta (longitude) 0 to 2π, phi (colatitude) 0 to π
      * @return LonLat [longitude, latitude] in degrees
      */
-    public static double[] toLonLat(double[] spherical) {
-        final double theta = spherical[0], phi = spherical[1];
+    public static Vector2D.Double toLonLat(Vector2D.Double spherical) {
+        final double theta = spherical.x, phi = spherical.y;
         final double longitude = normalizeLongitude((radToDeg(theta) - LONGITUDE_OFFSET));
 
         final double authalicLat = (Math.PI / 2 - phi);
         final double geodeticLat = authalic.inverse(authalicLat);
         final double latitude = radToDeg(geodeticLat);
-        return new double[]{longitude, latitude};
+        return new Vector2D.Double(longitude, latitude);
     }
 
     /**
      * Normalizes longitude values in a contour to handle antimeridian crossing
      *
      * @param contour Array of LonLat [longitude, latitude] points
-     * @return Normalized contour with consistent longitude values (new arrays)
+     * @return Normalized contour with consistent longitude values (new vectors)
      */
-    public static double[][] normalizeLongitudes(double[][] contour) {
-        // Accumulate the centroid in Cartesian space directly — no intermediate
-        // points array, avoids one allocation per cell when called from cellToBoundary.
-        final double[] center = Vec3.create();
+    public static Vector2D.Double[] normalizeLongitudes(Vector2D.Double[] contour) {
+        // Accumulate the centroid in Cartesian space directly, without intermediate points array.
+        Vector3D.Double center = new Vector3D.Double();
         for (int i = 0; i < contour.length; i++) {
-            Vec3.add(center, center, toCartesian(fromLonLat(contour[i])));
+            center = center.add(toCartesian(fromLonLat(contour[i])));
         }
-        Vec3.normalize(center, center);
-        final double[] centerLonLat = toLonLat(toSpherical(center));
-        double centerLon = centerLonLat[0];
-        final double centerLat = centerLonLat[1];
+        center = center.normalize();
+        final Vector2D.Double centerLonLat = toLonLat(toSpherical(center));
+        double centerLon = centerLonLat.x;
+        final double centerLat = centerLonLat.y;
         if (centerLat > 89.99 || centerLat < -89.99) {
             // Near poles, use first point's longitude
-            centerLon = contour[0][0];
+            centerLon = contour[0].x;
         }
 
         centerLon = normalizeLongitude(centerLon);
 
-        final double[][] out = new double[contour.length][];
+        final Vector2D.Double[] out = new Vector2D.Double[contour.length];
         for (int i = 0; i < contour.length; i++) {
-            double longitude = contour[i][0];
-            final double latitude = contour[i][1];
+            double longitude = contour[i].x;
+            final double latitude = contour[i].y;
             // Adjust longitude to be closer to center
             while (longitude - centerLon > 180) longitude = (longitude - 360);
             while (longitude - centerLon < -180) longitude = (longitude + 360);
-            out[i] = new double[]{longitude, latitude};
+            out[i] = new Vector2D.Double(longitude, latitude);
         }
         return out;
     }

@@ -15,6 +15,9 @@
  */
 package org.geotoolkit.dggs.a5.internal.geometry;
 
+import static org.geotoolkit.dggs.a5.internal.Fixtures.v3s;
+import static org.geotoolkit.dggs.a5.internal.Fixtures.vec3;
+import org.apache.sis.maths.Vector3D;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.geotoolkit.dggs.a5.internal.Fixtures;
 import static org.geotoolkit.dggs.a5.internal.Fixtures.doubles;
@@ -48,9 +51,9 @@ public class PreparedPolygonTest {
             final JsonNode ring = f.get("ring");
             final double[][] ringVecs = new double[ring.size()][];
             for (int i = 0; i < ringVecs.length; i++) ringVecs[i] = llToVec(ring.get(i));
-            final PreparedPolygon prep = preparePolygon(new double[][][] {ringVecs});
+            final PreparedPolygon prep = preparePolygon(new Vector3D.Double[][] {v3s(ringVecs)});
             for (JsonNode p : f.get("points")) {
-                assertEquals(p.get("inside").asBoolean(), pointInPreparedPolygon(doubles(p.get("vec")), prep),
+                assertEquals(p.get("inside").asBoolean(), pointInPreparedPolygon(vec3(p.get("vec")), prep),
                         () -> name + " " + p.get("lonLat"));
             }
         }

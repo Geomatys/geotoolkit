@@ -15,6 +15,8 @@
  */
 package org.geotoolkit.dggs.a5.internal.lattice;
 
+import org.apache.sis.maths.Vector2D;
+
 import static org.geotoolkit.dggs.a5.internal.lattice.lsystem.Tables.POW2;
 
 /**
@@ -55,11 +57,11 @@ public final class Curve {
      * @param resolution curve level
      * @return containing triple
      */
-    public static Triple roundToTriple(double[] ij, int resolution) {
+    public static Triple roundToTriple(Vector2D.Double ij, int resolution) {
         final double maxRow = POW2[resolution] - 1;
-        double m = Math.floor(ij[0]);
-        double n = Math.floor(ij[1]);
-        int parity = ij[0] - m + (ij[1] - n) >= 1 ? 1 : 0;
+        double m = Math.floor(ij.x);
+        double n = Math.floor(ij.y);
+        int parity = ij.x - m + (ij.y - n) >= 1 ? 1 : 0;
         if (m < 0) m = 0;
         if (n < 0) n = 0;
         if (m + n + parity > maxRow) {

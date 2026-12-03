@@ -15,8 +15,9 @@
  */
 package org.geotoolkit.dggs.a5.internal.core;
 
+import org.apache.sis.maths.Matrix2D;
+import org.apache.sis.maths.Vector2D;
 import org.geotoolkit.dggs.a5.internal.geometry.PentagonShape;
-import org.geotoolkit.dggs.a5.internal.math.Vec2;
 import static org.geotoolkit.dggs.a5.internal.core.Constants.PI_OVER_10;
 import static org.geotoolkit.dggs.a5.internal.core.Constants.PI_OVER_5;
 import static org.geotoolkit.dggs.a5.internal.core.Constants.distanceToEdge;
@@ -24,8 +25,8 @@ import static org.geotoolkit.dggs.a5.internal.core.Constants.distanceToEdge;
 /**
  * Definition of the pentagon and triangle used for tiling the plane, in Face coordinates.
  *
- * <p>Port of upstream {@code core/pentagon.ts}. All arrays are shared constants: callers
- * must not modify them (clone {@link #PENTAGON} / {@link #TRIANGLE} before transforming).</p>
+ * <p>Port of upstream {@code core/pentagon.ts}. All values are shared constants: callers
+ * must not modify the {@link #BASIS} and {@link #BASIS_INVERSE} matrices.</p>
  *
  * @author Felix Palmer - original source code in TypeScript
  * @author Johann Sorel (Geomatys) - code ported to Java
@@ -43,7 +44,7 @@ public final class Pentagon {
     public static final double E = 149.7625318412527;
 
     /** Pentagon vertices, Face [x, y]. */
-    public static final double[] a, b, c, d, e;
+    public static final Vector2D.Double a, b, c, d, e;
 
     /**
      * Definition of pentagon used for tiling the plane.
@@ -53,62 +54,59 @@ public final class Pentagon {
     public static final PentagonShape PENTAGON;
 
     /** Triangle vertices (UVW), Face [x, y]. */
-    public static final double[] u, v, w;
+    public static final Vector2D.Double u, v, w;
     /** Angle of vertex v, in radians. */
     public static final double V;
     public static final PentagonShape TRIANGLE;
 
     /**
-     * Basis vectors used to layout primitive unit, as a column-major 2x2:
-     * columns are v and w, i.e. [v.x, v.y, w.x, w.y].
+     * Basis vectors used to layout primitive unit: columns are v and w.
      */
-    public static final double[] BASIS;
+    public static final Matrix2D BASIS;
     /**
      * Inverse of the fixed, provably-invertible lattice basis, computed once.
      */
-    public static final double[] BASIS_INVERSE;
+    public static final Matrix2D BASIS_INVERSE;
 
     static {
-        a = new double[]{0, 0};
-        b = new double[]{0, 1};
+        final Vector2D.Double origin = new Vector2D.Double(0, 0);
         // c & d calculated by circle intersections. Perhaps can obtain geometrically.
-        c = new double[]{0.7885966681787006, 1.6149108024237764};
-        d = new double[]{1.6171013659387945, 1.054928690397459};
-        e = new double[]{Math.cos(PI_OVER_10), Math.sin(PI_OVER_10)};
+        final Vector2D.Double c0 = new Vector2D.Double(0.7885966681787006, 1.6149108024237764);
 
         // Distance to edge midpoint
-        final double edgeMidpointD = 2 * Vec2.length(c) * Math.cos(PI_OVER_5);
+        final double edgeMidpointD = 2 * c0.length() * Math.cos(PI_OVER_5);
 
         // Lattice growth direction is AC, want to rotate it so that it is parallel to x-axis
-        final double BASIS_ROTATION = PI_OVER_5 - Math.atan2(c[1], c[0]); // -27.97 degrees
+        final double BASIS_ROTATION = PI_OVER_5 - Math.atan2(c0.y, c0.x); // -27.97 degrees
 
         // Scale to match unit sphere
         final double scale = (2 * distanceToEdge) / edgeMidpointD;
-        for (double[] p : new double[][]{a, b, c, d, e}) {
-            Vec2.scale(p, p, scale);
-            Vec2.rotate(p, p, new double[]{0, 0}, BASIS_ROTATION);
-        }
+        a = origin.scale(scale).rotate(origin, BASIS_ROTATION);
+        b = new Vector2D.Double(0, 1).scale(scale).rotate(origin, BASIS_ROTATION);
+        c = c0.scale(scale).rotate(origin, BASIS_ROTATION);
+        d = new Vector2D.Double(1.6171013659387945, 1.054928690397459).scale(scale).rotate(origin, BASIS_ROTATION);
+        e = new Vector2D.Double(Math.cos(PI_OVER_10), Math.sin(PI_OVER_10)).scale(scale).rotate(origin, BASIS_ROTATION);
 
-        PENTAGON = new PentagonShape(new double[][]{a, b, c, d, e});
+        PENTAGON = new PentagonShape(new Vector2D.Double[]{a, b, c, d, e});
 
-        final double bisectorAngle = Math.atan2(c[1], c[0]) - PI_OVER_5;
+        final double bisectorAngle = Math.atan2(c.y, c.x) - PI_OVER_5;
 
         // Define triangle also, as UVW
-        u = new double[]{0, 0};
+        u = new Vector2D.Double(0, 0);
         final double L = distanceToEdge / Math.cos(PI_OVER_5);
 
         V = bisectorAngle + PI_OVER_5;
-        v = new double[]{L * Math.cos(V), L * Math.sin(V)};
+        v = new Vector2D.Double(L * Math.cos(V), L * Math.sin(V));
 
         final double W = bisectorAngle - PI_OVER_5;
-        w = new double[]{L * Math.cos(W), L * Math.sin(W)};
-        TRIANGLE = new PentagonShape(new double[][]{u, v, w});
+        w = new Vector2D.Double(L * Math.cos(W), L * Math.sin(W));
+        TRIANGLE = new PentagonShape(new Vector2D.Double[]{u, v, w});
 
-        BASIS = new double[]{v[0], v[1], w[0], w[1]};
-        // Inlined 2x2 inverse (rather than a general matrix invert) — for column-major
-        // [a, b, c, d] the inverse is (1/det)·[d, -b, -c, a] with det = a·d - c·b.
+        BASIS = new Matrix2D(v.x, w.x, v.y, w.y);
+        // Inlined 2x2 inverse (rather than a general matrix invert) : with columns v and w,
+        // the inverse is (1/det)·[w.y, -w.x ; -v.y, v.x] with det = v.x·w.y - w.x·v.y.
         // Op order matches gl-matrix's mat2.invert so BASIS_INVERSE is bit-identical.
-        final double _basisDet = 1 / (v[0] * w[1] - w[0] * v[1]);
-        BASIS_INVERSE = new double[]{w[1] * _basisDet, -v[1] * _basisDet, -w[0] * _basisDet, v[0] * _basisDet};
+        final double _basisDet = 1 / (v.x * w.y - w.x * v.y);
+        BASIS_INVERSE = new Matrix2D(w.y * _basisDet, -w.x * _basisDet, -v.y * _basisDet, v.x * _basisDet);
     }
 }

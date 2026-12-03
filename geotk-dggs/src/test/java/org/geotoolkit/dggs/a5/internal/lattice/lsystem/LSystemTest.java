@@ -15,6 +15,7 @@
  */
 package org.geotoolkit.dggs.a5.internal.lattice.lsystem;
 
+import org.apache.sis.maths.Vector2D;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -99,7 +100,7 @@ public class LSystemTest {
                 final double i = f.get("i").asDouble();
                 final double j = f.get("j").asDouble();
                 final int res = f.get("resolution").asInt();
-                final long s = LSystem.tripleToSLattice(Curve.roundToTriple(new double[] {i, j}, res), res, orientation(f));
+                final long s = LSystem.tripleToSLattice(Curve.roundToTriple(new Vector2D.Double(i, j), res), res, orientation(f));
                 assertEquals(f.get("s").asLong(), s, "s for (" + i + "," + j + ") res=" + res + " ori=" + orientation(f));
             }
         }

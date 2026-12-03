@@ -20,6 +20,7 @@ import java.awt.image.RenderedImage;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 import javax.measure.IncommensurableException;
 import org.apache.sis.coverage.BandedCoverage;
@@ -185,7 +186,6 @@ public abstract class AbstractDggrsTest {
 
             //check the coder can find the zone using points inside the cell polygon
             for (Zone z : candidates) {
-                System.out.println(z.getGeographicIdentifier());
                 coder.setPrecisionLevel(z.getLocationType().getRefinementLevel());
 
                 final Polygon geometry = (Polygon) DiscreteGlobalGridSystems.toSISPolygon(z.getGeographicExtent());
@@ -205,11 +205,12 @@ public abstract class AbstractDggrsTest {
 
                     final String candidateInsideHash = coder.encode(candidateInside.asDirectPostion(null));
                     final String candidateOutsideHash = coder.encode(candidateOutside.asDirectPostion(null));
-                    System.out.println(z.getGeographicExtent().toString());
-                    System.out.println(candidateInside + " " +candidateOutside);
-                    System.out.println(candidateInsideHash + " " +candidateOutsideHash);
-                    assertEquals(z.getGeographicIdentifier().toString(), candidateInsideHash);
-                    assertNotEquals(z.getGeographicIdentifier().toString(), candidateOutsideHash);
+                    final Supplier<String> message = () -> "Zone " + z.getGeographicIdentifier()
+                            + ", extent " + z.getGeographicExtent()
+                            + ", inside " + candidateInside + " -> " + candidateInsideHash
+                            + ", outside " + candidateOutside + " -> " + candidateOutsideHash;
+                    assertEquals(z.getGeographicIdentifier().toString(), candidateInsideHash, message);
+                    assertNotEquals(z.getGeographicIdentifier().toString(), candidateOutsideHash, message);
                 }
             }
         }

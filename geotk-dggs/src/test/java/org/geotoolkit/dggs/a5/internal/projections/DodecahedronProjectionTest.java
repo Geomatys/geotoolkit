@@ -15,6 +15,8 @@
  */
 package org.geotoolkit.dggs.a5.internal.projections;
 
+import static org.geotoolkit.dggs.a5.internal.Fixtures.vec2;
+import org.apache.sis.maths.Vector2D;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.geotoolkit.dggs.a5.internal.Fixtures;
 import static org.geotoolkit.dggs.a5.internal.Fixtures.assertCloseToArray;
@@ -40,17 +42,17 @@ public class DodecahedronProjectionTest {
     @Test
     void forward_projections() {
         for (JsonNode testCase : TEST_DATA.get("forward")) {
-            final double[] result = dodecahedron.forward(doubles(testCase.get("input")), originId);
-            assertCloseToArray(doubles(testCase.get("expected")), result);
+            final Vector2D.Double result = dodecahedron.forward(vec2(testCase.get("input")), originId);
+            assertCloseToArray(vec2(testCase.get("expected")), result);
         }
     }
 
     @Test
     void round_trip_forward_projections() {
         for (JsonNode testCase : TEST_DATA.get("forward")) {
-            final double[] spherical = doubles(testCase.get("input"));
-            final double[] face = dodecahedron.forward(spherical, originId);
-            final double[] result = dodecahedron.inverse(face, originId);
+            final Vector2D.Double spherical = vec2(testCase.get("input"));
+            final Vector2D.Double face = dodecahedron.forward(spherical, originId);
+            final Vector2D.Double result = dodecahedron.inverse(face, originId);
             assertCloseToArray(spherical, result);
         }
     }
@@ -59,17 +61,17 @@ public class DodecahedronProjectionTest {
     @Test
     void inverse_projections() {
         for (JsonNode testCase : TEST_DATA.get("inverse")) {
-            final double[] result = dodecahedron.inverse(doubles(testCase.get("input")), originId);
-            assertCloseToArray(doubles(testCase.get("expected")), result);
+            final Vector2D.Double result = dodecahedron.inverse(vec2(testCase.get("input")), originId);
+            assertCloseToArray(vec2(testCase.get("expected")), result);
         }
     }
 
     @Test
     void round_trip_inverse_projections() {
         for (JsonNode testCase : TEST_DATA.get("inverse")) {
-            final double[] facePoint = doubles(testCase.get("input"));
-            final double[] spherical = dodecahedron.inverse(facePoint, originId);
-            final double[] result = dodecahedron.forward(spherical, originId);
+            final Vector2D.Double facePoint = vec2(testCase.get("input"));
+            final Vector2D.Double spherical = dodecahedron.inverse(facePoint, originId);
+            final Vector2D.Double result = dodecahedron.forward(spherical, originId);
             assertCloseToArray(facePoint, result);
         }
     }

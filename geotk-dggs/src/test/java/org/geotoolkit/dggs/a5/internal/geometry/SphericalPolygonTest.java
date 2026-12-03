@@ -16,16 +16,17 @@
 package org.geotoolkit.dggs.a5.internal.geometry;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import org.apache.sis.geometries.spherical.SphericalPolygon;
 import org.geotoolkit.dggs.a5.internal.Fixtures;
+import org.junit.jupiter.api.Test;
 import static org.geotoolkit.dggs.a5.internal.Fixtures.doubles;
-import static org.geotoolkit.dggs.a5.internal.geometry.SphericalPolygon.pointInSphericalPolygon;
-import static org.geotoolkit.dggs.a5.internal.geometry.SphericalPolygon.ringWindingSign;
+import static org.geotoolkit.dggs.a5.internal.Fixtures.v3s;
+import static org.geotoolkit.dggs.a5.internal.Fixtures.vec3;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import org.junit.jupiter.api.Test;
 
 /**
- * Port of upstream {@code tests/geometry/spherical-polygon-primitives.test.ts}.
+ * Port of upstream {@code tests/geometry/spherical-polygon-primitives.test.ts}, applied to the SIS {@link SphericalPolygon}.
  * Upstream generates one test per fixture entry; here each describe loops over its
  * fixtures, with the fixture name in assertion messages.
  *
@@ -61,7 +62,7 @@ public class SphericalPolygonTest {
             final String name = f.get("name").asText();
             final double[][] ringVecs = ringToVecs(f.get("ring"));
             for (JsonNode p : f.get("points")) {
-                final boolean result = pointInSphericalPolygon(doubles(p.get("vec")), ringVecs);
+                final boolean result = SphericalPolygon.ringContains(v3s(ringVecs), vec3(p.get("vec")));
                 assertEquals(p.get("inside").asBoolean(), result, () -> name + " " + p.get("lonLat"));
             }
             count++;
@@ -76,7 +77,7 @@ public class SphericalPolygonTest {
         for (JsonNode f : fixtures.get("ringWindingSign")) {
             final String name = f.get("name").asText();
             final double[][] ringVecs = ringToVecs(f.get("ring"));
-            assertEquals(f.get("sign").asInt(), ringWindingSign(ringVecs), name);
+            assertEquals(f.get("sign").asInt(), SphericalPolygon.orientation(v3s(ringVecs)), name);
             count++;
         }
         assertTrue(count > 0);

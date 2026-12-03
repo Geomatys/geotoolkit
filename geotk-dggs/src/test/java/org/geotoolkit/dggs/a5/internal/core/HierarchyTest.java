@@ -15,6 +15,7 @@
  */
 package org.geotoolkit.dggs.a5.internal.core;
 
+import org.apache.sis.maths.Vector2D;
 import java.util.Arrays;
 import org.geotoolkit.dggs.a5.internal.geometry.PentagonShape;
 import org.geotoolkit.dggs.a5.internal.lattice.Orientation;
@@ -32,9 +33,9 @@ import org.junit.jupiter.api.Test;
  */
 public class HierarchyTest {
 
-    private static double[][][] generateCells(int resolution, Orientation orientation) {
+    private static Vector2D.Double[][] generateCells(int resolution, Orientation orientation) {
         final int count = (int) Math.pow(4, resolution);
-        final double[][][] cells = new double[count][][];
+        final Vector2D.Double[][] cells = new Vector2D.Double[count][];
         for (int s = 0; s < count; s++) {
             final Cell cell = LSystem.sToCell(s, resolution, orientation);
             cells[s] = getPentagonVertices(resolution, 0, cell.triple(), cell.flavor()).getVertices();
@@ -43,17 +44,17 @@ public class HierarchyTest {
     }
 
     private static void verifyHierarchy(int resolution, Orientation orientation) {
-        final double[][][] level1Cells = generateCells(resolution, orientation);
-        final double[][][] level2Cells = generateCells(resolution + 1, orientation);
+        final Vector2D.Double[][] level1Cells = generateCells(resolution, orientation);
+        final Vector2D.Double[][] level2Cells = generateCells(resolution + 1, orientation);
 
         PentagonShape failedPentagon = null;
-        double[][] failedChild = null;
+        Vector2D.Double[] failedChild = null;
         for (int i = 0; i < level2Cells.length; i++) {
-            final double[][] child = level2Cells[i];
-            final double[][] parent = level1Cells[i / 4];
+            final Vector2D.Double[] child = level2Cells[i];
+            final Vector2D.Double[] parent = level1Cells[i / 4];
             final PentagonShape pentagon = new PentagonShape(parent);
             boolean contained = false;
-            for (final double[] vertex : child) {
+            for (final Vector2D.Double vertex : child) {
                 if (pentagon.containsPoint(vertex) > 0) {
                     contained = true;
                     break;
