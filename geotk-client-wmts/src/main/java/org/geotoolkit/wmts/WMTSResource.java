@@ -81,7 +81,7 @@ public final class WMTSResource extends AbstractGridCoverageResource implements 
     }
 
     @Override
-    public GridGeometry getGridGeometry() throws DataStoreException {
+    public GridGeometry getDomain() throws DataStoreException {
         return new TileMatrixSetCoverageReader<>(this).getGridGeometry();
     }
 

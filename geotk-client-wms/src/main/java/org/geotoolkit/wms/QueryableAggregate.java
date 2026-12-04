@@ -57,7 +57,7 @@ public class QueryableAggregate extends WMSAggregate implements GridCoverageReso
     }
 
     @Override
-    public GridGeometry getGridGeometry() throws DataStoreException {
+    public GridGeometry getDomain() throws DataStoreException {
         return queryableResource.getGridGeometry();
     }
 

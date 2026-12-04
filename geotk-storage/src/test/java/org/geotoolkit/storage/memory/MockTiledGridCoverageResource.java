@@ -174,7 +174,7 @@ final class MockTiledGridCoverageResource extends AbstractGridCoverageResource
     }
 
     @Override
-    public GridGeometry getGridGeometry() throws DataStoreException {
+    public GridGeometry getDomain() throws DataStoreException {
         return new TileMatrixSetCoverageReader<>(this).getGridGeometry();
     }
 

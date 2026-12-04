@@ -227,7 +227,7 @@ public final class AggregatedCoverageResource implements WritableAggregate, Grid
     }
 
     @Override
-    public synchronized GridGeometry getGridGeometry() throws DataStoreException {
+    public synchronized GridGeometry getDomain() throws DataStoreException {
         initModel();
         return cachedGridGeometry;
     }

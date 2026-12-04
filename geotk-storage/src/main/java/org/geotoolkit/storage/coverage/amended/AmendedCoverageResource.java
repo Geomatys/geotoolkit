@@ -228,7 +228,7 @@ public class AmendedCoverageResource implements Resource, GridCoverageResource, 
      * @return overridden grid geometry or original one is there are no overrides.
      */
     @Override
-    public GridGeometry getGridGeometry() throws DataStoreException {
+    public GridGeometry getDomain() throws DataStoreException {
         final GridGeometry originalGridGeometry = getOriginalGridGeometry();
         if (isGridGeometryOverriden()) {
             final GridExtent extent = originalGridGeometry.getExtent();

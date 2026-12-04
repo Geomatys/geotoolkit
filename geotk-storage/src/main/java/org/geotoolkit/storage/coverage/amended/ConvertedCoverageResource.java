@@ -86,7 +86,7 @@ public final class ConvertedCoverageResource extends AbstractGridCoverageResourc
     }
 
     @Override
-    public GridGeometry getGridGeometry() throws DataStoreException {
+    public GridGeometry getDomain() throws DataStoreException {
         return base.getGridGeometry();
     }
 

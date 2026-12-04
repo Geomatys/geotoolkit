@@ -70,7 +70,7 @@ public class TMSResource extends AbstractGridCoverageResource implements TiledRe
     }
 
     @Override
-    public GridGeometry getGridGeometry() throws DataStoreException {
+    public GridGeometry getDomain() throws DataStoreException {
         return new TileMatrixSetCoverageReader(this).getGridGeometry();
     }
 

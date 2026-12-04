@@ -427,7 +427,7 @@ public class WMSResource extends AbstractGridCoverageResource implements StoreRe
     }
 
     @Override
-    public GridGeometry getGridGeometry() throws DataStoreException {
+    public GridGeometry getDomain() throws DataStoreException {
         try {
             //we only know the envelope,
             return WMSUtilities.getGridGeometry(server, getLayerNames()[0]);

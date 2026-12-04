@@ -185,8 +185,8 @@ public class VI3GStore extends DataStore implements GridCoverageResource {
     }
 
     @Override
-    public GridGeometry getGridGeometry() throws DataStoreException {
-        return resource.getGridGeometry();
+    public GridGeometry getDomain() throws DataStoreException {
+        return resource.getDomain();
     }
 
     @Override
@@ -221,7 +221,7 @@ public class VI3GStore extends DataStore implements GridCoverageResource {
         }
 
         @Override
-        public synchronized GridGeometry getGridGeometry() throws DataStoreException {
+        public synchronized GridGeometry getDomain() throws DataStoreException {
             if (grid == null) {
                 GeographicCRS crs = CommonCRS.WGS84.geographic();
 

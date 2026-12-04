@@ -126,11 +126,8 @@ final class DimensionAddedCoverageResource extends DerivedGridCoverageResource {
         return source.getSampleDimensions();
     }
 
-    /**
-     * Returns the grid geometry of the original resource augmented with the dimensions to append.
-     */
     @Override
-    public GridGeometry getGridGeometry() throws DataStoreException {
+    public GridGeometry getDomain() throws DataStoreException {
         GridGeometry gg = gridGeometry;
         if (gg == null) try {
             gg = new GridGeometry(source.getGridGeometry(), dimToAdd);

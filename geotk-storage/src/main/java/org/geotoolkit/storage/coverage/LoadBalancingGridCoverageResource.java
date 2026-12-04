@@ -89,7 +89,7 @@ public final class LoadBalancingGridCoverageResource extends AbstractGridCoverag
     }
 
     @Override
-    public GridGeometry getGridGeometry() throws DataStoreException {
+    public GridGeometry getDomain() throws DataStoreException {
         return first.getGridGeometry();
     }
 

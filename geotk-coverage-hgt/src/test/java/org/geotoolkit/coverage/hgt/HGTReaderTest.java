@@ -236,7 +236,7 @@ public class HGTReaderTest {
 
     @Test
     public void verify_grid_geometry() {
-        final GridGeometry geometry = store.getGridGeometry();
+        final GridGeometry geometry = store.getDomain();
         assertTrue("Geometry should be complete", geometry.isDefined(GridGeometry.CRS | GridGeometry.GRID_TO_CRS | GridGeometry.EXTENT));
         final GeneralEnvelope expectedEnv = new GeneralEnvelope(CommonCRS.defaultGeographic());
         expectedEnv.setEnvelope(0, 0, 1, 1);

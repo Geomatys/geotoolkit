@@ -216,7 +216,7 @@ public class DefaultImageTile implements Tile {
         }
 
         @Override
-        public GridGeometry getGridGeometry() throws DataStoreException {
+        public GridGeometry getDomain() throws DataStoreException {
             return TileMatrices.getTileGridGeometry2D(matrix, position, matrix.getTileSize());
         }
 

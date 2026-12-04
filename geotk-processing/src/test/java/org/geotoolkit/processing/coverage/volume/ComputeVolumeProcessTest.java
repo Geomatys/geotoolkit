@@ -419,7 +419,7 @@ public class ComputeVolumeProcessTest {
         }
 
         @Override
-        public GridGeometry getGridGeometry() throws DataStoreException, CancellationException {
+        public GridGeometry getDomain() throws DataStoreException, CancellationException {
             return coverage.getGridGeometry();
         }
 

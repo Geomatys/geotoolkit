@@ -72,7 +72,7 @@ public class WMSCCoverageResource extends AbstractGridCoverageResource implement
     }
 
     @Override
-    public GridGeometry getGridGeometry() throws DataStoreException {
+    public GridGeometry getDomain() throws DataStoreException {
         return new TileMatrixSetCoverageReader<>(this).getGridGeometry();
     }
 
