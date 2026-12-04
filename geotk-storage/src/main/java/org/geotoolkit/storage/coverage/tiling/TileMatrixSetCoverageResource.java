@@ -97,7 +97,7 @@ public final class TileMatrixSetCoverageResource extends AbstractGridCoverageRes
      * @return GridGeometry of the default TileMatrixSet.
      */
     @Override
-    public GridGeometry getGridGeometry() throws DataStoreException {
+    public GridGeometry getDomain() throws DataStoreException {
         if (sets.isEmpty()) return GridGeometry.UNDEFINED;
         return getGridGeometry(sets.get(0));
     }

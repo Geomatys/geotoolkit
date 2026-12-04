@@ -101,7 +101,7 @@ public final class CoverageResource extends AbstractGridCoverageResource {
      * unsupported (irregular) axis
      */
     @Override
-    public synchronized GridGeometry getGridGeometry() throws DataStoreException {
+    public synchronized GridGeometry getDomain() throws DataStoreException {
         if (gridGeometry == null) {
             try {
                 final DomainSet domainSet = api.getCoverageDomainSet(

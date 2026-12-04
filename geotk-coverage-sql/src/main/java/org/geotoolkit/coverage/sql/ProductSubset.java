@@ -104,7 +104,7 @@ final class ProductSubset extends AbstractGridCoverageResource {
      * @todo need to build a grid geometry representative of all entries.
      */
     @Override
-    public GridGeometry getGridGeometry() throws DataStoreException {
+    public GridGeometry getDomain() throws DataStoreException {
         return representative.getGridGeometry();
     }
 

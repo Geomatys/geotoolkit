@@ -48,7 +48,7 @@ final class ResampledGridCoverageResource extends DerivedGridCoverageResource {
     }
 
     @Override
-    public GridGeometry getGridGeometry() {
+    public GridGeometry getDomain() throws DataStoreException {
         return outputGeometry;
     }
 

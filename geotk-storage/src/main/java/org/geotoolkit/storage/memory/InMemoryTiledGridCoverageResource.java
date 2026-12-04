@@ -143,7 +143,7 @@ public class InMemoryTiledGridCoverageResource extends AbstractGridCoverageResou
     }
 
     @Override
-    public GridGeometry getGridGeometry() throws DataStoreException {
+    public GridGeometry getDomain() throws DataStoreException {
         return new TileMatrixSetCoverageReader<>(this).getGridGeometry();
     }
 

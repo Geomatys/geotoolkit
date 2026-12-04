@@ -65,7 +65,7 @@ public class WCSResource extends AbstractGridCoverageResource implements StoreRe
     }
 
     @Override
-    public GridGeometry getGridGeometry() throws DataStoreException {
+    public GridGeometry getDomain() throws DataStoreException {
         return new GridGeometry(null, brief.getLonLatEnvelope(), GridOrientation.HOMOTHETY);
     }
 

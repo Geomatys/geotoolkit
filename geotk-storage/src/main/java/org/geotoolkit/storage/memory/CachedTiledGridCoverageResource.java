@@ -207,8 +207,8 @@ public class CachedTiledGridCoverageResource <T extends TiledResource & org.apac
     }
 
     @Override
-    public GridGeometry getGridGeometry() throws DataStoreException {
-        return parent.getGridGeometry();
+    public GridGeometry getDomain() throws DataStoreException {
+        return parent.getDomain();
     }
 
     /**

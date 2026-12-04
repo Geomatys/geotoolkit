@@ -77,7 +77,7 @@ final class MaskGridCoverageResource extends DerivedGridCoverageResource {
     }
 
     @Override
-    public GridGeometry getGridGeometry() throws DataStoreException {
+    public GridGeometry getDomain() throws DataStoreException {
         return source.getGridGeometry();
     }
 

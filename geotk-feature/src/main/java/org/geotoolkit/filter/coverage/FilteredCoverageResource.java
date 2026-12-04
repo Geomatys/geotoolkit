@@ -74,6 +74,11 @@ final class FilteredCoverageResource extends AbstractGridCoverageResource {
     }
 
     @Override
+    public GridGeometry getDomain() throws DataStoreException {
+        return source.getDomain();
+    }
+
+    @Override
     public GridGeometry getGridGeometry() throws DataStoreException {
         return source.getGridGeometry();
     }

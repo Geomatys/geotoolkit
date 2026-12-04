@@ -93,8 +93,8 @@ final class TiffStore extends DataStore implements WritableGridCoverageResource 
     }
 
     @Override
-    public GridGeometry getGridGeometry() throws DataStoreException {
-        return resource.getGridGeometry();
+    public GridGeometry getDomain() throws DataStoreException {
+        return resource.getDomain();
     }
 
     @Override
@@ -142,7 +142,7 @@ final class TiffStore extends DataStore implements WritableGridCoverageResource 
         }
 
         @Override
-        public synchronized GridGeometry getGridGeometry() throws DataStoreException {
+        public synchronized GridGeometry getDomain() throws DataStoreException {
             initMetas();
             return gridGeometry;
         }

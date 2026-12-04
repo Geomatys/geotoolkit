@@ -71,7 +71,7 @@ final class PortrayalCoverageResource extends AbstractGridCoverageResource {
     }
 
     @Override
-    public GridGeometry getGridGeometry() throws DataStoreException, CancellationException {
+    public GridGeometry getDomain() throws DataStoreException, CancellationException {
         //we only know the envelope
         final GridGeometry gridGeom = new GridGeometry(null, null, scene.getContext().getEnvelope().get(), GridRoundingMode.ENCLOSING);
         return gridGeom;

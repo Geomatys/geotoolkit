@@ -123,8 +123,8 @@ public class HGTStore extends DataStore implements GridCoverageResource {
     public void close() {}
 
     @Override
-    public GridGeometry getGridGeometry() {
-        return resource.getGridGeometry();
+    public GridGeometry getDomain() {
+        return resource.getDomain();
     }
 
     @Override
@@ -177,7 +177,7 @@ public class HGTStore extends DataStore implements GridCoverageResource {
         }
 
         @Override
-        public GridGeometry getGridGeometry() {
+        public GridGeometry getDomain() {
             return grid;
         }
 

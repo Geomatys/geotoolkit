@@ -66,9 +66,9 @@ public class InMemoryGridCoverageResource extends AbstractGridCoverageResource i
     }
 
     @Override
-    public GridGeometry getGridGeometry() throws DataStoreException {
+    public GridGeometry getDomain() throws DataStoreException {
         if (coverage == null) throw new DataStoreException("Coverage is undefined");
-        return coverage.getGridGeometry();
+        return coverage.getDomain();
     }
 
     @Override
