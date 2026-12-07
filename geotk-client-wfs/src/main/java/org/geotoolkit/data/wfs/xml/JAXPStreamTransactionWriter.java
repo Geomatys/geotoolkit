@@ -344,7 +344,7 @@ public class JAXPStreamTransactionWriter {
                     marshaller.marshal(new ObjectFactory().createValue(value), writer);
                     GMLPOOL.recycle(marshaller);
 
-                }else if(value instanceof org.opengis.geometry.Geometry){
+                }else if(value instanceof org.opengis.geometry.pending.Geometry){
                     final Marshaller marshaller = POOL.acquireMarshaller();
                     marshaller.setProperty(marshaller.JAXB_FRAGMENT, Boolean.TRUE);
                     marshaller.marshal(new ObjectFactory().createValue(value), writer);
@@ -425,7 +425,7 @@ public class JAXPStreamTransactionWriter {
             return TYPE_DATE;
         } else if(candidate instanceof Float || candidate instanceof Double) {
             return TYPE_DECIMAL;
-        } else if(candidate instanceof org.opengis.geometry.Geometry) {
+        } else if(candidate instanceof org.opengis.geometry.pending.Geometry) {
             //is that correct ?
             return GML_PREFIX+':'+"Geometry";
         } else {

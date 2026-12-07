@@ -21,7 +21,6 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import org.apache.sis.util.collection.Containers;
-import org.geotoolkit.filter.capability.GeometryOperand;
 
 /**
  * Immutable spatial operator.

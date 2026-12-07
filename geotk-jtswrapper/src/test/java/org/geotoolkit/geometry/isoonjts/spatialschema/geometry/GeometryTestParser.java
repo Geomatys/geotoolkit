@@ -34,8 +34,8 @@ import org.w3c.dom.Element;
 import org.w3c.dom.NamedNodeMap;
 import org.xml.sax.SAXException;
 import org.xml.sax.InputSource;
-import org.opengis.geometry.Geometry;
-import org.opengis.geometry.PositionFactory;
+import org.opengis.geometry.pending.Geometry;
+import org.opengis.geometry.pending.PositionFactory;
 import org.apache.sis.referencing.CommonCRS;
 import org.geotoolkit.geometry.isoonjts.GeometryParser;
 

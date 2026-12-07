@@ -16,7 +16,7 @@
  */
 package org.geotoolkit.display2d.primitive.iso;
 
-import org.opengis.geometry.Geometry;
+import org.opengis.geometry.pending.Geometry;
 
 
 /**

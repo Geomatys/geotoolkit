@@ -89,7 +89,7 @@ import org.opengis.feature.FeatureType;
 import org.opengis.feature.Property;
 import org.opengis.feature.PropertyType;
 import org.opengis.geometry.Envelope;
-import org.opengis.geometry.Geometry;
+import org.opengis.geometry.pending.Geometry;
 import org.opengis.referencing.crs.CoordinateReferenceSystem;
 import org.opengis.util.FactoryException;
 import org.opengis.util.GenericName;

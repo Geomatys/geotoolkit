@@ -21,7 +21,7 @@ import org.geotoolkit.geometry.isoonjts.spatialschema.geometry.primitive.JTSPoin
 import org.geotoolkit.geometry.isoonjts.spatialschema.geometry.primitive.JTSPolyhedralSurface;
 import org.geotoolkit.geometry.isoonjts.spatialschema.geometry.primitive.JTSRing;
 import org.geotoolkit.geometry.isoonjts.spatialschema.geometry.primitive.JTSSurfaceBoundary;
-import org.opengis.geometry.Geometry;
+import org.opengis.geometry.pending.Geometry;
 
 /**
  *

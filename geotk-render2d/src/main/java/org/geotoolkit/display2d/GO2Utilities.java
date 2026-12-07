@@ -511,7 +511,7 @@ public final class GO2Utilities {
         return JTS.asShape(geom);
     }
 
-    public static Shape toJava2D(final org.opengis.geometry.Geometry geom){
+    public static Shape toJava2D(final org.opengis.geometry.pending.Geometry geom){
         if(geom instanceof JTSGeometry geo){
             return toJava2D(geo.getJTSGeometry());
         }else{
@@ -539,7 +539,7 @@ public final class GO2Utilities {
         return left.intersects(right);
     }
 
-    public static boolean testHit(final org.opengis.geometry.Geometry left, final org.opengis.geometry.Geometry right){
+    public static boolean testHit(final org.opengis.geometry.pending.Geometry left, final org.opengis.geometry.pending.Geometry right){
         return left.intersects(right);
     }
 

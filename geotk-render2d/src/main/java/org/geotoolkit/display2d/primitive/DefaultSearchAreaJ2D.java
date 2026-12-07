@@ -21,7 +21,7 @@ import java.awt.Shape;
 import org.geotoolkit.display.DefaultSearchArea;
 import org.geotoolkit.display.SearchArea;
 import org.geotoolkit.display2d.GO2Utilities;
-import org.opengis.geometry.Geometry;
+import org.opengis.geometry.pending.Geometry;
 
 /**
  *

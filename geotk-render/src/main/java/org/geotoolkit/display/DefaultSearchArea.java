@@ -16,7 +16,7 @@
  */
 package org.geotoolkit.display;
 
-import org.opengis.geometry.Geometry;
+import org.opengis.geometry.pending.Geometry;
 
 /**
  * Default implementation of search area.

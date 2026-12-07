@@ -23,7 +23,7 @@ import jakarta.xml.bind.annotation.XmlElement;
 import jakarta.xml.bind.annotation.XmlType;
 import org.geotoolkit.gml.xml.v311.MeasureType;
 import org.geotoolkit.gml.xml.v311.SolidPropertyType;
-import org.opengis.geometry.Geometry;
+import org.opengis.geometry.pending.Geometry;
 
 /**
  * A "SamplingSolid" is an identified 3-D spatial feature used in sampling.

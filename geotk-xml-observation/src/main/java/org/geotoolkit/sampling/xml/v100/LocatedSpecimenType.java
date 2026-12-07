@@ -22,7 +22,7 @@ import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlElement;
 import jakarta.xml.bind.annotation.XmlType;
 import org.geotoolkit.gml.xml.v311.GeometryPropertyType;
-import org.opengis.geometry.Geometry;
+import org.opengis.geometry.pending.Geometry;
 
 
 /**

@@ -139,7 +139,7 @@ public final class HIPSCoverageResource extends TiledDiscreteGlobalGridCoverageR
     }
 
     @Override
-    public DiscreteGlobalGridGeometry getGridGeometry() {
+    public DiscreteGlobalGridGeometry getDomain() {
         return DiscreteGlobalGridGeometry.unstructured(HEALPIX, null, null);
     }
 

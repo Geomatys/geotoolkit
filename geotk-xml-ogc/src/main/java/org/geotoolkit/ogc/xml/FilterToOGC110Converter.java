@@ -403,8 +403,8 @@ public class FilterToOGC110Converter implements FilterToOGCConverter<FilterType>
                     jaxGeom = null;
                 }
                 jaxEnv = null;
-            } else if (geom instanceof org.opengis.geometry.Geometry) {
-                final AbstractGeometryType gt = GMLUtilities.getGMLFromISO((org.opengis.geometry.Geometry) geom);
+            } else if (geom instanceof org.opengis.geometry.pending.Geometry) {
+                final AbstractGeometryType gt = GMLUtilities.getGMLFromISO((org.opengis.geometry.pending.Geometry) geom);
                 // TODO use gml method to return any JAXBElement
                 if (gt instanceof PointType) {
                     jaxGeom = gml_factory.createPoint((PointType) gt);

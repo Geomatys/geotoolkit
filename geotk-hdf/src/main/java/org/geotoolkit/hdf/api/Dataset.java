@@ -59,7 +59,7 @@ import org.apache.sis.referencing.datum.DefaultEngineeringDatum;
 import org.apache.sis.referencing.datum.DefaultTemporalDatum;
 import org.apache.sis.storage.AbstractResource;
 import org.apache.sis.storage.DataStoreException;
-import org.apache.sis.storage.netcdf.AttributeNames;
+import org.apache.sis.storage.ndarray.AttributeNames;
 import org.apache.sis.util.ArraysExt;
 import static org.apache.sis.util.ArraysExt.swap;
 import org.apache.sis.util.iso.Names;

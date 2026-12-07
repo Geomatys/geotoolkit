@@ -16,7 +16,7 @@
  */
 package org.geotoolkit.display;
 
-import org.opengis.geometry.Geometry;
+import org.opengis.geometry.pending.Geometry;
 
 /**
  * A search area describe the geometric element that should contain or intersect

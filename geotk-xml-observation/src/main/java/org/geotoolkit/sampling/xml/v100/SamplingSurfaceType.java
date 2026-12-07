@@ -25,7 +25,7 @@ import org.geotoolkit.gml.xml.v311.EnvelopeType;
 import org.geotoolkit.gml.xml.v311.FeaturePropertyType;
 import org.geotoolkit.gml.xml.v311.MeasureType;
 import org.geotoolkit.gml.xml.v311.SurfacePropertyType;
-import org.opengis.geometry.Geometry;
+import org.opengis.geometry.pending.Geometry;
 
 
 /**

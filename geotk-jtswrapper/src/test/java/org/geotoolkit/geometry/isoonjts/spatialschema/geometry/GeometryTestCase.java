@@ -17,7 +17,7 @@
 package org.geotoolkit.geometry.isoonjts.spatialschema.geometry;
 
 
-import org.opengis.geometry.Geometry;
+import org.opengis.geometry.pending.Geometry;
 
 import java.util.Iterator;
 import java.util.List;

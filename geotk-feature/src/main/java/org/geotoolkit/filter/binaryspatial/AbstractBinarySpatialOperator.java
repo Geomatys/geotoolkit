@@ -119,7 +119,7 @@ public abstract class AbstractBinarySpatialOperator<E extends Expression,F exten
                 LOGGER.log(Level.INFO, "Could not convert expression : "+exp+" to geometry for object : "+object+"\n"+ex.getMessage(), ex);
                 candidate = null;
             }
-        }else if(value instanceof org.opengis.geometry.Geometry geo){
+        }else if(value instanceof org.opengis.geometry.pending.Geometry geo){
             if(geo instanceof AbstractJTSGeometry) {
                 candidate = ((AbstractJTSGeometry)geo).getJTSGeometry();
             }else{

@@ -84,7 +84,7 @@ import static org.geotoolkit.util.DomUtilities.getListElements;
 import static org.geotoolkit.util.DomUtilities.textAttributeValueSafe;
 import static org.geotoolkit.util.DomUtilities.textValueSafe;
 import org.opengis.geometry.DirectPosition;
-import org.opengis.geometry.Geometry;
+import org.opengis.geometry.pending.Geometry;
 import org.opengis.metadata.acquisition.AcquisitionInformation;
 import org.opengis.metadata.citation.DateType;
 import org.opengis.metadata.citation.Role;

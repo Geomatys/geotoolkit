@@ -93,7 +93,7 @@ class XmlFeatureReader implements Iterator<Feature> {
             final Feature f = type.newInstance();
             f.setPropertyValue(AttributeConvention.IDENTIFIER, feature.getId());
 
-            final org.opengis.geometry.Geometry isoGeom = feature.getGeometry();
+            final org.opengis.geometry.pending.Geometry isoGeom = feature.getGeometry();
             try {
                 final Geometry geom;
                 if (isoGeom instanceof AbstractGeometry) {

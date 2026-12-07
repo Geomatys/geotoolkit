@@ -13,8 +13,8 @@ package org.geotoolkit.geometry.isoonjts.spatialschema.geometry;
 
 import org.geotoolkit.geometry.isoonjts.spatialschema.geometry.complex.JTSComplex;
 import org.opengis.referencing.crs.CoordinateReferenceSystem;
-import org.opengis.geometry.Boundary;
-import org.opengis.geometry.Geometry;
+import org.opengis.geometry.pending.Boundary;
+import org.opengis.geometry.pending.Geometry;
 
 
 /**

@@ -19,8 +19,7 @@ import org.geotoolkit.geometry.isoonjts.JTSUtils;
 import org.geotoolkit.geometry.isoonjts.spatialschema.geometry.AbstractJTSGeometry;
 
 import org.geotoolkit.internal.jaxb.GeometryAdapter;
-import org.geotoolkit.util.Utilities;
-import org.opengis.geometry.Geometry;
+import org.opengis.geometry.pending.Geometry;
 import org.opengis.referencing.crs.CoordinateReferenceSystem;
 import org.opengis.geometry.complex.Complex;
 import org.opengis.geometry.primitive.Primitive;

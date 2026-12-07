@@ -26,7 +26,6 @@ import static org.apache.sis.util.ArgumentChecks.*;
 import org.apache.sis.util.collection.Containers;
 import org.apache.sis.util.iso.Names;
 import org.opengis.filter.SpatialOperatorName;
-import org.geotoolkit.filter.capability.GeometryOperand;
 import org.opengis.filter.capability.SpatialCapabilities;
 import org.opengis.util.LocalName;
 import org.opengis.util.ScopedName;

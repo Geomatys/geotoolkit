@@ -31,7 +31,7 @@ import org.apache.sis.measure.Units;
 import org.geotoolkit.gml.xml.v321.EnvelopeType;
 import org.opengis.filter.Expression;
 import org.opengis.filter.DistanceOperator;
-import org.opengis.geometry.Geometry;
+import org.opengis.geometry.pending.Geometry;
 
 /**
  * <p>Java class for DistanceBufferType complex type.

@@ -19,15 +19,13 @@ package org.geotoolkit.geometry.isoonjts.spatialschema.geometry;
 import static org.junit.Assert.*;
 import org.junit.Test;
 import org.opengis.geometry.DirectPosition;
-import org.opengis.geometry.TransfiniteSet;
-import org.opengis.geometry.primitive.Curve;
+import org.opengis.geometry.pending.TransfiniteSet;
 import org.opengis.geometry.primitive.CurveSegment;
 import org.opengis.geometry.primitive.Surface;
 
 /**
  * @author Jody Garnett
  * @author Joel Skelton
- * @module
  */
 public class IntersectionTest extends AbstractGeometryTest {
 

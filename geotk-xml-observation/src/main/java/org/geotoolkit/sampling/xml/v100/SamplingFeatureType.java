@@ -31,7 +31,7 @@ import org.geotoolkit.observation.xml.v100.ObservationType;
 import org.geotoolkit.observation.xml.v100.SurveyProcedureType;
 import org.geotoolkit.sampling.xml.SamplingFeature;
 import org.apache.sis.util.ComparisonMode;
-import org.opengis.geometry.Geometry;
+import org.opengis.geometry.pending.Geometry;
 
 // openGis dependencies
 import org.opengis.observation.AnyFeature;

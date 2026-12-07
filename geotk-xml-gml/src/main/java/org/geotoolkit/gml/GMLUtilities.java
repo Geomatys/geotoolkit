@@ -47,7 +47,7 @@ import org.geotoolkit.gml.xml.v311.RingType;
 import org.geotoolkit.gml.xml.v311.SurfaceInterpolationType;
 
 import org.opengis.geometry.DirectPosition;
-import org.opengis.geometry.Geometry;
+import org.opengis.geometry.pending.Geometry;
 import org.opengis.geometry.aggregate.MultiCurve;
 import org.opengis.geometry.aggregate.MultiPoint;
 import org.opengis.geometry.aggregate.MultiPrimitive;
@@ -89,7 +89,7 @@ public class GMLUtilities {
      * <li>Only partial management of geometries</li>
      * </ol>
      */
-    public static AbstractGeometryType getGMLFromISO(final org.opengis.geometry.Geometry geometry) {
+    public static AbstractGeometryType getGMLFromISO(final org.opengis.geometry.pending.Geometry geometry) {
        if (geometry instanceof Point point) {
            PointType gmlPoint = new PointType(null, point.getDirectPosition());
            return gmlPoint;

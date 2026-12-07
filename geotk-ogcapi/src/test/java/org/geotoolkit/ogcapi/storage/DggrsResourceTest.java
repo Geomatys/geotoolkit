@@ -51,7 +51,7 @@ public class DggrsResourceTest {
                     System.out.println(c.getIdentifier().get());
 
                     if (c instanceof CodedResource dggr) {
-                        CodedGeometry grid = dggr.getGridGeometry();
+                        CodedGeometry grid = dggr.getDomain();
                         for (CodedGeometry g : dggr.getAlternateGridGeometry()) {
                             System.out.println("- " + g.getReferenceSystem().getName().getCode());
                         }

@@ -30,7 +30,7 @@ import org.apache.sis.measure.Units;
 import org.geotoolkit.gml.xml.v212.AbstractGeometryType;
 import org.opengis.filter.Expression;
 import org.opengis.filter.DistanceOperator;
-import org.opengis.geometry.Geometry;
+import org.opengis.geometry.pending.Geometry;
 
 
 /**

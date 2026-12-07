@@ -71,7 +71,6 @@ import org.apache.sis.storage.rs.CodedCoverage;
 import org.apache.sis.storage.rs.CodedGeometry;
 import org.apache.sis.storage.rs.CodedResource;
 import org.apache.sis.storage.rs.WritableCodeIterator;
-import org.opengis.feature.FeatureType;
 import org.opengis.geometry.Envelope;
 import org.opengis.referencing.operation.TransformException;
 import org.opengis.util.FactoryException;
@@ -314,7 +313,7 @@ public final class DggrsResource extends CollectionItemResource implements Aggre
         }
 
         @Override
-        public CodedGeometry getGridGeometry() throws DataStoreException {
+        public CodedGeometry getDomain() throws DataStoreException {
             return geometry;
         }
 

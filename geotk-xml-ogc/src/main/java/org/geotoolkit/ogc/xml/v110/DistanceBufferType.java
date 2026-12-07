@@ -45,7 +45,7 @@ import org.geotoolkit.gml.xml.v311.PointType;
 import org.geotoolkit.gml.xml.v311.PolyhedralSurfaceType;
 import org.geotoolkit.gml.xml.v311.RingType;
 import org.opengis.filter.DistanceOperator;
-import org.opengis.geometry.Geometry;
+import org.opengis.geometry.pending.Geometry;
 
 
 /**

@@ -18,8 +18,8 @@
 package org.geotoolkit.geometry.isoonjts;
 
 import org.opengis.geometry.DirectPosition;
-import org.opengis.geometry.Geometry;
-import org.opengis.geometry.PositionFactory;
+import org.opengis.geometry.pending.Geometry;
+import org.opengis.geometry.pending.PositionFactory;
 import org.opengis.geometry.aggregate.AggregateFactory;
 import org.opengis.geometry.aggregate.MultiPrimitive;
 import org.opengis.geometry.coordinate.LineString;

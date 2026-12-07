@@ -48,7 +48,7 @@ public class HIPSTest {
                     System.out.println(dgr.getAvailableDepths());
                     System.out.println(dgr.getMaxRelativeDepth());
 
-                    final DiscreteGlobalGridReferenceSystem dggrs = dgr.getGridGeometry().getReferenceSystem();
+                    final DiscreteGlobalGridReferenceSystem dggrs = dgr.getDomain().getReferenceSystem();
                     final DiscreteGlobalGridReferenceSystem.Coder coder = dggrs.createCoder();
                     final List<Object> roots = dggrs.getGridSystem().getHierarchy().getGrids().get(0).getZones().map(Zone::getIdentifier).toList();
                     final Zone baseZone = coder.decode(roots.get(0));

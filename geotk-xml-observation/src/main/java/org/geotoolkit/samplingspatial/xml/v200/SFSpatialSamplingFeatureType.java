@@ -33,7 +33,7 @@ import org.apache.sis.xml.bind.metadata.DQ_Element;
 import org.geotoolkit.observation.xml.v200.OMProcessPropertyType;
 import org.geotoolkit.sampling.xml.v200.SFSamplingFeatureType;
 import org.apache.sis.util.ComparisonMode;
-import org.opengis.geometry.Geometry;
+import org.opengis.geometry.pending.Geometry;
 import org.opengis.metadata.quality.PositionalAccuracy;
 
 

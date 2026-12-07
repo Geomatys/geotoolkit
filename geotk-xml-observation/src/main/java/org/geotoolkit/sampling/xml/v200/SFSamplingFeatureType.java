@@ -35,7 +35,7 @@ import org.apache.sis.xml.bind.metadata.LI_Lineage;
 import org.geotoolkit.observation.xml.v200.NamedValuePropertyType;
 import org.geotoolkit.observation.xml.v200.OMObservationPropertyType;
 import org.apache.sis.util.ComparisonMode;
-import org.opengis.geometry.Geometry;
+import org.opengis.geometry.pending.Geometry;
 import org.opengis.metadata.lineage.Lineage;
 import org.opengis.observation.AnyFeature;
 import org.opengis.observation.Observation;

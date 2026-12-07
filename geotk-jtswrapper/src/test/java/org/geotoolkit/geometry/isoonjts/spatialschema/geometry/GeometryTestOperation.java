@@ -18,8 +18,8 @@ package org.geotoolkit.geometry.isoonjts.spatialschema.geometry;
 
 
 import org.opengis.geometry.DirectPosition;
-import org.opengis.geometry.Geometry;
-import org.opengis.geometry.TransfiniteSet;
+import org.opengis.geometry.pending.Geometry;
+import org.opengis.geometry.pending.TransfiniteSet;
 
 import java.util.Map;
 import java.util.HashMap;

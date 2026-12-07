@@ -23,7 +23,7 @@ import org.geotoolkit.geometry.isoonjts.spatialschema.geometry.geometry.JTSPoint
 import org.apache.sis.referencing.CommonCRS;
 import org.opengis.geometry.DirectPosition;
 import org.opengis.coordinate.MismatchedDimensionException;
-import org.opengis.geometry.PositionFactory;
+import org.opengis.geometry.pending.PositionFactory;
 import org.opengis.geometry.coordinate.PointArray;
 import org.opengis.referencing.crs.CoordinateReferenceSystem;
 

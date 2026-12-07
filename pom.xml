@@ -171,7 +171,7 @@
     <maven.build.timestamp.format>yyyy-MM-dd HH:mm:ss</maven.build.timestamp.format>
 
     <!-- associated projects dependencies -->
-    <geoapi.version>4.0-M29</geoapi.version>
+    <geoapi.version>4.0-SNAPSHOT</geoapi.version>
     <sis.version>2.0-SNAPSHOT</sis.version>
 
     <!--
@@ -226,6 +226,11 @@
           <artifactId>geoapi-conformance</artifactId>
           <version>${geoapi.version}</version>
           <scope>test</scope>
+      </dependency>
+      <dependency>
+         <groupId>org.opengis</groupId>
+         <artifactId>geoapi</artifactId>
+         <version>${geoapi.version}</version>
       </dependency>
       <dependency>
          <groupId>org.opengis</groupId>

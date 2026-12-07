@@ -20,7 +20,7 @@ import org.geotoolkit.geometry.isoonjts.spatialschema.geometry.AbstractJTSGeomet
 import org.geotoolkit.geometry.jts.SRIDGenerator;
 import org.geotoolkit.geometry.jts.SRIDGenerator.Version;
 
-import org.opengis.geometry.Geometry;
+import org.opengis.geometry.pending.Geometry;
 import org.opengis.referencing.crs.CoordinateReferenceSystem;
 import org.opengis.geometry.aggregate.Aggregate;
 

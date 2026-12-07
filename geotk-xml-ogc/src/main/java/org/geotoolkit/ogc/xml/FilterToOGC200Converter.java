@@ -328,7 +328,7 @@ public class FilterToOGC200Converter implements FilterToOGCConverter<FilterType>
                 } else {
                     throw new IllegalArgumentException("Unexpected Geometry type:" + gmlGeom.getClass().getName());
                 }
-            } else if (geom instanceof org.opengis.geometry.Geometry) {
+            } else if (geom instanceof org.opengis.geometry.pending.Geometry) {
                 throw new UnsupportedOperationException("No valid ISO implementation avaiable for now.");
             } else if (geom instanceof org.opengis.geometry.Envelope genv) {
                 EnvelopeType ee = gml_factory.createEnvelopeType();

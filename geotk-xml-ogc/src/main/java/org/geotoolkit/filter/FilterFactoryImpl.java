@@ -123,7 +123,7 @@ import org.opengis.filter.SortProperty;
 import org.opengis.filter.TemporalOperator;
 import org.opengis.filter.ValueReference;
 import org.opengis.geometry.Envelope;
-import org.opengis.geometry.Geometry;
+import org.opengis.geometry.pending.Geometry;
 
 
 /**

@@ -18,7 +18,7 @@ package org.geotoolkit.sampling.xml;
 
 import java.util.List;
 import org.geotoolkit.gml.xml.FeatureProperty;
-import org.opengis.geometry.Geometry;
+import org.opengis.geometry.pending.Geometry;
 import org.opengis.metadata.Identifier;
 
 /**
