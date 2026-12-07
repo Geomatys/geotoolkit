@@ -160,24 +160,21 @@ public class FeatureStoreUtilities {
         if (envelope == null) {
             GeneralEnvelope env = null;
             if (dataset instanceof org.apache.sis.storage.FeatureSet fs) {
-                final FeatureType type = fs.getType();
-                if (type.isAbstract() || type.hasProperty(AttributeConvention.ENVELOPE)) {
-                    try (Stream<Feature> features = fs.features(false)) {
-                        final Iterator<Feature> iterator = features.iterator();
-                        while (iterator.hasNext()) {
-                            final Feature f = iterator.next();
-                            final Envelope bbox = FeatureExt.getEnvelope(f);
-                            if (bbox != null) {
-                                if (env != null) {
-                                    env.add(bbox);
-                                } else {
-                                    env = new GeneralEnvelope(bbox);
-                                }
+                try (Stream<Feature> features = fs.features(false)) {
+                    final Iterator<Feature> iterator = features.iterator();
+                    while (iterator.hasNext()) {
+                        final Feature f = iterator.next();
+                        final Envelope bbox = FeatureExt.getEnvelope(f);
+                        if (bbox != null) {
+                            if (env != null) {
+                                env.add(bbox);
+                            } else {
+                                env = new GeneralEnvelope(bbox);
                             }
                         }
-                    } catch (BackingStoreException ex) {
-                        throw ex.unwrapOrRethrow(DataStoreException.class);
                     }
+                } catch (BackingStoreException ex) {
+                    throw ex.unwrapOrRethrow(DataStoreException.class);
                 }
             } else if (dataset instanceof GridCoverageResource gcr) {
                 final GridGeometry gridGeometry = gcr.getGridGeometry();
