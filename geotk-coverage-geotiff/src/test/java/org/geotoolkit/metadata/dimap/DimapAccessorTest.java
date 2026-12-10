@@ -403,8 +403,8 @@ public class DimapAccessorTest {
         final ContentInformation info = infos.iterator().next();
         assertTrue(info instanceof ImageDescription);
         final ImageDescription imgDesc = (ImageDescription) info;
-        assertEquals(66.084528d,imgDesc.getIlluminationAzimuthAngle().doubleValue(), 0.00000001d);
-        assertEquals(59.429144d,imgDesc.getIlluminationElevationAngle().doubleValue(), 0.00000001d);
+        assertEquals(66.084528d,imgDesc.getIlluminationAzimuthAngle().getValue().doubleValue(), 0.00000001d);
+        assertEquals(59.429144d,imgDesc.getIlluminationElevationAngle().getValue().doubleValue(), 0.00000001d);
 
         assertEquals(imgDesc.getProcessingLevelCode().getCode(), "2A");
 

@@ -37,6 +37,8 @@ import org.opengis.metadata.spatial.Dimension;
 import org.opengis.metadata.spatial.DimensionNameType;
 
 import org.apache.sis.util.SimpleInternationalString;
+import org.apache.sis.measure.Quantities;
+import org.apache.sis.measure.Units;
 import org.apache.sis.metadata.iso.DefaultIdentifier;
 import org.apache.sis.metadata.iso.DefaultMetadata;
 import org.apache.sis.metadata.iso.acquisition.DefaultAcquisitionInformation;
@@ -246,13 +248,13 @@ public class CBERS {
                 //MI_Metadata/contentInfo/illuminationElevationAngle : image/sunPosition/elevation
                 tmp = DomUtilities.firstElement(sun, "elevation");
                 if (tmp != null) {
-                    contentInfo.setIlluminationElevationAngle(Double.valueOf(tmp.getTextContent()));
+                    contentInfo.setIlluminationElevationAngle(Quantities.create(Double.valueOf(tmp.getTextContent()), Units.DEGREE));
                 }
 
                 //MI_Metadata/contentInfo/illuminationAzimuthAngle : image/sunPosition/sunAzimuth
                 tmp = DomUtilities.firstElement(sun, "sunAzimuth");
                 if (tmp != null) {
-                    contentInfo.setIlluminationAzimuthAngle(Double.valueOf(tmp.getTextContent()));
+                    contentInfo.setIlluminationAzimuthAngle(Quantities.create(Double.valueOf(tmp.getTextContent()), Units.DEGREE));
                 }
             }
 

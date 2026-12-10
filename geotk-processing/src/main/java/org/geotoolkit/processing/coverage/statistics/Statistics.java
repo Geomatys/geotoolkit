@@ -22,7 +22,6 @@ import java.awt.image.SampleModel;
 import java.util.Arrays;
 import java.util.function.DoublePredicate;
 import java.util.stream.DoubleStream;
-import javax.annotation.Nullable;
 import org.apache.sis.coverage.SampleDimension;
 import org.apache.sis.coverage.grid.GridCoverage;
 import org.apache.sis.image.PixelIterator;
@@ -339,7 +338,7 @@ public class Statistics extends AbstractProcess {
         return validityTests;
     }
 
-    private static DoublePredicate initValueValidityTest(@Nullable double[] nonAllowedValues) {
+    private static DoublePredicate initValueValidityTest(double[] nonAllowedValues) {
         if (nonAllowedValues == null || nonAllowedValues.length < 1 || Arrays.stream(nonAllowedValues).allMatch(Double::isNaN)) {
             return Double::isFinite;
         }

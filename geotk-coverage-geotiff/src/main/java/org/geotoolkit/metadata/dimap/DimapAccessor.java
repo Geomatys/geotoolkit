@@ -38,6 +38,7 @@ import javax.media.jai.WarpAffine;
 import org.apache.sis.coverage.grid.GridExtent;
 import org.apache.sis.xml.bind.gmi.MI_Metadata;
 import org.apache.sis.measure.NumberRange;
+import org.apache.sis.measure.Quantities;
 import org.apache.sis.measure.Units;
 import org.apache.sis.metadata.iso.DefaultIdentifier;
 import org.apache.sis.metadata.iso.DefaultMetadata;
@@ -1140,8 +1141,9 @@ public final class DimapAccessor {
                     dataIdentification.setCitation(citation);
 
                     //MetaData > IdentificationInfo (DataIdentification) > Resolution
-                    final DefaultResolution resolution = new DefaultResolution();
-                    resolution.setDistance(findResolution(missionIndex, sensorCode));
+                    final var resolution = new DefaultResolution();
+                    final Double r = findResolution(missionIndex, sensorCode);
+                    resolution.setDistance(r == null ? null : Quantities.create(r, Units.METRE));
 
                     dataIdentification.setSpatialResolutions(Collections.singleton(resolution));
 
@@ -1180,9 +1182,9 @@ public final class DimapAccessor {
                      */
 
                     //MetaData > ContentInfo (ImageDescription) > IlluminationAzimuthAngle AND IlluminationElevationAngle
-                    final DefaultImageDescription contentInfo = (DefaultImageDescription) getContentInfo(metadata);
-                    contentInfo.setIlluminationAzimuthAngle(sunAzimuth);
-                    contentInfo.setIlluminationElevationAngle(sunElevation);
+                    final var contentInfo = (DefaultImageDescription) getContentInfo(metadata);
+                    contentInfo.setIlluminationAzimuthAngle(sunAzimuth == null ? null : Quantities.create(sunAzimuth, Units.DEGREE));
+                    contentInfo.setIlluminationElevationAngle(sunElevation == null ? null : Quantities.create(sunElevation, Units.DEGREE));
                 }
             }
         }
