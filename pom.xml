@@ -196,6 +196,8 @@
     <nashorn.version>15.3</nashorn.version>
     <postgis.version>2.3.0</postgis.version>
     <quartz.version>2.3.1</quartz.version>
+    <!-- Overrides geomatys-bom value, must match the UCAR version used by Apache SIS netCDF module. -->
+    <ucar-netcdf.version>5.11.0</ucar-netcdf.version>
     <!-- ErrorProne 2.25.0 has a knwon bug on JDK-17 : https://giters.com/google/error-prone/issues/2926 -->
     <error-prone.version>2.25.0</error-prone.version>
     <!-- @{argLine} necessary for jacoco generation, we must declare
