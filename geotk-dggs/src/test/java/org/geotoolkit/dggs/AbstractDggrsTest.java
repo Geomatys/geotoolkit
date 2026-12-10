@@ -43,6 +43,7 @@ import org.apache.sis.storage.dggs.DiscreteGlobalGridGeometry;
 import org.apache.sis.referencing.dggs.DiscreteGlobalGridReferenceSystem;
 import org.apache.sis.storage.dggs.DiscreteGlobalGridSystems;
 import org.apache.sis.referencing.dggs.Zone;
+import org.apache.sis.storage.coverage.CoverageProcessor;
 import org.apache.sis.storage.rs.CodeIterator;
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
@@ -245,9 +246,9 @@ public abstract class AbstractDggrsTest {
                 //test image sampling
                 final CoordinateReferenceSystem orthocrs = DiscreteGlobalGridSystems.createOrthographicCRS(CommonCRS.WGS84.normalizedGeographic(), position.getCoordinate(1), position.getCoordinate(0));
 
-                Envelope env = dggsCoverage.getGeometry().getEnvelope(orthocrs);
+                Envelope env = dggsCoverage.getDomain().getEnvelope(orthocrs);
                 final GridGeometry geom = new GridGeometry(new GridExtent(256, 256), env, GridOrientation.REFLECTION_Y);
-                final GridCoverage gridCoverage = dggsCoverage.sample(geom, geom);
+                final GridCoverage gridCoverage = new CoverageProcessor().resample(dggsCoverage, geom);
                 final RenderedImage image = gridCoverage.render(geom.getExtent());
                 values = image.getData().getPixel(128, 128, (double[])null);
                 assertEquals(1, values.length);

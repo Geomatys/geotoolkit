@@ -409,7 +409,7 @@ public final class DggrsResource extends CollectionItemResource implements Aggre
         }
 
         private double[] getZoneValue(ArrayDiscreteGlobalGridCoverage tile, Zone zone) {
-            final DiscreteGlobalGridGeometry cellGeometry = tile.getGeometry();
+            final DiscreteGlobalGridGeometry cellGeometry = tile.getDomain();
             final CodeTransform cellGridToRS = cellGeometry.getGridToRS();
             final CodeIterator iterator = tile.createIterator();
             final Object[] ordinates = new Object[1];
