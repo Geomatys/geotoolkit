@@ -31,8 +31,11 @@ import java.util.regex.Pattern;
 import org.apache.sis.coverage.SampleDimension;
 import org.apache.sis.coverage.grid.GridCoverage;
 import org.apache.sis.coverage.grid.GridCoverageBuilder;
+import org.apache.sis.coverage.grid.GridDerivation;
 import org.apache.sis.coverage.grid.GridExtent;
 import org.apache.sis.coverage.grid.GridGeometry;
+import org.apache.sis.coverage.grid.GridRoundingMode;
+import org.apache.sis.coverage.grid.IllegalGridGeometryException;
 import org.apache.sis.coverage.grid.PixelInCell;
 import org.apache.sis.images.ImageBuilder;
 import org.apache.sis.io.stream.ChannelImageInputStream;
@@ -43,16 +46,16 @@ import org.apache.sis.measure.Units;
 import org.apache.sis.parameter.Parameters;
 import org.apache.sis.referencing.CommonCRS;
 import org.apache.sis.referencing.internal.shared.AffineTransform2D;
+import org.apache.sis.storage.AbstractGridCoverageResource;
 import org.apache.sis.storage.DataStore;
 import org.apache.sis.storage.DataStoreException;
 import org.apache.sis.storage.DataStoreProvider;
 import org.apache.sis.storage.GridCoverageResource;
 import org.apache.sis.storage.StorageConnector;
-import org.apache.sis.util.ArraysExt;
 import org.apache.sis.util.iso.Names;
+import org.geotoolkit.coverage.io.DisjointCoverageDomainException;
 import org.geotoolkit.nio.IOUtilities;
 import org.geotoolkit.storage.DataStores;
-import org.geotoolkit.storage.coverage.GeoreferencedGridCoverageResource;
 import org.opengis.geometry.Envelope;
 import org.opengis.metadata.Metadata;
 import org.opengis.parameter.ParameterValueGroup;
@@ -143,13 +146,13 @@ public class HGTStore extends DataStore implements GridCoverageResource {
     }
 
 
-    private final class Res extends GeoreferencedGridCoverageResource {
+    private final class Res extends AbstractGridCoverageResource {
 
         private final GenericName name;
         private final GridGeometry grid;
 
         private Res() throws DataStoreException {
-            super(HGTStore.this);
+            super(null, false);
             final String name = IOUtilities.filenameWithoutExtension(fileInput);
             this.name = Names.createLocalName(null,null,name);
 
@@ -187,11 +190,19 @@ public class HGTStore extends DataStore implements GridCoverageResource {
         }
 
         @Override
-        protected GridCoverage readGridSlice(GridGeometry resultGrid, int[] areaLower, int[] areaUpper, int[] subsampling, int ... range) throws DataStoreException {
-
-            final GridGeometry allGridGeom = getGridGeometry();
-            final GridGeometry gridGeometry = getGridGeometry(getGridGeometry(), areaLower, areaUpper, subsampling);
-            final GridExtent extent = allGridGeom.getExtent();
+        public GridCoverage read(GridGeometry domain, int ... range) throws DataStoreException {
+            final GridDerivation derivation = grid.derive().rounding(GridRoundingMode.ENCLOSING);
+            if (domain != null) {
+                try {
+                    derivation.subgrid(domain);
+                } catch (IllegalGridGeometryException ex) {
+                    throw new DisjointCoverageDomainException(ex.getMessage(), ex);
+                }
+            }
+            final GridExtent area = derivation.getIntersection();
+            final long[] subsampling = derivation.getSubsampling();
+            final GridGeometry gridGeometry = derivation.build().shiftGridToZeros();
+            final GridExtent extent = grid.getExtent();
 
             short[] allData;
             try (final ChannelImageInputStream imageStream = new ChannelImageInputStream(
@@ -200,9 +211,9 @@ public class HGTStore extends DataStore implements GridCoverageResource {
                 final HyperRectangleReader reader = new HyperRectangleReader(NumberType.SHORT, imageStream);
                 allData = (short[]) reader.read(new Region(
                         new long[]{extent.getSize(0),extent.getSize(1)},
-                        new long[]{areaLower[0], areaLower[1]},
-                        new long[]{areaUpper[0], areaUpper[1]},
-                        ArraysExt.copyAsLongs(subsampling)));
+                        new long[]{area.getLow(0), area.getLow(1)},
+                        new long[]{area.getHigh(0) + 1, area.getHigh(1) + 1},
+                        subsampling));
 
 
             } catch (IOException ex) {
