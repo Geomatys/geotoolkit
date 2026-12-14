@@ -25,7 +25,6 @@ import java.awt.image.BufferedImage;
 import java.awt.image.RenderedImage;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.net.MalformedURLException;
 import java.util.ArrayList;
 import java.util.Date;
@@ -36,6 +35,7 @@ import java.util.Optional;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.imageio.ImageIO;
+import org.apache.sis.coverage.Domain;
 import org.apache.sis.coverage.SampleDimension;
 import org.apache.sis.coverage.grid.GridCoverage;
 import org.apache.sis.coverage.grid.GridCoverage2D;
@@ -56,7 +56,6 @@ import org.apache.sis.storage.DataStore;
 import org.apache.sis.storage.DataStoreException;
 import static org.apache.sis.util.ArgumentChecks.*;
 import org.geotoolkit.client.CapabilitiesException;
-import org.geotoolkit.client.Request;
 import org.geotoolkit.internal.referencing.CRSUtilities;
 import org.geotoolkit.referencing.ReferencingUtilities;
 import org.geotoolkit.util.NamesExt;
@@ -463,20 +462,18 @@ public class WMSResource extends AbstractGridCoverageResource implements StoreRe
     }
 
     @Override
-    public GridCoverage read(GridGeometry domain, int... range) throws DataStoreException {
-        if (domain == null) {
-            domain = getGridGeometry();
-        }
+    public GridCoverage read(Domain domain, int... range) throws DataStoreException {
+        final GridGeometry gg = (domain instanceof GridGeometry) ? (GridGeometry) domain : getDomain();
 
         if (range != null && range.length != 0) {
             throw new DataStoreException("Source or destination bands can not be used on WMS coverages.");
         }
 
         GeneralEnvelope env;
-        if (domain.isDefined(GridGeometry.ENVELOPE)) {
-            env = new GeneralEnvelope(domain.getEnvelope());
+        if (gg.isDefined(GridGeometry.ENVELOPE)) {
+            env = new GeneralEnvelope(gg.getEnvelope());
         } else {
-            env = new GeneralEnvelope(getGridGeometry().getEnvelope());
+            env = new GeneralEnvelope(getDomain().getEnvelope());
         }
 
         CoordinateReferenceSystem crs = env.getCoordinateReferenceSystem();
@@ -500,8 +497,8 @@ public class WMSResource extends AbstractGridCoverageResource implements StoreRe
         }
 
         final Dimension dim;
-        if (domain.isDefined(GridGeometry.EXTENT)) {
-            GridExtent extent = domain.getExtent();
+        if (gg.isDefined(GridGeometry.EXTENT)) {
+            GridExtent extent = gg.getExtent();
             dim = new Dimension(
                     (int) extent.getSize(0),
                     (int) extent.getSize(1));

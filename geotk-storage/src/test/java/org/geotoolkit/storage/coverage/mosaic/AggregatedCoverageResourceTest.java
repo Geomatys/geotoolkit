@@ -26,6 +26,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.IntFunction;
+import org.apache.sis.coverage.Domain;
 import org.apache.sis.coverage.SampleDimension;
 import org.apache.sis.coverage.grid.BufferedGridCoverage;
 import org.apache.sis.coverage.grid.GridCoverage;
@@ -140,10 +141,10 @@ public class AggregatedCoverageResourceTest {
         aggregate.add(resource1);
         aggregate.add(resource2);
         aggregate.add(resource3);
-        final double[] resolution = aggregate.getGridGeometry().getResolution(true);
+        final double[] resolution = aggregate.getDomain().getResolution(true);
         Assert.assertArrayEquals(new double[]{1.0,1.0}, resolution, 0.0);
 
-        final GridGeometry gridGeometry = aggregate.getGridGeometry();
+        final GridGeometry gridGeometry = aggregate.getDomain();
         assertEquals(grid1, gridGeometry);
 
         final GridCoverage coverage = aggregate.read(grid1);
@@ -217,10 +218,10 @@ public class AggregatedCoverageResourceTest {
         aggregate.add(resource1);
         aggregate.add(resource2);
         aggregate.add(resource3);
-        final double[] resolution = aggregate.getGridGeometry().getResolution(true);
+        final double[] resolution = aggregate.getDomain().getResolution(true);
         Assert.assertArrayEquals(new double[]{1.0,1.0}, resolution, 0.0);
 
-        final GridGeometry gridGeometry = aggregate.getGridGeometry();
+        final GridGeometry gridGeometry = aggregate.getDomain();
         assertEquals(grid1, gridGeometry);
 
         final GridCoverage coverage = aggregate.read(grid1);
@@ -325,10 +326,10 @@ public class AggregatedCoverageResourceTest {
         aggregate.add(resource2);
         aggregate.add(resource3);
         //we must obtain the lowest resolution
-        final double[] resolution = aggregate.getGridGeometry().getResolution(true);
+        final double[] resolution = aggregate.getDomain().getResolution(true);
         Assert.assertArrayEquals(new double[]{0.5,0.5}, resolution, 0.0);
 
-        final GridGeometry gridGeometry = aggregate.getGridGeometry();
+        final GridGeometry gridGeometry = aggregate.getDomain();
         Assert.assertTrue(!gridGeometry.isDefined(GridGeometry.EXTENT));
         Assert.assertTrue(gridGeometry.isDefined(GridGeometry.ENVELOPE));
 
@@ -414,7 +415,7 @@ public class AggregatedCoverageResourceTest {
                 resource1, resource2, resource3);
         ((AggregatedCoverageResource)aggregate).setInterpolation(Interpolation.NEAREST);
 
-        final GridGeometry gridGeometry = aggregate.getGridGeometry();
+        final GridGeometry gridGeometry = aggregate.getDomain();
         assertEquals(grid1, gridGeometry);
 
         final GridCoverage coverage = aggregate.read(grid1);
@@ -546,7 +547,7 @@ public class AggregatedCoverageResourceTest {
                 resource1, resource2);
         ((AggregatedCoverageResource) aggregate).setInterpolation(Interpolation.NEAREST);
 
-        final GridGeometry gridGeometry = aggregate.getGridGeometry();
+        final GridGeometry gridGeometry = aggregate.getDomain();
         assertEquals(grid, gridGeometry);
 
         final GridCoverage coverage = aggregate.read(grid).forConvertedValues(true);
@@ -627,7 +628,7 @@ public class AggregatedCoverageResourceTest {
         final AggregatedCoverageResource aggregate =  new AggregatedCoverageResource(Arrays.asList(band0,band1,band2), AggregatedCoverageResource.Mode.ORDER, crs);
         aggregate.setInterpolation(Interpolation.NEAREST);
 
-        final GridGeometry gridGeometry = aggregate.getGridGeometry();
+        final GridGeometry gridGeometry = aggregate.getDomain();
         assertEquals(grid1, gridGeometry);
 
         final GridCoverage coverage = aggregate.read(grid1);
@@ -744,10 +745,10 @@ public class AggregatedCoverageResourceTest {
 
         final AggregatedCoverageResource aggregate =  new AggregatedCoverageResource(Collections.singletonList(band), AggregatedCoverageResource.Mode.ORDER, null);
         aggregate.setInterpolation(Interpolation.NEAREST);
-        final double[] resolution = aggregate.getGridGeometry().getResolution(true);
+        final double[] resolution = aggregate.getDomain().getResolution(true);
         Assert.assertArrayEquals(new double[]{1.0,1.0}, resolution, 0.0);
 
-        final GridGeometry gridGeometry = aggregate.getGridGeometry();
+        final GridGeometry gridGeometry = aggregate.getDomain();
         assertEquals(grid1, gridGeometry);
 
         final GridCoverage coverage = aggregate.read(grid1);
@@ -813,7 +814,7 @@ public class AggregatedCoverageResourceTest {
         final AggregatedCoverageResource aggregate = new AggregatedCoverageResource(Arrays.asList(band0, band1), AggregatedCoverageResource.Mode.ORDER, null);
         aggregate.setInterpolation(Interpolation.NEAREST);
 
-        final GridGeometry gridGeometry = aggregate.getGridGeometry();
+        final GridGeometry gridGeometry = aggregate.getDomain();
         assertEquals(grid1, gridGeometry);
 
         final GridCoverage coverage = aggregate.read(grid1);
@@ -875,7 +876,7 @@ public class AggregatedCoverageResourceTest {
         aggregate.setDataType(DataBuffer.TYPE_DOUBLE);
         aggregate.add(resource1);
         aggregate.add(resource3);
-        final double[] resolution = aggregate.getGridGeometry().getResolution(true);
+        final double[] resolution = aggregate.getDomain().getResolution(true);
         Assert.assertArrayEquals(new double[]{1.0,1.0}, resolution, 0.0);
 
         final GridCoverage coverage = aggregate.read(grid);
@@ -947,10 +948,10 @@ public class AggregatedCoverageResourceTest {
         aggregate.add(resource1);
         aggregate.add(resource3);
         aggregate.setSampleDimensions(Collections.singletonList(sd));
-        final double[] resolution = aggregate.getGridGeometry().getResolution(true);
+        final double[] resolution = aggregate.getDomain().getResolution(true);
         Assert.assertArrayEquals(new double[]{1.0,1.0}, resolution, 0.0);
 
-        final GridGeometry gridGeometry = aggregate.getGridGeometry();
+        final GridGeometry gridGeometry = aggregate.getDomain();
 
         final GridCoverage coverage = aggregate.read(grid);
         final RenderedImage image = coverage.render(null);
@@ -1081,7 +1082,7 @@ public class AggregatedCoverageResourceTest {
         final GridCoverageResource resource1 = new InMemoryGridCoverageResource(coverage1);
         final GridCoverageResource resource2 = new InMemoryGridCoverageResource(coverage2) {
             @Override
-            public GridCoverage read(GridGeometry domain, int... range) throws DataStoreException {
+            public GridCoverage read(Domain domain, int... range) throws DataStoreException {
                 throw new RuntimeException("Read failing");
             }
         };
@@ -1115,10 +1116,10 @@ public class AggregatedCoverageResourceTest {
         aggregate.add(resource1);
         aggregate.add(resource2);
         aggregate.add(resource3);
-        final double[] resolution = aggregate.getGridGeometry().getResolution(true);
+        final double[] resolution = aggregate.getDomain().getResolution(true);
         Assert.assertArrayEquals(new double[]{1.0,1.0}, resolution, 0.0);
 
-        final GridGeometry gridGeometry = aggregate.getGridGeometry();
+        final GridGeometry gridGeometry = aggregate.getDomain();
         Assert.assertEquals(grid1, gridGeometry);
 
         final GridCoverage coverage = aggregate.read(grid1);
@@ -1166,12 +1167,12 @@ public class AggregatedCoverageResourceTest {
         final GridCoverageResource resource1 = new InMemoryGridCoverageResource(coverage1);
         final GridCoverageResource resource2 = new InMemoryGridCoverageResource(coverage2) {
             @Override
-            public GridGeometry getGridGeometry() throws DataStoreException {
+            public GridGeometry getDomain() throws DataStoreException {
                 throw new RuntimeException("Metadata failing");
             }
 
             @Override
-            public GridCoverage read(GridGeometry domain, int... range) throws DataStoreException {
+            public GridCoverage read(Domain domain, int... range) throws DataStoreException {
                 throw new RuntimeException("Read failing");
             }
         };
@@ -1205,10 +1206,10 @@ public class AggregatedCoverageResourceTest {
         aggregate.add(resource1);
         aggregate.add(resource2);
         aggregate.add(resource3);
-        final double[] resolution = aggregate.getGridGeometry().getResolution(true);
+        final double[] resolution = aggregate.getDomain().getResolution(true);
         Assert.assertArrayEquals(new double[]{1.0,1.0}, resolution, 0.0);
 
-        final GridGeometry gridGeometry = aggregate.getGridGeometry();
+        final GridGeometry gridGeometry = aggregate.getDomain();
         Assert.assertEquals(grid1, gridGeometry);
 
         final GridCoverage coverage = aggregate.read(grid1);
@@ -1297,10 +1298,10 @@ public class AggregatedCoverageResourceTest {
         aggregate.add(resource1);
         aggregate.add(resource2);
         aggregate.add(resource3);
-        final double[] resolution = aggregate.getGridGeometry().getResolution(true);
+        final double[] resolution = aggregate.getDomain().getResolution(true);
         Assert.assertArrayEquals(new double[]{1.0,1.0}, resolution, 0.0);
 
-        final GridGeometry gridGeometry = aggregate.getGridGeometry();
+        final GridGeometry gridGeometry = aggregate.getDomain();
         Assert.assertEquals(grid1, gridGeometry);
 
         final GridCoverage coverage = aggregate.read(grid1);
@@ -1352,7 +1353,7 @@ public class AggregatedCoverageResourceTest {
                 resource1, resource2);
         ((AggregatedCoverageResource) aggregate).setInterpolation(Interpolation.NEAREST);
 
-        final GridGeometry result = aggregate.getGridGeometry();
+        final GridGeometry result = aggregate.getDomain();
 
         //check envelopes combine both grid envelope
         final Envelope resultEnv = result.getEnvelope();

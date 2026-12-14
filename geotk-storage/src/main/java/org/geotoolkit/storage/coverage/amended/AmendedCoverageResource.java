@@ -24,6 +24,7 @@ import java.util.Set;
 import java.util.concurrent.CancellationException;
 import java.util.logging.Logger;
 import java.util.stream.IntStream;
+import org.apache.sis.coverage.Domain;
 import org.apache.sis.coverage.SampleDimension;
 import org.apache.sis.coverage.grid.GridCoverage;
 import org.apache.sis.coverage.grid.GridCoverageBuilder;
@@ -107,7 +108,7 @@ public class AmendedCoverageResource implements Resource, GridCoverageResource, 
 
     @Override
     public Optional<Envelope> getEnvelope() throws DataStoreException {
-        return Optional.of(getGridGeometry().getEnvelope());
+        return Optional.of(getDomain().getEnvelope());
     }
 
     /**
@@ -132,7 +133,7 @@ public class AmendedCoverageResource implements Resource, GridCoverageResource, 
 
     public synchronized GridGeometry getOriginalGridGeometry() throws DataStoreException {
         if (refGridGeom == null) {
-            refGridGeom = ref.getGridGeometry();
+            refGridGeom = ref.getDomain();
         }
         return refGridGeom;
     }
@@ -290,14 +291,14 @@ public class AmendedCoverageResource implements Resource, GridCoverageResource, 
     }
 
     @Override
-    public GridCoverage read(GridGeometry domain, int... range) throws DataStoreException {
+    public GridCoverage read(Domain domain, int... range) throws DataStoreException {
         final GridCoverageReadParam param = new GridCoverageReadParam();
         if (range != null && range.length > 0) {
             param.setSourceBands(range);
             param.setDestinationBands(IntStream.range(0, range.length).toArray());
         }
 
-        if (domain != null && domain.isDefined(org.apache.sis.coverage.grid.GridGeometry.ENVELOPE)) {
+        if (domain instanceof GridGeometry gg && gg.isDefined(org.apache.sis.coverage.grid.GridGeometry.ENVELOPE)) {
             /*
              * Modify envelope: when we encounter a slice, use the median value instead of the slice width
              * to avoid multiple coverage occurence of coverages at envelope border intersections.
@@ -305,7 +306,7 @@ public class AmendedCoverageResource implements Resource, GridCoverageResource, 
             Envelope envelope = domain.getEnvelope();
             int startDim = 0;
             GeneralEnvelope modified = null;
-            final GridExtent extent = domain.getExtent();
+            final GridExtent extent = gg.getExtent();
             for (final SingleCRS part : CRS.getSingleComponents(envelope.getCoordinateReferenceSystem())) {
                 final int crsDim = part.getCoordinateSystem().getDimension();
                 if (crsDim == 1 && extent.getSize(startDim) == 1) {
@@ -325,7 +326,7 @@ public class AmendedCoverageResource implements Resource, GridCoverageResource, 
                             }
                             try {
                                 final int vidx = startDim + idx;
-                                final MathTransform gridToCRS = domain.getGridToCRS(PixelInCell.CELL_CENTER);
+                                final MathTransform gridToCRS = gg.getGridToCRS(PixelInCell.CELL_CENTER);
                                 final TransformSeparator ts = new TransformSeparator(gridToCRS);
                                 ts.addTargetDimensions(vidx);
                                 final MathTransform vtrs = ts.separate();
@@ -343,7 +344,7 @@ public class AmendedCoverageResource implements Resource, GridCoverageResource, 
             }
 
             param.setEnvelope(envelope);
-            final double[] resolution = domain.getResolution(true);
+            final double[] resolution = gg.getResolution(true);
             param.setResolution(resolution);
         }
 
@@ -358,7 +359,7 @@ public class AmendedCoverageResource implements Resource, GridCoverageResource, 
             final CoordinateReferenceSystem overrideCRS = getOverrideCRS();
             final MathTransform overrideGridToCrs = getOverrideGridToCrs();
             final PixelInCell overridePixelInCell = getOverridePixelInCell();
-            final GridGeometry overrideGridGeometry = getGridGeometry();
+            final GridGeometry overrideGridGeometry = getDomain();
             final GridGeometry originalGridGeometry = getOriginalGridGeometry();
 
             //convert parameters to fit overrides
@@ -449,9 +450,9 @@ public class AmendedCoverageResource implements Resource, GridCoverageResource, 
             //fix coverage transform and crs
             final GridCoverageBuilder gcb = new GridCoverageBuilder();
 
-            CoordinateReferenceSystem crs = coverage.getGridGeometry().isDefined(GridGeometry.CRS) ? coverage.getCoordinateReferenceSystem() : null;
-            GridExtent extent = coverage.getGridGeometry().getExtent();
-            MathTransform gridToCRS = coverage.getGridGeometry().getGridToCRS(PixelInCell.CELL_CENTER);
+            CoordinateReferenceSystem crs = coverage.getDomain().isDefined(GridGeometry.CRS) ? coverage.getCoordinateReferenceSystem() : null;
+            GridExtent extent = coverage.getDomain().getExtent();
+            MathTransform gridToCRS = coverage.getDomain().getGridToCRS(PixelInCell.CELL_CENTER);
 
             if (overrideCRS != null) {
                 crs = overrideCRS;
@@ -489,7 +490,7 @@ public class AmendedCoverageResource implements Resource, GridCoverageResource, 
 
             final GridCoverageBuilder gcb = new GridCoverageBuilder();
             gcb.setValues(coverage.render(null));
-            gcb.setDomain(coverage.getGridGeometry());
+            gcb.setDomain(coverage.getDomain());
             gcb.setRanges(overs.toArray(new SampleDimension[overs.size()]));
             coverage = gcb.build();
         }
@@ -498,7 +499,7 @@ public class AmendedCoverageResource implements Resource, GridCoverageResource, 
     }
 
     private GridGeometry toBaseGridGeometry(GridCoverageReadParam param) throws DataStoreException {
-        GridGeometry gridGeometry = ref.getGridGeometry();
+        GridGeometry gridGeometry = ref.getDomain();
         Envelope envelope = param.getEnvelope();
         double[] resolution = param.getResolution();
 

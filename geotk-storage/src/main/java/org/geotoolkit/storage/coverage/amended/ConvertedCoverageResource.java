@@ -21,6 +21,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
+import org.apache.sis.coverage.Domain;
 import org.apache.sis.coverage.SampleDimension;
 import org.apache.sis.coverage.grid.GridCoverage;
 import org.apache.sis.coverage.grid.GridCoverageProcessor;
@@ -87,7 +88,7 @@ public final class ConvertedCoverageResource extends AbstractGridCoverageResourc
 
     @Override
     public GridGeometry getDomain() throws DataStoreException {
-        return base.getGridGeometry();
+        return base.getDomain();
     }
 
     @Override
@@ -129,7 +130,7 @@ public final class ConvertedCoverageResource extends AbstractGridCoverageResourc
     }
 
     @Override
-    public GridCoverage read(GridGeometry domain, int... range) throws DataStoreException {
+    public GridCoverage read(Domain domain, int... range) throws DataStoreException {
         final GridCoverage coverage = base.read(domain, range);
         final MathTransform1D[] trs;
         if (range != null) {

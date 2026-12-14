@@ -27,6 +27,7 @@ import java.util.Optional;
 import java.util.SortedMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Stream;
+import org.apache.sis.coverage.Domain;
 import org.apache.sis.coverage.SampleDimension;
 import org.apache.sis.coverage.grid.GridCoverage;
 import org.apache.sis.coverage.grid.GridExtent;
@@ -148,7 +149,7 @@ public class InMemoryTiledGridCoverageResource extends AbstractGridCoverageResou
     }
 
     @Override
-    public GridCoverage read(GridGeometry domain, int... range) throws DataStoreException {
+    public GridCoverage read(Domain domain, int... range) throws DataStoreException {
         return new TileMatrixSetCoverageReader<>(this).read(domain, range);
     }
 

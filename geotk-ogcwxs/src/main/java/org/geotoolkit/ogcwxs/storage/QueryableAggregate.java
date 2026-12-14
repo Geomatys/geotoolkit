@@ -19,6 +19,7 @@ package org.geotoolkit.ogcwxs.storage;
 import java.awt.Image;
 import java.util.List;
 import java.util.Optional;
+import org.apache.sis.coverage.Domain;
 import org.apache.sis.coverage.SampleDimension;
 import org.apache.sis.coverage.grid.GridCoverage;
 import org.apache.sis.coverage.grid.GridGeometry;
@@ -91,7 +92,7 @@ public class QueryableAggregate extends WMSAggregate implements GridCoverageReso
     }
 
     @Override
-    public GridCoverage read(GridGeometry domain, int... range) throws DataStoreException {
+    public GridCoverage read(Domain domain, int... range) throws DataStoreException {
         return queryableResource.read(domain, range);
     }
 }

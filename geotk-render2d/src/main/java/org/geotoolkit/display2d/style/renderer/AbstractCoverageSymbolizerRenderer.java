@@ -50,7 +50,6 @@ import org.apache.sis.referencing.operation.transform.TransformSeparator;
 import org.apache.sis.storage.DataStoreException;
 import org.apache.sis.storage.GridCoverageResource;
 import org.apache.sis.util.ArgumentChecks;
-import org.geotoolkit.coverage.ReducedGridCoverage;
 import org.geotoolkit.coverage.grid.GridCoverageStack;
 import org.geotoolkit.coverage.io.DisjointCoverageDomainException;
 import org.geotoolkit.display2d.canvas.RenderingContext2D;
@@ -228,7 +227,7 @@ public abstract class AbstractCoverageSymbolizerRenderer<C extends CachedSymboli
         ArgumentChecks.ensureNonNull("projectedCoverage", ref);
         final InterpolationCase interpolation = interpolationCase == null ? InterpolationCase.BILINEAR : interpolationCase;
 
-        final GridGeometry refGG = ref.getGridGeometry();
+        final GridGeometry refGG = ref.getDomain();
 
         //fast envelope intersection in 2D
         if (refGG.isDefined(GridGeometry.ENVELOPE)) {
@@ -291,9 +290,9 @@ public abstract class AbstractCoverageSymbolizerRenderer<C extends CachedSymboli
             Arrays.fill(fill, Double.NaN);
 
             /////// HACK FOR 0/360 /////////////////////////////////////////
-            GeneralEnvelope ge = new GeneralEnvelope(coverage.getGridGeometry().getEnvelope());
+            GeneralEnvelope ge = new GeneralEnvelope(coverage.getDomain().getEnvelope());
             try {
-                GeneralEnvelope cdt = GeneralEnvelope.castOrCopy(Envelopes.transform(coverage.getGridGeometry().getEnvelope(), CommonCRS.WGS84.normalizedGeographic()));
+                GeneralEnvelope cdt = GeneralEnvelope.castOrCopy(Envelopes.transform(coverage.getDomain().getEnvelope(), CommonCRS.WGS84.normalizedGeographic()));
                 cdt.normalize();
                 if (!cdt.isEmpty()) {
                     ge = cdt;
@@ -316,7 +315,7 @@ public abstract class AbstractCoverageSymbolizerRenderer<C extends CachedSymboli
             resampleGrid = CoverageUtilities.forceLowerToZero(resampleGrid);
             /////// HACK FOR 0/360 /////////////////////////////////////////
 
-            final MathTransform gridToCRS = coverage.getGridGeometry().getGridToCRS(PixelInCell.CELL_CENTER);
+            final MathTransform gridToCRS = coverage.getDomain().getGridToCRS(PixelInCell.CELL_CENTER);
             if (isNonLinear(gridToCRS)) {
 
                 final GridGeometry slice2 = extractSlice(refGG, canvasGrid, margin);
@@ -369,7 +368,7 @@ public abstract class AbstractCoverageSymbolizerRenderer<C extends CachedSymboli
         }
 
         //compute forward transform
-        final GridGeometry coverageGridGeom = coverage.getGridGeometry();
+        final GridGeometry coverageGridGeom = coverage.getDomain();
         final MathTransform transform = coverageGridGeom.createTransformTo(canvasGrid, PixelInCell.CELL_CENTER);
 
         //create result image

@@ -18,6 +18,7 @@ package org.geotoolkit.storage;
 
 import java.util.Arrays;
 import java.util.List;
+import org.apache.sis.coverage.Domain;
 import org.opengis.util.GenericName;
 import org.opengis.util.FactoryException;
 import org.opengis.referencing.operation.TransformException;
@@ -156,7 +157,7 @@ final class DimensionAddedCoverageResource extends DerivedGridCoverageResource {
      * Reads the data and wraps the result with the dimensions to add.
      */
     @Override
-    public GridCoverage read(GridGeometry domain, int... ranges) throws DataStoreException {
+    public GridCoverage read(Domain domain, int... ranges) throws DataStoreException {
         return processor.appendDimensions(source.read(domain, ranges), dimToAdd);
     }
 

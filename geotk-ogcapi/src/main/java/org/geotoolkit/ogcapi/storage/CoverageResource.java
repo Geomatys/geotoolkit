@@ -25,6 +25,7 @@ import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import org.apache.sis.coverage.Domain;
 import org.apache.sis.coverage.SampleDimension;
 import org.apache.sis.coverage.grid.GridCoverage;
 import org.apache.sis.coverage.grid.GridExtent;
@@ -151,13 +152,13 @@ public final class CoverageResource extends AbstractGridCoverageResource {
      * downloaded data contains no grid coverage
      */
     @Override
-    public GridCoverage read(GridGeometry domain, int... range) throws DataStoreException {
+    public GridCoverage read(Domain domain, int... range) throws DataStoreException {
         if (range != null && range.length != 0) {
             throw new DataStoreException("Band selection is not supported on OGC-API coverages.");
         }
 
         final GetCoverage parameters = new GetCoverage().collectionId(description.getId());
-        if (domain != null && domain.isDefined(GridGeometry.ENVELOPE)) {
+        if (domain instanceof GridGeometry gg && gg.isDefined(GridGeometry.ENVELOPE)) {
             final Envelope env = domain.getEnvelope();
             parameters.bbox(toBbox(env)).bboxCrs(toCrs(env));
         }

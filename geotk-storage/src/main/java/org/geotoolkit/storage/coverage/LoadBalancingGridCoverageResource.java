@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
+import org.apache.sis.coverage.Domain;
 import org.apache.sis.coverage.SampleDimension;
 import org.apache.sis.coverage.grid.GridCoverage;
 import org.apache.sis.coverage.grid.GridGeometry;
@@ -90,7 +91,7 @@ public final class LoadBalancingGridCoverageResource extends AbstractGridCoverag
 
     @Override
     public GridGeometry getDomain() throws DataStoreException {
-        return first.getGridGeometry();
+        return first.getDomain();
     }
 
     @Override
@@ -99,7 +100,7 @@ public final class LoadBalancingGridCoverageResource extends AbstractGridCoverag
     }
 
     @Override
-    public GridCoverage read(GridGeometry gg, int... ints) throws DataStoreException {
+    public GridCoverage read(Domain gg, int... ints) throws DataStoreException {
         final GridCoverageResource gcr = aquireGridCoverageResource();
         try {
             return gcr.read(gg, ints);

@@ -20,6 +20,7 @@ import java.awt.image.RenderedImage;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import org.apache.sis.coverage.Domain;
 import org.apache.sis.coverage.SampleDimension;
 import org.apache.sis.coverage.grid.GridCoverage;
 import org.apache.sis.coverage.grid.GridGeometry;
@@ -78,12 +79,12 @@ public class InMemoryGridCoverageResource extends AbstractGridCoverageResource i
     }
 
     @Override
-    public GridCoverage read(GridGeometry domain, int... range) throws DataStoreException {
+    public GridCoverage read(Domain domain, int... range) throws DataStoreException {
         if (coverage == null) throw new DataStoreException("Coverage is undefined");
 
         if (range != null && range.length != 0) {
             final RenderedImage image = coverage.render(null);
-            final GridGeometry grid = CoverageUtilities.forceLowerToZero(coverage.getGridGeometry());
+            final GridGeometry grid = CoverageUtilities.forceLowerToZero(coverage.getDomain());
             //final BufferedImage newImage = BufferedImages.createImage(image, null, null, range.length, null);
             RenderedImage newImage = new ImageProcessor().selectBands(image, range);
 

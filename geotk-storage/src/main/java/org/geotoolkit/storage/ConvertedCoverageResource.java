@@ -23,6 +23,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
+import org.apache.sis.coverage.Domain;
 import org.apache.sis.image.DataType;
 import org.apache.sis.measure.NumberRange;
 import org.opengis.geometry.Envelope;
@@ -129,7 +130,7 @@ final class ConvertedCoverageResource extends DerivedGridCoverageResource {
     }
 
     @Override
-    public GridCoverage read(GridGeometry domain, int... range) throws DataStoreException {
+    public GridCoverage read(Domain domain, int... range) throws DataStoreException {
         final GridCoverage coverage = source.read(domain, range);
         final MathTransform1D[] trs;
         if (range != null) {

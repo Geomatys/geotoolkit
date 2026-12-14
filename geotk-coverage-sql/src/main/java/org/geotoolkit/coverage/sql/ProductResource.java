@@ -18,6 +18,7 @@ package org.geotoolkit.coverage.sql;
 
 import java.util.List;
 import java.util.Optional;
+import org.apache.sis.coverage.Domain;
 import org.apache.sis.coverage.SampleDimension;
 import org.apache.sis.coverage.grid.GridGeometry;
 import org.apache.sis.storage.base.StoreResource;
@@ -63,7 +64,7 @@ class ProductResource extends AbstractResource implements GridCoverageResource, 
     }
 
     @Override
-    public org.apache.sis.coverage.grid.GridCoverage read(GridGeometry areaOfInterest, int... bands) throws DataStoreException {
-        return product.read(areaOfInterest, bands);
+    public org.apache.sis.coverage.grid.GridCoverage read(Domain areaOfInterest, int... bands) throws DataStoreException {
+        return product.read((GridGeometry) areaOfInterest, bands);
     }
 }

@@ -29,6 +29,7 @@ import java.util.ConcurrentModificationException;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
+import org.apache.sis.coverage.Domain;
 import org.apache.sis.coverage.SampleDimension;
 import org.apache.sis.coverage.grid.GridCoverage;
 import org.apache.sis.coverage.grid.GridExtent;
@@ -99,7 +100,7 @@ public class TileMatrixCoverageResource extends AbstractGridCoverageResource {
     }
 
     @Override
-    public GridCoverage read(GridGeometry domain, int... range) throws DataStoreException {
+    public GridCoverage read(Domain domain, int... range) throws DataStoreException {
         final GridExtent schemeIntersection;
         if (domain == null) {
             schemeIntersection = tilingScheme.getExtent();
@@ -144,7 +145,7 @@ public class TileMatrixCoverageResource extends AbstractGridCoverageResource {
             if (tile != null) {
                 final Resource resource = tile.getResource();
                 if (resource instanceof GridCoverageResource gcr) {
-                    final GridGeometry gridGeometry = gcr.getGridGeometry();
+                    final GridGeometry gridGeometry = gcr.getDomain();
                     final GridExtent extent = gridGeometry.getExtent();
                     final long[] low = extent.getLow().getCoordinateValues();
                     final GridExtent subExtent = new GridExtent(null, low, low, true);
@@ -197,7 +198,7 @@ public class TileMatrixCoverageResource extends AbstractGridCoverageResource {
 
         private synchronized void init() throws DataStoreException {
             //image datas are not loaded
-            final GridCoverage coverage = read(getGridGeometry());
+            final GridCoverage coverage = read(getDomain());
             template = coverage.render(null);
         }
 
@@ -212,7 +213,7 @@ public class TileMatrixCoverageResource extends AbstractGridCoverageResource {
 
             final GridExtent intersection = matrix.getTilingScheme().derive()
                     .rounding(GridRoundingMode.ENCLOSING)
-                    .subgrid(updateCoverage.getGridGeometry())
+                    .subgrid(updateCoverage.getDomain())
                     .getIntersection();
 
 
@@ -237,7 +238,7 @@ public class TileMatrixCoverageResource extends AbstractGridCoverageResource {
                     final Tile tile = matrix.getTile(idx, idy).orElseThrow(() -> new ConcurrentModificationException("Tile should not be missing"));
                     final GridCoverageResource resource = (GridCoverageResource) tile.getResource();
                     final GridCoverage coverage = resource.read(null);
-                    currentlyTile = (BufferedImage) coverage.render(coverage.getGridGeometry().getExtent());
+                    currentlyTile = (BufferedImage) coverage.render(coverage.getDomain().getExtent());
                 } else {
                     currentlyTile = new ImageBuilder().copyFrom(template).setSize(tileSize[0], tileSize[1]).createBufferedImage();
                 }
@@ -247,9 +248,9 @@ public class TileMatrixCoverageResource extends AbstractGridCoverageResource {
                 final GridGeometry tileGridGeom = matrix.getTilingScheme().derive().subgrid(tileExt).build().upsample(ArraysExt.copyAsLongs(tileSize));
 
                 //read only the area we need from the updating coverage
-                final GridExtent intersection = updateCoverage.getGridGeometry().derive().rounding(GridRoundingMode.ENCLOSING).subgrid(tileGridGeom).getIntersection();
+                final GridExtent intersection = updateCoverage.getDomain().derive().rounding(GridRoundingMode.ENCLOSING).subgrid(tileGridGeom).getIntersection();
                 final RenderedImage coverageImage = updateCoverage.render(intersection);
-                final GridGeometry imageGridGeom = updateCoverage.getGridGeometry().derive().subgrid(intersection).build();
+                final GridGeometry imageGridGeom = updateCoverage.getDomain().derive().subgrid(intersection).build();
 
                 //combine images
                 final MathTransform toSource = AggregatedCoverageResource.createTransform(tileGridGeom, currentlyTile, imageGridGeom, coverageImage);

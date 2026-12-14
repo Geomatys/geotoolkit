@@ -217,7 +217,7 @@ public class RasterSymbolizerRenderer extends AbstractCoverageSymbolizerRenderer
         final int numBands = image.getSampleModel().getNumBands();
         final List<SampleDimension> sampleDimensions = new ArrayList<>(numBands);
         for (int i=0;i<numBands;i++) sampleDimensions.add(new SampleDimension.Builder().setName(i).build());
-        GridCoverage2D result = new GridCoverage2D(coverage.getGridGeometry(), sampleDimensions, image);
+        GridCoverage2D result = new GridCoverage2D(coverage.getDomain(), sampleDimensions, image);
 
         //Apply geometry mask
         Expression<Feature, ?> expression = styleElement.getGeometry();
@@ -226,7 +226,7 @@ public class RasterSymbolizerRenderer extends AbstractCoverageSymbolizerRenderer
             Envelope env = coverage.getEnvelope().get();
             final CoordinateReferenceSystem crs2d = CRS.getHorizontalComponent(env.getCoordinateReferenceSystem());
             env = Envelopes.transform(env, crs2d);
-            final GeometryFactory gf = new GeometryFactory(new PrecisionModel(result.getGridGeometry().getResolution(true)[0]));
+            final GeometryFactory gf = new GeometryFactory(new PrecisionModel(result.getDomain().getResolution(true)[0]));
             final Geometry polygon = GeometricUtilities.toJTSGeometry(env, WrapResolution.NONE, gf);
             polygon.setUserData(crs2d);
 
@@ -393,7 +393,7 @@ public class RasterSymbolizerRenderer extends AbstractCoverageSymbolizerRenderer
                 final MapLayers subCtx = MapBuilder.createContext();
                 subCtx.getComponents().add(MapBuilder.createCoverageLayer(coverage, styleFromStats.get()));
                 resultImage = DefaultPortrayalService.portray(
-                        new CanvasDef(coverage.getGridGeometry()),
+                        new CanvasDef(coverage.getDomain()),
                         new SceneDef(subCtx)
                 );
             }
@@ -597,7 +597,7 @@ public class RasterSymbolizerRenderer extends AbstractCoverageSymbolizerRenderer
                 final RasterPresentation rasterPresentation = new RasterPresentation(layer, layer.getData(), dataImage);
                 rasterPresentation.forGrid(renderingContext);
 
-                return Stream.concat(Stream.of(rasterPresentation), outline(layer, dataImage.getGridGeometry()));
+                return Stream.concat(Stream.of(rasterPresentation), outline(layer, dataImage.getDomain()));
 
             } catch (NoSuchDataException | DisjointExtentException e) {
                 LOGGER.log(Level.FINE,"Disjoint exception: "+e.getMessage(),e);
@@ -643,7 +643,7 @@ public class RasterSymbolizerRenderer extends AbstractCoverageSymbolizerRenderer
             rasterPresentation.forGrid(renderingContext);
             rasterPresentation.setCandidate(feature);
 
-            return Stream.concat(Stream.of(rasterPresentation), outline(layer, dataImage.getGridGeometry()));
+            return Stream.concat(Stream.of(rasterPresentation), outline(layer, dataImage.getDomain()));
         } catch (NoSuchDataException | DisjointExtentException e) {
             LOGGER.log(Level.FINE,"Disjoint exception: "+e.getMessage(),e);
         } catch (Exception e) {
@@ -895,7 +895,7 @@ public class RasterSymbolizerRenderer extends AbstractCoverageSymbolizerRenderer
 
 
     private boolean isInView(final GridCoverageResource candidate) throws DataStoreException {
-        final GridGeometry gridGeometry = candidate.getGridGeometry();
+        final GridGeometry gridGeometry = candidate.getDomain();
         if (gridGeometry.isDefined(GridGeometry.ENVELOPE)) {
             try {
                 GeneralEnvelope bounds = new GeneralEnvelope(gridGeometry.getEnvelope());
@@ -925,7 +925,7 @@ public class RasterSymbolizerRenderer extends AbstractCoverageSymbolizerRenderer
         private final GridCoverage source;
 
         protected ForcedAlpha(final GridCoverage source) {
-            super(source.getGridGeometry(), addAlphaDimension(source.getSampleDimensions()));
+            super(source.getDomain(), addAlphaDimension(source.getSampleDimensions()));
             this.source = source;
         }
 

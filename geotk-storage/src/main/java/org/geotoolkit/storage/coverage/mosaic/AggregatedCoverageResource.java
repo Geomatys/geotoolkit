@@ -33,6 +33,7 @@ import java.util.stream.Stream;
 import javax.measure.Quantity;
 import javax.measure.Unit;
 import org.apache.sis.coverage.Category;
+import org.apache.sis.coverage.Domain;
 import org.apache.sis.coverage.SampleDimension;
 import org.apache.sis.coverage.grid.DisjointExtentException;
 import org.apache.sis.coverage.grid.GridCoverage;
@@ -273,7 +274,7 @@ public final class AggregatedCoverageResource implements WritableAggregate, Grid
 
     @Override
     public Optional<Envelope> getEnvelope() throws DataStoreException {
-        final GridGeometry grid = getGridGeometry();
+        final GridGeometry grid = getDomain();
         if (grid.isDefined(GridGeometry.ENVELOPE)) {
             return Optional.of(grid.getEnvelope());
         } else {
@@ -826,14 +827,14 @@ public final class AggregatedCoverageResource implements WritableAggregate, Grid
     }
 
     @Override
-    public GridCoverage read(GridGeometry domain, int... range) throws DataStoreException {
+    public GridCoverage read(Domain domain, int... range) throws DataStoreException {
         initModel();
 
-        final GridGeometry gridGeometry = getGridGeometry();
+        final GridGeometry gridGeometry = getDomain();
         if (domain == null) domain = gridGeometry;
 
         //remove any 2D+dimension, this aggregator works in 2D only
-        domain = getGridGeometry2D(domain);
+        domain = getGridGeometry2D((GridGeometry) domain);
 
 
         // List the bands requested ////////////////////////////////////////////
@@ -864,9 +865,9 @@ public final class AggregatedCoverageResource implements WritableAggregate, Grid
         final GridGeometry canvas;
         if (gridGeometry.isDefined(GridGeometry.EXTENT)) {
             canvas = CoverageUtilities.forceLowerToZero(gridGeometry.derive().subgrid(domain).build());
-        } else if (domain.isDefined(GridGeometry.EXTENT)) {
+        } else if (domain instanceof GridGeometry gg && gg.isDefined(GridGeometry.EXTENT)) {
             //note the crs may be different from this data
-            canvas = CoverageUtilities.forceLowerToZero(domain);
+            canvas = CoverageUtilities.forceLowerToZero(gg);
         } else {
             throw new DataStoreException("Aggregated resource require a grid extent to be defined on the resource or on the requested domain");
         }
@@ -879,7 +880,7 @@ public final class AggregatedCoverageResource implements WritableAggregate, Grid
 
             //canvas accuracy
             final double[] canvasResolution = canvas.getResolution(true);
-            final Unit<?> canvasUnit = canvas.getCoordinateReferenceSystem().getCoordinateSystem().getAxis(0).getUnit();
+            final Unit<?> canvasUnit = canvas.getReferenceSystem().getCoordinateSystem().getAxis(0).getUnit();
             final Quantity accuracy = Quantities.create(Math.min(canvasResolution[0], canvasResolution[1]) / 2.0, canvasUnit);
 
             BufferedImage result = null;
@@ -890,7 +891,7 @@ public final class AggregatedCoverageResource implements WritableAggregate, Grid
                     GridGeometry readQuery = canvas;
                     try {
                         //try to reduce the read operation in resource grid geometry directly
-                        readQuery = source.resource.getGridGeometry().derive().margin(3,3).subgrid(canvas).build();
+                        readQuery = source.resource.getDomain().derive().margin(3,3).subgrid(canvas).build();
                         readQuery = readQuery.derive().sliceByRatio(0.5, 0, 1).build(); //obtain a slice whatever other dimensions may be
                     } catch (IllegalGridGeometryException ex) {
                         //subgrid is very picky when dealing with intersection of grid of different dimensions
@@ -1033,7 +1034,7 @@ public final class AggregatedCoverageResource implements WritableAggregate, Grid
      * @throws NoSuchDataException if no source candidate can be found in given domain.
      * @throws DataStoreException if we cannot compare input domain with source ones.
      */
-    private Set<GridCoverageResource> getCandidates(final GridGeometry domain) throws DataStoreException {
+    private Set<GridCoverageResource> getCandidates(final Domain domain) throws DataStoreException {
         Envelope envelope = domain.getEnvelope();
         try {
             envelope = Envelopes.transform(envelope, outputCrs);
@@ -1273,7 +1274,7 @@ public final class AggregatedCoverageResource implements WritableAggregate, Grid
         try {
             //expend grid geometry a little for interpolation
             GridGeometry readGridGeom;
-            GridGeometry coverageGridGeometry = source.resource.getGridGeometry();
+            GridGeometry coverageGridGeometry = source.resource.getDomain();
             if (coverageGridGeometry.isDefined(GridGeometry.EXTENT)) {
                 readGridGeom = coverageGridGeometry.derive()
                         .rounding(GridRoundingMode.ENCLOSING)
@@ -1290,7 +1291,7 @@ public final class AggregatedCoverageResource implements WritableAggregate, Grid
                 throw new DataStoreException(source.resource + " returned a coverage with more then one sample dimension, fix implementation");
             }
 
-            return Optional.of(new SingleBandedFilteredSource(coverage.render(null), coverage.getGridGeometry(), extractNoData(sampleDimensions.get(0))));
+            return Optional.of(new SingleBandedFilteredSource(coverage.render(null), coverage.getDomain(), extractNoData(sampleDimensions.get(0))));
         } catch (NoSuchDataException | DisjointExtentException ex) {
             //may happen, enveloppe is larger then data or mask do not intersect anymore
             //quad tree may also return more results
@@ -1348,7 +1349,7 @@ public final class AggregatedCoverageResource implements WritableAggregate, Grid
             GridGeometry sourceGrid = getGridGeometry2D(entry.resource);
             double ratio = estimateRatio(sourceGrid, canvas);
             if (Double.isNaN(ratio)) {
-                sourceGrid = entry.resource.read(canvas).getGridGeometry();
+                sourceGrid = entry.resource.read(canvas).getDomain();
                 ratio = estimateRatio(sourceGrid, canvas);
             }
 
@@ -1559,7 +1560,7 @@ public final class AggregatedCoverageResource implements WritableAggregate, Grid
     }
 
     private static GridGeometry getGridGeometry2D(GridCoverageResource resource) throws DataStoreException {
-        return getGridGeometry2D(resource.getGridGeometry());
+        return getGridGeometry2D(resource.getDomain());
     }
 
     private static GridGeometry getGridGeometry2D(GridGeometry gridGeometry) throws DataStoreException {
@@ -1660,7 +1661,7 @@ public final class AggregatedCoverageResource implements WritableAggregate, Grid
                     .limit(5)
                     .map(source -> {
                 try {
-                    return source.resource.getGridGeometry();
+                    return source.resource.getDomain();
                 } catch (DataStoreException e) {
                     throw new BackingStoreException(e);
                 }

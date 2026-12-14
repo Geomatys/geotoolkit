@@ -39,6 +39,7 @@ import java.util.Optional;
 import java.util.Set;
 import javax.measure.Unit;
 import org.apache.sis.coverage.Category;
+import org.apache.sis.coverage.Domain;
 import org.apache.sis.coverage.SampleDimension;
 import org.apache.sis.coverage.grid.GridCoverage;
 import org.apache.sis.coverage.grid.GridCoverageBuilder;
@@ -127,7 +128,7 @@ public class TiledCoverageResource extends AbstractGridCoverageResource {
 
         for (ResourceTile tile : this.tiles) {
             final GridCoverageResource resource = tile.getResource();
-            final GridExtent extent = resource.getGridGeometry().getExtent();
+            final GridExtent extent = resource.getDomain().getExtent();
             final Point location = tile.getLocation();
 
             final Point tileXY = new Point(
@@ -181,7 +182,7 @@ public class TiledCoverageResource extends AbstractGridCoverageResource {
     }
 
     @Override
-    public GridCoverage read(GridGeometry domain, int... range) throws DataStoreException {
+    public GridCoverage read(Domain domain, int... range) throws DataStoreException {
 
         final TiledCoveragesImage img = new TiledCoveragesImage(sampleModel, colorModel);
 
@@ -202,7 +203,7 @@ public class TiledCoverageResource extends AbstractGridCoverageResource {
                 final GridGeometry subGridGeometry = new GridGeometry(null,
                         PixelInCell.CELL_CENTER,
                         gridGeometry.getGridToCRS(PixelInCell.CELL_CENTER),
-                        gridGeometry.getCoordinateReferenceSystem());
+                        gridGeometry.getReferenceSystem());
 
                 return new GridCoverageBuilder()
                     .setDomain(subGridGeometry)
@@ -296,7 +297,7 @@ public class TiledCoverageResource extends AbstractGridCoverageResource {
                     Tile group = next.getKey();
 
                     //set the crs which is missing from the grid geometry
-                    CoordinateReferenceSystem crs = ((ResourceTile) next.getValue()[0]).getResource().getGridGeometry().getCoordinateReferenceSystem();
+                    CoordinateReferenceSystem crs = ((ResourceTile) next.getValue()[0]).getResource().getDomain().getReferenceSystem();
                     final Rectangle r = group.getRegion();
                     GridGeometry grid = new GridGeometry(new GridExtent(null,
                             new long[] {r.x, r.y},

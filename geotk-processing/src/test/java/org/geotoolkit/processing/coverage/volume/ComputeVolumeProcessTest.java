@@ -21,6 +21,7 @@ import java.awt.image.RenderedImage;
 import java.awt.image.WritableRenderedImage;
 import java.util.List;
 import java.util.concurrent.CancellationException;
+import org.apache.sis.coverage.Domain;
 import org.apache.sis.coverage.SampleDimension;
 import org.apache.sis.coverage.grid.GridCoverage;
 import org.apache.sis.coverage.grid.GridCoverageBuilder;
@@ -420,7 +421,7 @@ public class ComputeVolumeProcessTest {
 
         @Override
         public GridGeometry getDomain() throws DataStoreException, CancellationException {
-            return coverage.getGridGeometry();
+            return coverage.getDomain();
         }
 
         @Override
@@ -429,7 +430,7 @@ public class ComputeVolumeProcessTest {
         }
 
         @Override
-        public GridCoverage read(GridGeometry domain, int... range) throws DataStoreException {
+        public GridCoverage read(Domain domain, int... range) throws DataStoreException {
             return coverage;
         }
     }

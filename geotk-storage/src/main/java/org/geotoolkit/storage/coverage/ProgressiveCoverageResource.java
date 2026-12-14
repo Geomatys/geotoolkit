@@ -17,6 +17,7 @@
 package org.geotoolkit.storage.coverage;
 
 import java.util.List;
+import org.apache.sis.coverage.Domain;
 import org.apache.sis.coverage.SampleDimension;
 import org.apache.sis.coverage.grid.GridCoverage;
 import org.apache.sis.coverage.grid.GridGeometry;
@@ -52,7 +53,7 @@ public final class ProgressiveCoverageResource<T extends GridCoverageResource & 
     }
 
     @Override
-    public GridCoverage read(GridGeometry domain, int... range) throws DataStoreException {
+    public GridCoverage read(Domain domain, int... range) throws DataStoreException {
         TileMatrixSetCoverageReader reader = new TileMatrixSetCoverageReader(this);
         return reader.read(domain, range);
     }

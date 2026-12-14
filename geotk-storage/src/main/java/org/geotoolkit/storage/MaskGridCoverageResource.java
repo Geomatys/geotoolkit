@@ -22,6 +22,7 @@ import java.util.Optional;
 import java.util.stream.Stream;
 import javax.measure.Quantity;
 import javax.measure.quantity.Length;
+import org.apache.sis.coverage.Domain;
 import org.apache.sis.coverage.RegionOfInterest;
 import org.apache.sis.coverage.grid.GridCoverage;
 import org.apache.sis.coverage.grid.GridCoverageProcessor;
@@ -78,7 +79,7 @@ final class MaskGridCoverageResource extends DerivedGridCoverageResource {
 
     @Override
     public GridGeometry getDomain() throws DataStoreException {
-        return source.getGridGeometry();
+        return source.getDomain();
     }
 
     @Override
@@ -87,16 +88,16 @@ final class MaskGridCoverageResource extends DerivedGridCoverageResource {
     }
 
     @Override
-    public GridCoverage read(GridGeometry gg, int... ints) throws DataStoreException {
+    public GridCoverage read(Domain gg, int... ints) throws DataStoreException {
 
         //read the base coverage
         final GridCoverage inCoverage = source.read(gg, ints);
-        final GridGeometry gridGeometry = inCoverage.getGridGeometry();
+        final GridGeometry gridGeometry = inCoverage.getDomain();
 
         Quantity<Length> linearResolution = null;
         if (gridGeometry.isDefined(GridGeometry.RESOLUTION) && gridGeometry.isDefined(GridGeometry.CRS)) {
             final double[] resolution = gridGeometry.getResolution(true);
-            final CoordinateReferenceSystem crs = gridGeometry.getCoordinateReferenceSystem();
+            final CoordinateReferenceSystem crs = gridGeometry.getReferenceSystem();
             final Quantity<?> hres = CRSUtilities.getHorizontalResolution(crs, resolution);
             if (hres != null) {
                 if (hres.getUnit().isCompatible(Units.METRE)) {

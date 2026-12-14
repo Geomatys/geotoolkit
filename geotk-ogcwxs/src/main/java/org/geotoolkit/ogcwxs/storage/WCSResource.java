@@ -22,6 +22,7 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 import javax.imageio.ImageIO;
+import org.apache.sis.coverage.Domain;
 import org.apache.sis.coverage.SampleDimension;
 import org.apache.sis.coverage.grid.GridCoverage;
 import org.apache.sis.coverage.grid.GridCoverage2D;
@@ -102,7 +103,7 @@ public final class WCSResource extends AbstractGridCoverageResource implements S
     public synchronized List<SampleDimension> getSampleDimensions() throws DataStoreException {
         if (sampleDimensions == null) {
             //probe a single pixel to learn the band count returned by the server
-            sampleDimensions = toSampleDimensions(fetch(getGridGeometry(), new Dimension(1, 1)).getSampleModel().getNumBands());
+            sampleDimensions = toSampleDimensions(fetch(getDomain(), new Dimension(1, 1)).getSampleModel().getNumBands());
         }
         return sampleDimensions;
     }
@@ -118,19 +119,17 @@ public final class WCSResource extends AbstractGridCoverageResource implements S
     }
 
     @Override
-    public GridCoverage read(GridGeometry domain, int... range) throws DataStoreException {
-        if (domain == null) {
-            domain = getGridGeometry();
-        }
+    public GridCoverage read(Domain domain, int... range) throws DataStoreException {
+        final GridGeometry gg = (domain instanceof GridGeometry) ? (GridGeometry) domain : getDomain();
         if (range != null && range.length != 0) {
             throw new DataStoreException("Source or destination bands can not be used on WCS coverages.");
         }
 
         GeneralEnvelope env;
-        if (domain.isDefined(GridGeometry.ENVELOPE)) {
-            env = new GeneralEnvelope(domain.getEnvelope());
+        if (gg.isDefined(GridGeometry.ENVELOPE)) {
+            env = new GeneralEnvelope(gg.getEnvelope());
         } else {
-            env = new GeneralEnvelope(getGridGeometry().getEnvelope());
+            env = new GeneralEnvelope(getDomain().getEnvelope());
         }
 
         final CoordinateReferenceSystem crs = env.getCoordinateReferenceSystem();
@@ -153,8 +152,8 @@ public final class WCSResource extends AbstractGridCoverageResource implements S
         }
 
         final Dimension dim;
-        if (domain.isDefined(GridGeometry.EXTENT)) {
-            final GridExtent extent = domain.getExtent();
+        if (gg.isDefined(GridGeometry.EXTENT)) {
+            final GridExtent extent = gg.getExtent();
             dim = new Dimension((int) extent.getSize(0), (int) extent.getSize(1));
         } else {
             dim = DEFAULT_SIZE;

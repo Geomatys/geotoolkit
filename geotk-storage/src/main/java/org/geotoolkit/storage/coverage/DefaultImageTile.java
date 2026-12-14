@@ -22,6 +22,7 @@ import java.util.Arrays;
 import java.util.List;
 import javax.imageio.ImageReader;
 import javax.imageio.spi.ImageReaderSpi;
+import org.apache.sis.coverage.Domain;
 import org.apache.sis.coverage.SampleDimension;
 import org.apache.sis.coverage.grid.GridCoverage;
 import org.apache.sis.coverage.grid.GridCoverage2D;
@@ -226,14 +227,14 @@ public class DefaultImageTile implements Tile {
         }
 
         @Override
-        public GridCoverage read(GridGeometry domain, int... range) throws DataStoreException {
+        public GridCoverage read(Domain domain, int... range) throws DataStoreException {
             final RenderedImage image;
             try {
                 image = getImage();
             } catch (IOException ex) {
                 throw new DataStoreException(ex.getMessage(), ex);
             }
-            return new GridCoverage2D(getGridGeometry(), null, image);
+            return new GridCoverage2D(getDomain(), null, image);
         }
     }
 }

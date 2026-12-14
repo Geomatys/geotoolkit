@@ -30,6 +30,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import javax.measure.Unit;
+import org.apache.sis.coverage.Domain;
 import org.apache.sis.coverage.SampleDimension;
 import org.apache.sis.coverage.grid.BufferedGridCoverage;
 import org.apache.sis.coverage.grid.GridCoverage;
@@ -229,7 +230,7 @@ public final class CFCoverageResource extends AbstractGridCoverageResource imple
     }
 
     @Override
-    public GridCoverage read(GridGeometry innerReadGridGeom, int... ints) throws DataStoreException {
+    public GridCoverage read(Domain innerReadGridGeom, int... ints) throws DataStoreException {
         final GridGeometry outerReadGridGeometry;
         if (innerReadGridGeom == null) {
             innerReadGridGeom = this.innerGridGeometry;
@@ -248,7 +249,7 @@ public final class CFCoverageResource extends AbstractGridCoverageResource imple
             throw new DataStoreException("Multiple band coverage not supported yet");
         }
 
-        final GridExtent innerExtent = innerReadGridGeom.getExtent();
+        final GridExtent innerExtent = ((GridGeometry) innerReadGridGeom).getExtent();
 
         final Dataset ds = variables.get(ints[0]);
         try {

@@ -19,7 +19,6 @@ package org.geotoolkit.storage.coverage;
 import java.awt.Dimension;
 import java.awt.Rectangle;
 import java.awt.image.RenderedImage;
-import java.awt.image.SampleModel;
 import java.io.IOException;
 import java.util.AbstractMap;
 import java.util.ArrayList;
@@ -35,6 +34,7 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.concurrent.CancellationException;
 import java.util.logging.Logger;
+import org.apache.sis.coverage.Domain;
 import org.apache.sis.coverage.SampleDimension;
 import org.apache.sis.coverage.grid.GridCoverage;
 import org.apache.sis.coverage.grid.GridCoverage2D;
@@ -193,7 +193,7 @@ public class TileMatrixSetCoverageReader <T extends TiledResource & org.apache.s
         return ref.getSampleDimensions();
     }
 
-    public GridCoverage read(GridGeometry domain, int... range) throws DataStoreException {
+    public GridCoverage read(Domain domain, int... range) throws DataStoreException {
 
         //choose the most appropriate pyramid based on requested CRS
         if (domain == null) {
@@ -447,13 +447,13 @@ public class TileMatrixSetCoverageReader <T extends TiledResource & org.apache.s
      * @param mrr, not null
      * @param domain, not null
      */
-    public static Entry<Envelope,List<TileMatrix>> intersect(TiledResource mrr, GridGeometry domain) throws DataStoreException {
+    public static Entry<Envelope,List<TileMatrix>> intersect(TiledResource mrr, Domain domain) throws DataStoreException {
         ArgumentChecks.ensureNonNull("mrr", mrr);
         ArgumentChecks.ensureNonNull("domain", domain);
 
         final DefaultCoverageFinder coverageFinder = new DefaultCoverageFinder();
 
-        CoordinateReferenceSystem crs = domain.getCoordinateReferenceSystem();
+        CoordinateReferenceSystem crs = (CoordinateReferenceSystem) domain.getReferenceSystem();
         TileMatrixSet pyramid;
         try {
              pyramid = coverageFinder.findPyramid(mrr.getTileMatrixSets(), crs);

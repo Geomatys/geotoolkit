@@ -18,6 +18,7 @@ package org.geotoolkit.coverage.sql;
 
 import java.util.List;
 import java.util.Optional;
+import org.apache.sis.coverage.Domain;
 import org.opengis.util.GenericName;
 import org.opengis.geometry.Envelope;
 import org.opengis.referencing.operation.TransformException;
@@ -120,9 +121,9 @@ final class ProductSubset extends AbstractGridCoverageResource {
      * @todo we should search here which entry is the best fit for the request.
      */
     @Override
-    public GridCoverage read(final GridGeometry targetGeometry, final int... bands) throws DataStoreException {
+    public GridCoverage read(final Domain targetGeometry, final int... bands) throws DataStoreException {
         try {
-            return representative.coverage(targetGeometry, bands);
+            return representative.coverage((GridGeometry) targetGeometry, bands);
         } catch (DataStoreException e) {
             throw e;
         } catch (Exception e) {

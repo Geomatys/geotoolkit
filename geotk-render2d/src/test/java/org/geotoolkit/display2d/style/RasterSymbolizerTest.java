@@ -74,6 +74,7 @@ import org.geotoolkit.style.MutableStyleFactory;
 import org.geotoolkit.style.StyleConstants;
 
 import static java.lang.Double.NaN;
+import org.apache.sis.coverage.Domain;
 import org.apache.sis.coverage.grid.ImageRenderer;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
@@ -937,12 +938,12 @@ public class RasterSymbolizerTest {
         }
 
         @Override
-        public GridCoverage read(GridGeometry domain, int... range) throws DataStoreException {
+        public GridCoverage read(Domain domain, int... range) throws DataStoreException {
             assert range == null : "band selection not supported for this test";
             var coverage = super.read(domain, range);
             if (domain == null) return coverage;
             try {
-                return new GridCoverageProcessor().resample(coverage, domain);
+                return new GridCoverageProcessor().resample(coverage, (GridGeometry) domain);
             } catch (TransformException e) {
                 throw new DataStoreException("Cannot resample source data", e);
             }

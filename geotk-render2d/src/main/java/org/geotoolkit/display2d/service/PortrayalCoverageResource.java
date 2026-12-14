@@ -20,6 +20,7 @@ import java.awt.Dimension;
 import java.awt.image.RenderedImage;
 import java.util.List;
 import java.util.concurrent.CancellationException;
+import org.apache.sis.coverage.Domain;
 import org.apache.sis.coverage.SampleDimension;
 import org.apache.sis.coverage.grid.GridCoverage;
 import org.apache.sis.coverage.grid.GridCoverageBuilder;
@@ -83,24 +84,24 @@ final class PortrayalCoverageResource extends AbstractGridCoverageResource {
     }
 
     @Override
-    public GridCoverage read(GridGeometry domain, int... range) throws DataStoreException {
+    public GridCoverage read(Domain domain, int... range) throws DataStoreException {
 
         if (domain == null) {
-            domain = getGridGeometry();
+            domain = getDomain();
         }
 
         if (range != null && range.length != 0) {
             throw new DataStoreException("Source or destination bands can not be used on portrayal images.");
         }
 
-        CoordinateReferenceSystem crs = domain.getCoordinateReferenceSystem();
+        CoordinateReferenceSystem crs = (CoordinateReferenceSystem) domain.getReferenceSystem();
         Envelope paramEnv = domain.getEnvelope();
 
 
         //verify envelope and crs
         if (crs == null && paramEnv == null) {
             //use the max extent
-            paramEnv = getGridGeometry().getEnvelope();
+            paramEnv = getDomain().getEnvelope();
             crs = paramEnv.getCoordinateReferenceSystem();
         } else if (crs != null && paramEnv != null) {
             //check the envelope crs matches given crs
@@ -112,7 +113,7 @@ final class PortrayalCoverageResource extends AbstractGridCoverageResource {
             crs = paramEnv.getCoordinateReferenceSystem();
         } else if (crs != null) {
             //use the given crs
-            paramEnv = getGridGeometry().getEnvelope();
+            paramEnv = getDomain().getEnvelope();
             try {
                 paramEnv = Envelopes.transform(paramEnv, crs);
             } catch (TransformException ex) {
@@ -122,8 +123,8 @@ final class PortrayalCoverageResource extends AbstractGridCoverageResource {
 
         //estimate dimension if not given
         final Dimension dim;
-        if (domain.isDefined(GridGeometry.EXTENT)) {
-            GridExtent extent = domain.getExtent();
+        if (domain instanceof GridGeometry gg && gg.isDefined(GridGeometry.EXTENT)) {
+            GridExtent extent = gg.getExtent();
             dim = new Dimension((int) extent.getSize(0), (int) extent.getSize(1));
         } else {
             //we arbitrarly choose 1000 pixel on first axis, layers can have an infinite resolution.

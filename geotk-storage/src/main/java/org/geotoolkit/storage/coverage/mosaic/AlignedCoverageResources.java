@@ -34,6 +34,7 @@ import org.apache.sis.coverage.grid.GridGeometry;
 import org.apache.sis.coverage.grid.GridRoundingMode;
 import org.apache.sis.coverage.grid.IllegalGridGeometryException;
 import org.apache.sis.coverage.CoverageCombiner;
+import org.apache.sis.coverage.Domain;
 import org.apache.sis.images.ImageBuilder;
 import org.apache.sis.storage.AbstractGridCoverageResource;
 import org.apache.sis.storage.DataStoreException;
@@ -74,7 +75,7 @@ public final class AlignedCoverageResources extends AbstractGridCoverageResource
     private AlignedCoverageResources(GridCoverageResource ... resources) throws DataStoreException {
         super(null, false);
 
-        GridGeometry grid = resources[0].getGridGeometry();
+        GridGeometry grid = resources[0].getDomain();
         this.sampleDimensions = resources[0].getSampleDimensions();
 
         //check sample dimensions match and grid geometries can be grouped
@@ -82,7 +83,7 @@ public final class AlignedCoverageResources extends AbstractGridCoverageResource
             if (!sampleDimensions.equals(resources[i].getSampleDimensions())) {
                 throw new DataStoreException("Resource sample dimensions do not match");
             }
-            grid = CoverageUtilities.tryAggregate(grid, resources[i].getGridGeometry()).orElseThrow(() -> new DataStoreException("Grid geometries could not be merged"));
+            grid = CoverageUtilities.tryAggregate(grid, resources[i].getDomain()).orElseThrow(() -> new DataStoreException("Grid geometries could not be merged"));
         }
         this.gridGeometry = grid;
         this.resources = List.of(resources);
@@ -99,7 +100,7 @@ public final class AlignedCoverageResources extends AbstractGridCoverageResource
     }
 
     @Override
-    public GridCoverage read(GridGeometry gg, int... range) throws DataStoreException {
+    public GridCoverage read(Domain gg, int... range) throws DataStoreException {
         try {
             final GridGeometry intersection;
             if (gg == null) {

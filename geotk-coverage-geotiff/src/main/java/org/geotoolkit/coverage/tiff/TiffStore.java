@@ -21,6 +21,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
+import org.apache.sis.coverage.Domain;
 import org.apache.sis.coverage.SampleDimension;
 import org.apache.sis.coverage.grid.GridCoverage;
 import org.apache.sis.coverage.grid.GridGeometry;
@@ -103,7 +104,7 @@ final class TiffStore extends DataStore implements WritableGridCoverageResource 
     }
 
     @Override
-    public GridCoverage read(GridGeometry domain, int... range) throws DataStoreException {
+    public GridCoverage read(Domain domain, int... range) throws DataStoreException {
         return resource.read(domain, range);
     }
 
@@ -154,18 +155,20 @@ final class TiffStore extends DataStore implements WritableGridCoverageResource 
         }
 
         @Override
-        public GridCoverage read(GridGeometry domain, int... range) throws DataStoreException {
+        public GridCoverage read(Domain domain, int... range) throws DataStoreException {
             final GridCoverageReadParam param = new GridCoverageReadParam();
             if (range != null && range.length > 0) {
                 param.setSourceBands(range);
                 param.setDestinationBands(IntStream.range(0, range.length).toArray());
             }
 
-            if (domain != null && domain.isDefined(org.apache.sis.coverage.grid.GridGeometry.ENVELOPE)) {
-                param.setEnvelope(domain.getEnvelope());
-            }
-            if (domain != null && domain.isDefined(GridGeometry.RESOLUTION)) {
-                param.setResolution(domain.getResolution(true));
+            if (domain instanceof GridGeometry gg) {
+                if (gg.isDefined(org.apache.sis.coverage.grid.GridGeometry.ENVELOPE)) {
+                    param.setEnvelope(gg.getEnvelope());
+                }
+                if (gg.isDefined(GridGeometry.RESOLUTION)) {
+                    param.setResolution(gg.getResolution(true));
+                }
             }
             ImageCoverageReader reader = acquireReader();
             try {

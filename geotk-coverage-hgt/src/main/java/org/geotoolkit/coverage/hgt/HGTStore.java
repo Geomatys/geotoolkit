@@ -28,6 +28,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.apache.sis.coverage.Domain;
 import org.apache.sis.coverage.SampleDimension;
 import org.apache.sis.coverage.grid.GridCoverage;
 import org.apache.sis.coverage.grid.GridCoverageBuilder;
@@ -136,7 +137,7 @@ public class HGTStore extends DataStore implements GridCoverageResource {
     }
 
     @Override
-    public GridCoverage read(GridGeometry domain, int... range) throws DataStoreException {
+    public GridCoverage read(Domain domain, int... range) throws DataStoreException {
         return resource.read(domain, range);
     }
 
@@ -190,7 +191,7 @@ public class HGTStore extends DataStore implements GridCoverageResource {
         }
 
         @Override
-        public GridCoverage read(GridGeometry domain, int ... range) throws DataStoreException {
+        public GridCoverage read(Domain domain, int ... range) throws DataStoreException {
             final GridDerivation derivation = grid.derive().rounding(GridRoundingMode.ENCLOSING);
             if (domain != null) {
                 try {

@@ -16,6 +16,7 @@
  */
 package org.geotoolkit.storage;
 
+import org.apache.sis.coverage.Domain;
 import org.apache.sis.coverage.grid.GridCoverage;
 import org.apache.sis.coverage.grid.GridCoverageProcessor;
 import org.apache.sis.coverage.grid.GridGeometry;
@@ -68,14 +69,14 @@ final class ResampledGridCoverageResource extends DerivedGridCoverageResource {
     }
 
     @Override
-    public GridCoverage read(GridGeometry domain, int... ranges) throws DataStoreException {
-        domain = domain == null
+    public GridCoverage read(Domain domain, int... ranges) throws DataStoreException {
+        GridGeometry subgrid = domain == null
                 ? outputGeometry
                 : outputGeometry.derive().subgrid(domain).build();
 
         GridCoverage rawRead = source.read(domain, ranges);
         try {
-            return processor.resample(rawRead, domain);
+            return processor.resample(rawRead, subgrid);
         } catch (TransformException e) {
             throw new DataStoreException("Cannot adapt source to resampling domain", e);
         }

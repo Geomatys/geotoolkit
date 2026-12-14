@@ -18,6 +18,7 @@ package org.geotoolkit.filter.coverage;
 
 import java.util.List;
 import java.util.Optional;
+import org.apache.sis.coverage.Domain;
 import org.apache.sis.coverage.SampleDimension;
 import org.apache.sis.coverage.grid.GridCoverage;
 import org.apache.sis.coverage.grid.GridCoverageProcessor;
@@ -99,7 +100,7 @@ final class FilteredCoverageResource extends AbstractGridCoverageResource {
     }
 
     @Override
-    public GridCoverage read(final GridGeometry domain, final int... range) throws DataStoreException {
+    public GridCoverage read(final Domain domain, final int... range) throws DataStoreException {
         try {
             return filter.execute(processor, source.read(domain, range));
         } catch (TransformException e) {

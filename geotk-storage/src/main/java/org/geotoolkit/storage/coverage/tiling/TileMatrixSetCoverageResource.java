@@ -22,6 +22,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.SortedMap;
+import org.apache.sis.coverage.Domain;
 import org.apache.sis.coverage.SampleDimension;
 import org.apache.sis.coverage.grid.DisjointExtentException;
 import org.apache.sis.coverage.grid.GridCoverage;
@@ -108,7 +109,7 @@ public final class TileMatrixSetCoverageResource extends AbstractGridCoverageRes
     private GridGeometry getGridGeometry(TileMatrixSet tms) throws DataStoreException {
         final SortedMap<GenericName, ? extends TileMatrix> matrices = tms.getTileMatrices();
         if (sets.isEmpty()) return GridGeometry.UNDEFINED;
-        return getTileMatrixResource(tms, matrices.lastKey()).getGridGeometry();
+        return getTileMatrixResource(tms, matrices.lastKey()).getDomain();
     }
 
     @Override
@@ -122,11 +123,11 @@ public final class TileMatrixSetCoverageResource extends AbstractGridCoverageRes
     }
 
     @Override
-    public GridCoverage read(GridGeometry domain, int... ints) throws DataStoreException {
+    public GridCoverage read(Domain domain, int... ints) throws DataStoreException {
 
         final TileMatrixSet tms;
-        if (domain != null && domain.isDefined(GridGeometry.CRS)) {
-            CoordinateReferenceSystem crs = domain.getCoordinateReferenceSystem();
+        if (domain instanceof GridGeometry gg && gg.isDefined(GridGeometry.CRS)) {
+            CoordinateReferenceSystem crs = gg.getReferenceSystem();
             try {
                  tms = new DefaultCoverageFinder().findPyramid(sets, crs);
             } catch (FactoryException ex) {
@@ -145,7 +146,7 @@ public final class TileMatrixSetCoverageResource extends AbstractGridCoverageRes
             readLocal = getGridGeometry(tms);
         } else {
             try {
-                readLocal = getGridGeometry().derive().rounding(GridRoundingMode.ENCLOSING).subgrid(domain).build();
+                readLocal = getDomain().derive().rounding(GridRoundingMode.ENCLOSING).subgrid(domain).build();
             } catch (DisjointExtentException ex) {
                 throw new DisjointCoverageDomainException(ex);
             } catch (IllegalArgumentException ex) {
@@ -158,7 +159,7 @@ public final class TileMatrixSetCoverageResource extends AbstractGridCoverageRes
         TileMatrixCoverageResource bestMatch = null;
         for (GenericName tm : tms.getTileMatrices().keySet()) {
             final TileMatrixCoverageResource tcr = getTileMatrixResource(tms, tm);
-            final double[] candidateResolution = tcr.getGridGeometry().getResolution(true);
+            final double[] candidateResolution = tcr.getDomain().getResolution(true);
             if (bestMatch == null) {
                 bestMatch = tcr;
             }

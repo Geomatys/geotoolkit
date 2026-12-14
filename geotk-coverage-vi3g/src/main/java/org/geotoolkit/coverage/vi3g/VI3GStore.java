@@ -27,6 +27,7 @@ import java.nio.file.Path;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import org.apache.sis.coverage.Domain;
 import org.apache.sis.coverage.SampleDimension;
 import org.apache.sis.coverage.grid.DisjointExtentException;
 import org.apache.sis.coverage.grid.GridCoverage;
@@ -35,7 +36,6 @@ import org.apache.sis.coverage.grid.GridDerivation;
 import org.apache.sis.coverage.grid.GridExtent;
 import org.apache.sis.coverage.grid.GridGeometry;
 import org.apache.sis.coverage.grid.GridRoundingMode;
-import org.apache.sis.images.ImageBuilder;
 import org.apache.sis.io.stream.ChannelImageInputStream;
 import org.apache.sis.io.stream.HyperRectangleReader;
 import org.apache.sis.io.stream.Region;
@@ -195,7 +195,7 @@ public class VI3GStore extends DataStore implements GridCoverageResource {
     }
 
     @Override
-    public GridCoverage read(GridGeometry domain, int... range) throws DataStoreException {
+    public GridCoverage read(Domain domain, int... range) throws DataStoreException {
         return resource.read(domain, range);
     }
 
@@ -242,18 +242,18 @@ public class VI3GStore extends DataStore implements GridCoverageResource {
         }
 
         @Override
-        public GridCoverage read(GridGeometry domain, int... ranges) throws DataStoreException {
+        public GridCoverage read(Domain domain, int... ranges) throws DataStoreException {
 
-            final GridGeometry fullGeometry = getGridGeometry();
+            final GridGeometry fullGeometry = getDomain();
             final GridExtent fullExtent = fullGeometry.getExtent();
 
             //convert domain to coverage grid
             final GridDerivation derivate;
             if (domain == null) {
-                derivate = getGridGeometry().derive();
+                derivate = getDomain().derive();
             } else {
                 try {
-                    derivate = getGridGeometry()
+                    derivate = getDomain()
                             .derive()
                             .rounding(GridRoundingMode.ENCLOSING)
                             .subgrid(domain);
