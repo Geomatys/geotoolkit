@@ -22,9 +22,9 @@ import org.apache.sis.feature.builder.FeatureTypeBuilder;
 import org.apache.sis.feature.internal.shared.AttributeConvention;
 import org.apache.sis.referencing.CRS;
 import org.apache.sis.storage.FeatureSet;
-import org.geotoolkit.process.ProcessDescriptor;
-import org.geotoolkit.process.ProcessException;
-import org.geotoolkit.process.ProcessFinder;
+import org.apache.sis.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessException;
+import org.apache.sis.process.ProcessFinder;
 import org.geotoolkit.processing.GeotkProcessingRegistry;
 import org.geotoolkit.processing.vector.AbstractProcessTest;
 import org.geotoolkit.storage.memory.InMemoryFeatureSet;
@@ -69,7 +69,7 @@ public class ClipGeometryTest extends AbstractProcessTest {
         ParameterValueGroup in = desc.getInputDescriptor().createValue();
         in.parameter("feature_in").setValue(featureList);
         in.parameter("clip_geometry_in").setValue(geometryClip);
-        org.geotoolkit.process.Process proc = desc.createProcess(in);
+        org.apache.sis.process.Process proc = desc.createProcess(in);
 
         //Features out
         final FeatureSet featureListOut = (FeatureSet) proc.call().parameter("feature_out").getValue();

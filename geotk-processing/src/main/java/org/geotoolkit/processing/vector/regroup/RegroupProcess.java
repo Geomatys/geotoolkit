@@ -26,7 +26,7 @@ import org.apache.sis.feature.AbstractOperation;
 import org.apache.sis.feature.builder.AttributeRole;
 import org.apache.sis.feature.builder.FeatureTypeBuilder;
 import org.apache.sis.feature.internal.shared.AttributeConvention;
-import org.geotoolkit.process.ProcessException;
+import org.apache.sis.process.ProcessException;
 import org.geotoolkit.processing.AbstractProcess;
 import org.opengis.feature.AttributeType;
 import org.opengis.feature.Feature;

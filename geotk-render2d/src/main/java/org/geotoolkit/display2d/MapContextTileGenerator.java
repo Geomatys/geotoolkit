@@ -63,8 +63,9 @@ import org.geotoolkit.display2d.service.SceneDef;
 import org.geotoolkit.factory.Hints;
 import org.geotoolkit.image.BufferedImages;
 import org.geotoolkit.map.MapBuilder;
-import org.geotoolkit.process.ProcessEvent;
-import org.geotoolkit.process.ProcessListener;
+import org.apache.sis.process.ProcessEvent;
+import org.apache.sis.process.ProcessStatus;
+import org.apache.sis.process.ProcessListener;
 import org.geotoolkit.referencing.ReferencingUtilities;
 import org.geotoolkit.storage.coverage.DefaultImageTile;
 import org.geotoolkit.storage.memory.InMemoryTiledGridCoverageResource;
@@ -318,7 +319,7 @@ public class MapContextTileGenerator extends AbstractTileGenerator {
                             if (n % 1000 == 0) {
                                 final long time = System.currentTimeMillis();
                                 if (tempo.updateAndGet((long operand) -> ((time-operand)  > 3000) ? time : operand) == time) {
-                                    listener.progressing(new ProcessEvent(DUMMY, format.format(n)+msg, (float) (( ((double)n)/((double)total) )*100.0)  ));
+                                    listener.progressing(new ProcessEvent(DUMMY, ProcessStatus.RUNNING, format.format(n)+msg, (float) (( ((double)n)/((double)total) )*100.0)  ));
                                 }
                             }
                             return t;
@@ -330,7 +331,7 @@ public class MapContextTileGenerator extends AbstractTileGenerator {
                     final NumberFormat format = NumberFormat.getIntegerInstance(Locale.FRANCE);
                     long v = al.get();
                     if (listener != null) {
-                        listener.progressing(new ProcessEvent(DUMMY, format.format(v)+msg, (float) (( ((double)v)/((double)total) )*100.0)  ));
+                        listener.progressing(new ProcessEvent(DUMMY, ProcessStatus.RUNNING, format.format(v)+msg, (float) (( ((double)v)/((double)total) )*100.0)  ));
                     }
 
                     //modify context

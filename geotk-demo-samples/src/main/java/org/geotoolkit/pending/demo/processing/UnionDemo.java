@@ -11,9 +11,9 @@ import java.util.logging.Logger;
 import org.apache.sis.feature.builder.AttributeRole;
 import org.apache.sis.feature.builder.FeatureTypeBuilder;
 import org.geotoolkit.pending.demo.Demos;
-import org.geotoolkit.process.ProcessDescriptor;
-import org.geotoolkit.process.ProcessException;
-import org.geotoolkit.process.ProcessFinder;
+import org.apache.sis.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessException;
+import org.apache.sis.process.ProcessFinder;
 import org.apache.sis.referencing.CRS;
 import org.apache.sis.storage.FeatureSet;
 import org.geotoolkit.storage.memory.InMemoryFeatureSet;
@@ -55,7 +55,7 @@ public class UnionDemo {
         in.parameter("input_geometry_name").setValue("geom1");
 
         //create a process with input
-        org.geotoolkit.process.Process process = descriptor.createProcess(in);
+        org.apache.sis.process.Process process = descriptor.createProcess(in);
 
         //get the result
         final FeatureSet featuresOut = (FeatureSet) process.call().parameter("feature_out").getValue();

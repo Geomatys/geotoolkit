@@ -2,10 +2,10 @@
 package org.geotoolkit.pending.demo.processing;
 
 import org.geotoolkit.pending.demo.Demos;
-import org.geotoolkit.process.ProcessDescriptor;
-import org.geotoolkit.process.ProcessException;
-import org.geotoolkit.process.ProcessFinder;
-import org.geotoolkit.process.Process;
+import org.apache.sis.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessException;
+import org.apache.sis.process.ProcessFinder;
+import org.apache.sis.process.Process;
 import org.opengis.parameter.ParameterValueGroup;
 import org.opengis.util.NoSuchIdentifierException;
 

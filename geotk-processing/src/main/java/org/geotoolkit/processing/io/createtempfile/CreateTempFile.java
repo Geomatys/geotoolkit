@@ -20,7 +20,7 @@ package org.geotoolkit.processing.io.createtempfile;
 import java.io.File;
 import java.io.IOException;
 import org.geotoolkit.processing.AbstractProcess;
-import org.geotoolkit.process.ProcessException;
+import org.apache.sis.process.ProcessException;
 import org.opengis.parameter.ParameterValueGroup;
 
 import static org.geotoolkit.processing.io.createtempfile.CreateTempFileDescriptor.*;

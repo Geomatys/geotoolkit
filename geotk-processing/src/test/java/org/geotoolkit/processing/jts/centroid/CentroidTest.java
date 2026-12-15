@@ -18,9 +18,9 @@ package org.geotoolkit.processing.jts.centroid;
 
 import org.locationtech.jts.geom.*;
 import org.geotoolkit.geometry.jts.JTS;
-import org.geotoolkit.process.ProcessDescriptor;
-import org.geotoolkit.process.ProcessException;
-import org.geotoolkit.process.ProcessFinder;
+import org.apache.sis.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessException;
+import org.apache.sis.process.ProcessFinder;
 import org.geotoolkit.processing.AbstractProcessTest;
 import static org.junit.Assert.assertTrue;
 import org.junit.Test;
@@ -67,7 +67,7 @@ public class CentroidTest extends AbstractProcessTest {
 
         final ParameterValueGroup in = desc.getInputDescriptor().createValue();
         in.parameter("geom").setValue(geom);
-        final org.geotoolkit.process.Process proc = desc.createProcess(in);
+        final org.apache.sis.process.Process proc = desc.createProcess(in);
 
         //result
         final Point result = (Point) proc.call().parameter("result_geom").getValue();

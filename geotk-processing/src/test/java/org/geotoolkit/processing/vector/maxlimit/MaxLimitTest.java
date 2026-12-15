@@ -25,8 +25,8 @@ import org.apache.sis.referencing.CRS;
 import org.apache.sis.storage.DataStoreException;
 import org.apache.sis.storage.FeatureSet;
 import org.apache.sis.storage.WritableFeatureSet;
-import org.geotoolkit.process.ProcessDescriptor;
-import org.geotoolkit.process.ProcessFinder;
+import org.apache.sis.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessFinder;
 import org.geotoolkit.processing.GeotkProcessingRegistry;
 import org.geotoolkit.processing.vector.AbstractProcessTest;
 import org.geotoolkit.storage.memory.InMemoryFeatureSet;
@@ -70,7 +70,7 @@ public class MaxLimitTest extends AbstractProcessTest {
         ParameterValueGroup in = desc.getInputDescriptor().createValue();
         in.parameter("feature_in").setValue(featureList);
         in.parameter("max_in").setValue(5);
-        org.geotoolkit.process.Process proc = desc.createProcess(in);
+        org.apache.sis.process.Process proc = desc.createProcess(in);
 
         //Features out
         final FeatureSet featureListOut = (FeatureSet) proc.call().parameter("feature_out").getValue();

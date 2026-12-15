@@ -25,7 +25,7 @@ import org.apache.sis.parameter.Parameters;
 import org.apache.sis.referencing.CommonCRS;
 import org.apache.sis.referencing.operation.transform.MathTransforms;
 import org.apache.sis.storage.FeatureSet;
-import org.geotoolkit.process.Process;
+import org.apache.sis.process.Process;
 import org.geotoolkit.processing.coverage.isoline.IsolineDescriptor;
 import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.geom.GeometryFactory;

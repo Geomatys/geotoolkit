@@ -33,8 +33,8 @@ import org.apache.sis.util.ArgumentChecks;
 import org.apache.sis.util.UnconvertibleObjectException;
 import org.geotoolkit.ows.xml.ExceptionResponse;
 import org.geotoolkit.ows.xml.v200.ExceptionReport;
-import org.geotoolkit.process.DismissProcessException;
-import org.geotoolkit.process.ProcessException;
+import org.apache.sis.process.DismissProcessException;
+import org.apache.sis.process.ProcessException;
 import org.geotoolkit.processing.AbstractProcess;
 import org.geotoolkit.security.ClientSecurity;
 import org.geotoolkit.utility.parameter.ExtendedParameterDescriptor;
@@ -214,11 +214,11 @@ final class WPS2Process extends AbstractProcess implements WPSProcess {
      * This method should not be called if process is not running.
      *
      * @return StatusInfo
-     * @throws org.geotoolkit.process.ProcessException
+     * @throws org.apache.sis.process.ProcessException
      * @throws jakarta.xml.bind.UnmarshalException
      * @throws java.io.IOException
      */
-    private StatusInfo getStatus() throws ProcessException, JAXBException, IOException {
+    private StatusInfo getStatusInfo() throws ProcessException, JAXBException, IOException {
         if (jobId==null) throw new ProcessException("Process is not started.", this);
 
         if (isDimissed()) {
@@ -246,10 +246,10 @@ final class WPS2Process extends AbstractProcess implements WPSProcess {
      * This request has no effect if the process has not start or is already finished or canceled.
      */
     @Override
-    public void dismissProcess() {
+    public void dismiss() {
         if (isDimissed() || jobId == null)
             return;
-        super.dismissProcess();
+        super.dismiss();
 
         //send a stop request
         final DismissRequest request = registry.getClient().createDismiss(jobId);
@@ -279,7 +279,7 @@ final class WPS2Process extends AbstractProcess implements WPSProcess {
                 try {
                     // It's an already running process we've got here. All we have to do
                     // is checking its status, to ensure/wait its completion.
-                    result = checkResult(getStatus());
+                    result = checkResult(getStatusInfo());
                 } catch (JAXBException | IOException ex) {
                     throw new ProcessException("Cannot get process status", this, ex);
                 }
@@ -366,7 +366,7 @@ final class WPS2Process extends AbstractProcess implements WPSProcess {
                 }
 
                 try{
-                    tmpResponse = getStatus();
+                    tmpResponse = getStatusInfo();
                     failCount = 0;
                 }catch(UnmarshalException | IOException ex){
                     if(failCount<5 && !isDimissed()){

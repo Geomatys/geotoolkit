@@ -21,7 +21,7 @@ import org.locationtech.jts.geom.Point;
 
 import org.geotoolkit.processing.AbstractProcess;
 import org.geotoolkit.geometry.jts.JTS;
-import org.geotoolkit.process.ProcessException;
+import org.apache.sis.process.ProcessException;
 
 import org.opengis.parameter.ParameterValueGroup;
 import org.opengis.referencing.NoSuchAuthorityCodeException;

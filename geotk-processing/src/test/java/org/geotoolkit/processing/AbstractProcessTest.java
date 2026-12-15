@@ -16,8 +16,8 @@
  */
 package org.geotoolkit.processing;
 
-import org.geotoolkit.process.ProcessDescriptor;
-import org.geotoolkit.process.ProcessFinder;
+import org.apache.sis.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessFinder;
 import static org.junit.Assert.*;
 import org.junit.Test;
 import org.opengis.util.NoSuchIdentifierException;

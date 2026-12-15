@@ -94,7 +94,7 @@ import org.geotoolkit.image.interpolation.Rescaler;
 import org.geotoolkit.internal.referencing.CRSUtilities;
 import org.geotoolkit.map.MapBuilder;
 import org.geotoolkit.metadata.MetadataUtilities;
-import org.geotoolkit.process.ProcessException;
+import org.apache.sis.process.ProcessException;
 import org.geotoolkit.processing.coverage.statistics.Statistics;
 import org.geotoolkit.storage.coverage.BandedCoverageResource;
 import org.geotoolkit.storage.coverage.ImageStatistics;

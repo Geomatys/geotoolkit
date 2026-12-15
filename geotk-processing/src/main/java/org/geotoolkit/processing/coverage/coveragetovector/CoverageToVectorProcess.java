@@ -30,7 +30,7 @@ import org.apache.sis.measure.NumberRange;
 import org.apache.sis.parameter.Parameters;
 import org.apache.sis.util.ArgumentChecks;
 import org.geotoolkit.geometry.jts.JTS;
-import org.geotoolkit.process.ProcessException;
+import org.apache.sis.process.ProcessException;
 import org.geotoolkit.processing.AbstractProcess;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Geometry;

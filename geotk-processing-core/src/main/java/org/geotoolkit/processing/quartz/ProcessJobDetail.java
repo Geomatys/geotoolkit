@@ -22,9 +22,9 @@ import java.util.List;
 import java.util.UUID;
 
 import org.geotoolkit.processing.AbstractProcess;
-import org.geotoolkit.process.Process;
-import org.geotoolkit.process.ProcessDescriptor;
-import org.geotoolkit.process.ProcessListener;
+import org.apache.sis.process.Process;
+import org.apache.sis.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessListener;
 import org.apache.sis.util.ArgumentChecks;
 
 import org.opengis.parameter.ParameterValueGroup;

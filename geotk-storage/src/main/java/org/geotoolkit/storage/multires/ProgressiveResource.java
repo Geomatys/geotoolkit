@@ -18,7 +18,7 @@ package org.geotoolkit.storage.multires;
 
 import org.apache.sis.measure.NumberRange;
 import org.apache.sis.storage.DataStoreException;
-import org.geotoolkit.process.ProcessListener;
+import org.apache.sis.process.ProcessListener;
 import org.opengis.geometry.Envelope;
 
 /**

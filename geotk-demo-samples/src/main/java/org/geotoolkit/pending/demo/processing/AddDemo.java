@@ -1,9 +1,9 @@
 package org.geotoolkit.pending.demo.processing;
 
 import org.geotoolkit.pending.demo.Demos;
-import org.geotoolkit.process.ProcessDescriptor;
-import org.geotoolkit.process.ProcessException;
-import org.geotoolkit.process.ProcessFinder;
+import org.apache.sis.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessException;
+import org.apache.sis.process.ProcessFinder;
 import org.opengis.parameter.ParameterValueGroup;
 import org.opengis.util.NoSuchIdentifierException;
 
@@ -28,7 +28,7 @@ public class AddDemo {
         System.out.println("Addition of " + number1 + "+" + number2);
 
         //process creation with inputs
-        org.geotoolkit.process.Process process = descriptor.createProcess(in);
+        org.apache.sis.process.Process process = descriptor.createProcess(in);
 
         //Execute the process and get output results
         ParameterValueGroup output = process.call();

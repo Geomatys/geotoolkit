@@ -50,7 +50,7 @@ import org.geotoolkit.display2d.primitive.SearchAreaJ2D;
 import org.geotoolkit.geometry.GeometricUtilities;
 import org.geotoolkit.geometry.jts.JTS;
 import org.geotoolkit.image.interpolation.InterpolationCase;
-import org.geotoolkit.process.ProcessException;
+import org.apache.sis.process.ProcessException;
 import org.geotoolkit.processing.coverage.resample.ResampleProcess;
 import org.geotoolkit.processing.coverage.statistics.StatisticOp;
 import org.geotoolkit.style.StyleConstants;

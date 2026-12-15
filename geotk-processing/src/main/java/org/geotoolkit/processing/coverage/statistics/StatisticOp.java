@@ -20,7 +20,7 @@ import java.awt.image.RenderedImage;
 import java.util.HashMap;
 import java.util.Map;
 import org.apache.sis.storage.DataStoreException;
-import org.geotoolkit.process.ProcessException;
+import org.apache.sis.process.ProcessException;
 import org.geotoolkit.storage.coverage.ImageStatistics;
 
 /**

@@ -31,8 +31,7 @@ import org.apache.sis.metadata.iso.identification.DefaultServiceIdentification;
 import org.apache.sis.parameter.ParameterBuilder;
 import org.geotoolkit.utility.parameter.ExtendedParameterDescriptor;
 import org.geotoolkit.processing.AbstractProcessDescriptor;
-import org.geotoolkit.process.Process;
-import org.geotoolkit.process.ProcessFinder;
+import org.apache.sis.process.Process;
 import org.geotoolkit.process.ProcessingRegistry;
 import org.geotoolkit.processing.chain.model.Chain;
 import org.geotoolkit.processing.chain.model.Parameter;
@@ -112,7 +111,7 @@ public class ChainProcessDescriptor extends AbstractProcessDescriptor{
      */
     public Collection<? extends ProcessingRegistry> getFactories() {
         if(factories == null){
-            final Iterator<ProcessingRegistry> ite = ProcessFinder.getProcessFactories();
+            final Iterator<ProcessingRegistry> ite = ProcessingRegistry.getRegistries().iterator();
             final Collection<ProcessingRegistry> factories = new ArrayList<>();
             while(ite.hasNext()){
                 factories.add(ite.next());

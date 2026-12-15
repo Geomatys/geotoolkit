@@ -33,7 +33,7 @@ import org.apache.sis.image.PixelIterator;
 import org.apache.sis.image.WritablePixelIterator;
 import org.apache.sis.image.internal.shared.ColorModelFactory;
 import org.geotoolkit.processing.AbstractProcess;
-import org.geotoolkit.process.ProcessException;
+import org.apache.sis.process.ProcessException;
 import org.opengis.parameter.ParameterValueGroup;
 
 import static org.geotoolkit.processing.image.reformat.ReformatDescriptor.*;

@@ -16,8 +16,8 @@
  */
 package org.geotoolkit.processing;
 
-import org.geotoolkit.process.ProcessEvent;
-import org.geotoolkit.process.ProcessListener;
+import org.apache.sis.process.ProcessEvent;
+import org.apache.sis.process.ProcessListener;
 
 /**
  * Implement ProcessMonitor with all methods empty.

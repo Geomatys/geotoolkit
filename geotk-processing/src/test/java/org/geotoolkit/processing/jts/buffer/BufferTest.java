@@ -19,14 +19,14 @@ package org.geotoolkit.processing.jts.buffer;
 import org.geotoolkit.geometry.jts.JTS;
 import org.opengis.referencing.crs.CoordinateReferenceSystem;
 import org.opengis.util.FactoryException;
-import org.geotoolkit.process.ProcessException;
+import org.apache.sis.process.ProcessException;
 import org.opengis.util.NoSuchIdentifierException;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.geom.GeometryFactory;
 import org.locationtech.jts.operation.buffer.BufferOp;
-import org.geotoolkit.process.ProcessDescriptor;
-import org.geotoolkit.process.ProcessFinder;
+import org.apache.sis.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessFinder;
 import org.geotoolkit.processing.AbstractProcessTest;
 
 import org.opengis.parameter.ParameterValueGroup;
@@ -70,7 +70,7 @@ public class BufferTest extends AbstractProcessTest {
         in.parameter("distance").setValue(distance);
         in.parameter("segments").setValue(segments);
         in.parameter("endstyle").setValue(capStype);
-        final org.geotoolkit.process.Process proc = desc.createProcess(in);
+        final org.apache.sis.process.Process proc = desc.createProcess(in);
 
         //result
         final Geometry result = (Geometry) proc.call().parameter("result_geom").getValue();

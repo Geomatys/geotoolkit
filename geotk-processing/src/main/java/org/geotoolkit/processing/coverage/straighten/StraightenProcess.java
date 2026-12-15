@@ -22,7 +22,7 @@ import org.apache.sis.coverage.grid.GridGeometry;
 import org.apache.sis.referencing.internal.shared.AffineTransform2D;
 import org.apache.sis.parameter.Parameters;
 import org.geotoolkit.image.interpolation.InterpolationCase;
-import org.geotoolkit.process.ProcessException;
+import org.apache.sis.process.ProcessException;
 import org.geotoolkit.processing.AbstractProcess;
 import org.geotoolkit.processing.coverage.resample.ResampleProcess;
 import org.opengis.parameter.ParameterValueGroup;

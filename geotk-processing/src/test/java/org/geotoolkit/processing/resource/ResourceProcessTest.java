@@ -51,8 +51,8 @@ public class ResourceProcessTest {
     @Test
     public void testRegistered() throws Exception {
         final GeotkProcessingRegistry registry = new GeotkProcessingRegistry();
-        assertSame(CoverageAggregateDescriptor.INSTANCE, registry.getDescriptor(CoverageAggregateDescriptor.NAME));
-        assertSame(FeatureSetConcatenateDescriptor.INSTANCE, registry.getDescriptor(FeatureSetConcatenateDescriptor.NAME));
+        assertSame(CoverageAggregateDescriptor.INSTANCE, registry.getProcessDescriptor(CoverageAggregateDescriptor.NAME));
+        assertSame(FeatureSetConcatenateDescriptor.INSTANCE, registry.getProcessDescriptor(FeatureSetConcatenateDescriptor.NAME));
     }
 
     /**

@@ -18,8 +18,8 @@ package org.geotoolkit.openeo.process;
 
 import org.apache.sis.coverage.grid.GridCoverage;
 import org.geotoolkit.openeo.dto.process.DataTypeSchema;
-import org.geotoolkit.process.ProcessDescriptor;
-import org.geotoolkit.process.ProcessFinder;
+import org.apache.sis.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessFinder;
 import org.geotoolkit.process.ProcessingRegistry;
 import org.opengis.geometry.Envelope;
 import org.opengis.metadata.Identifier;
@@ -93,7 +93,7 @@ public class OpenEOUtils {
      * @return The corresponding process descriptor ID.
      */
     public static String openEOProcessIdToProcessDescriptorId(String eoProcessId, boolean fullDescriptor) {
-        for (Iterator<ProcessingRegistry> it = ProcessFinder.getProcessFactories(); it.hasNext(); ) {
+        for (Iterator<ProcessingRegistry> it = ProcessingRegistry.getRegistries().iterator(); it.hasNext(); ) {
             final ProcessingRegistry processingRegistry = it.next();
             for (ProcessDescriptor descriptor : processingRegistry.getDescriptors()) {
                 if (descriptor instanceof OpenEOExposedProcess exposed

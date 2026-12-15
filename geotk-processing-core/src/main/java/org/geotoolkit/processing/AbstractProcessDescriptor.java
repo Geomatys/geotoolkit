@@ -17,7 +17,7 @@
 
 package org.geotoolkit.processing;
 
-import org.geotoolkit.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessDescriptor;
 import org.opengis.metadata.lineage.Algorithm;
 import java.util.Collections;
 import java.util.Collection;

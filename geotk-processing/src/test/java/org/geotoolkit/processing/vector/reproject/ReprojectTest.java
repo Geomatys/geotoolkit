@@ -17,7 +17,7 @@
 package org.geotoolkit.processing.vector.reproject;
 
 import java.util.List;
-import org.geotoolkit.process.ProcessException;
+import org.apache.sis.process.ProcessException;
 import org.geotoolkit.processing.vector.AbstractProcessTest;
 import org.opengis.util.NoSuchIdentifierException;
 import org.locationtech.jts.geom.Coordinate;
@@ -31,8 +31,8 @@ import org.apache.sis.feature.builder.FeatureTypeBuilder;
 import org.apache.sis.feature.internal.shared.AttributeConvention;
 
 import org.geotoolkit.storage.feature.FeatureStoreUtilities;
-import org.geotoolkit.process.ProcessDescriptor;
-import org.geotoolkit.process.ProcessFinder;
+import org.apache.sis.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessFinder;
 import org.apache.sis.referencing.CRS;
 
 import org.opengis.parameter.ParameterValueGroup;
@@ -74,7 +74,7 @@ public class ReprojectTest extends AbstractProcessTest {
         ParameterValueGroup in = desc.getInputDescriptor().createValue();
         in.parameter("feature_in").setValue(featureList);
         in.parameter("crs_in").setValue(CRS.forCode("EPSG:27582"));
-        org.geotoolkit.process.Process proc = desc.createProcess(in);
+        org.apache.sis.process.Process proc = desc.createProcess(in);
 
         //FeatureCollection out
         final FeatureSet resultFC = (FeatureSet) proc.call().parameter("feature_out").getValue();

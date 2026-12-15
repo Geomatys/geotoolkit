@@ -35,7 +35,6 @@ import org.geotoolkit.coverage.wkb.WKBRasterWriter;
 import org.geotoolkit.data.multires.AbstractMosaic;
 import org.geotoolkit.data.multires.Pyramid;
 import org.geotoolkit.data.multires.Tile;
-import org.geotoolkit.process.Monitor;
 import org.geotoolkit.storage.coverage.CoverageStoreContentEvent;
 import org.geotoolkit.storage.coverage.ImageTile;
 import org.opengis.geometry.DirectPosition;
@@ -105,7 +104,7 @@ public class PGGridMosaic extends AbstractMosaic{
     }
 
     @Override
-    public void writeTiles(Stream<Tile> tiles, final Monitor monitor) throws DataStoreException {
+    public void writeTiles(Stream<Tile> tiles) throws DataStoreException {
 
         try {
             tiles.parallel().forEach((Tile tile) -> {

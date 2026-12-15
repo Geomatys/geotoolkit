@@ -30,7 +30,7 @@ import org.apache.sis.storage.DataStoreException;
 import org.apache.sis.storage.GridCoverageResource;
 import org.geotoolkit.coverage.SampleDimensionUtils;
 import org.geotoolkit.image.internal.SampleType;
-import org.geotoolkit.process.ProcessException;
+import org.apache.sis.process.ProcessException;
 import org.geotoolkit.processing.AbstractProcess;
 
 import static org.geotoolkit.processing.coverage.statistics.NumericHistogram.AddResult.SUCCESS;
@@ -88,7 +88,7 @@ public class Statistics extends AbstractProcess {
      * @throws ProcessException
      */
     public static ImageStatistics analyse(RenderedImage image, boolean excludeNoData) throws ProcessException {
-        org.geotoolkit.process.Process process = new Statistics(image, excludeNoData);
+        org.apache.sis.process.Process process = new Statistics(image, excludeNoData);
         Parameters out = Parameters.castOrWrap(process.call());
         return out.getValue(OUTCOVERAGE);
     }

@@ -43,8 +43,8 @@
     <section>
         <title>Finding process</title>
         <para> To execute a process, you need before get its description. GeotoolKit has the utility class
-            <link xlink:href="http://pending.geotoolkit.org/apidocs/org/geotoolkit/process/ProcessFinder.html"> ProcessFinder </link>
-            which contain a set of static methods. This class get all ProcessingRegistry defined in files resources/META-INF/services/org.geotoolkit.process.ProcessingRegistry.
+            <link xlink:href="https://sis.apache.org/apidocs/org/apache/sis/process/ProcessFinder.html"> ProcessFinder </link>
+            which contain a set of static methods. This class get all ProcessingRegistry defined in files resources/META-INF/services/org.apache.sis.process.ProcessRegistry.
             And all descriptions that each ProcessFactory contains.
         </para>
         <para>
@@ -54,7 +54,7 @@
             <title>Récupération de la liste des ProcessingRegistry et des ProcessDescriptor</title>
             <programlisting>
     //Itérateur sur les ProcessingRegistry
-    Iterator&lt;ProcessingRegistry&gt; factoryIte = ProcessFinder.getProcessFactories();
+    Iterator&lt;ProcessingRegistry&gt; factoryIte = ProcessingRegistry.getRegistries().iterator();
 
     while (factoryIte.hasNext()) {
     // Une registry
@@ -62,7 +62,7 @@
     System.out.println("Registry : "+registry.getIdentification().getCitation().getTitle().toString());
 
     //Liste des ProcessDescriptor
-    List&lt;ProcessDescriptor&gt; descriptorList = registry.getDescriptors();
+    Set&lt;ProcessDescriptor&gt; descriptorList = registry.getDescriptors();
 
         for (ProcessDescriptor descriptor : descriptorList) {
             System.out.println("    Process : "+descriptor.getIdentifier().getCode());
@@ -94,13 +94,13 @@
     final String registryName = registry.getIdentification().getCitation().getTitle().toString();
 
     //Récupération de la liste des descriptions des process.
-    final List&lt;ProcessDescriptor&gt; descriptorList = registry.getDescriptors();
+    final Set&lt;ProcessDescriptor&gt; descriptorList = registry.getDescriptors();
 
     //Récupération des noms des process de la registery seulement.
     final List&lt;String&gt; processNameList = registry.getNames();
 
     //Récupération de la description d'un process en particulier.
-    final ProcessDescriptor cosProcessDescriptor = registry.getDescriptor("cos");
+    final ProcessDescriptor cosProcessDescriptor = registry.getProcessDescriptor("cos");
             </programlisting>
         </example>
 

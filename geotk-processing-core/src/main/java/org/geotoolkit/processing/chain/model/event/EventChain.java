@@ -26,8 +26,7 @@ import java.util.Set;
 import javax.swing.event.EventListenerList;
 import org.apache.sis.util.ArgumentChecks;
 import org.geotoolkit.utility.parameter.ExtendedParameterDescriptor;
-import org.geotoolkit.process.ProcessDescriptor;
-import org.geotoolkit.process.ProcessFinder;
+import org.apache.sis.process.ProcessDescriptor;
 import org.geotoolkit.process.ProcessingRegistry;
 import org.geotoolkit.processing.chain.ChainProcessDescriptor;
 import org.geotoolkit.processing.chain.model.Chain;
@@ -70,7 +69,7 @@ public class EventChain extends Chain {
 
     private static Collection<? extends ProcessingRegistry> getDefaultRegistries(){
         final List<ProcessingRegistry> factories = new ArrayList<ProcessingRegistry>();
-        final Iterator<ProcessingRegistry> ite = ProcessFinder.getProcessFactories();
+        final Iterator<ProcessingRegistry> ite = ProcessingRegistry.getRegistries().iterator();
         while(ite.hasNext()){
             factories.add(ite.next());
         }
@@ -579,8 +578,8 @@ public class EventChain extends Chain {
         }else if(obj instanceof ElementProcess dto){
 
             try {
-                final ProcessDescriptor pd = ProcessFinder.getProcessDescriptor(
-                    getFactories().iterator(), dto.getAuthority(), dto.getCode());
+                final ProcessDescriptor pd = ProcessingRegistry.findProcessDescriptor(
+                    getFactories(), dto.getAuthority(), dto.getCode());
 
                 final GeneralParameterDescriptor gd = (in) ?
                         pd.getInputDescriptor().descriptor(code) :

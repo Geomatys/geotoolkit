@@ -3,8 +3,8 @@ package org.geotoolkit.pending.demo.processing.registry;
 
 import org.apache.sis.parameter.ParameterBuilder;
 import org.geotoolkit.processing.AbstractProcessDescriptor;
-import org.geotoolkit.process.Process;
-import org.geotoolkit.process.ProcessDescriptor;
+import org.apache.sis.process.Process;
+import org.apache.sis.process.ProcessDescriptor;
 import org.apache.sis.util.ResourceInternationalString;
 import org.opengis.parameter.ParameterDescriptor;
 import org.opengis.parameter.ParameterDescriptorGroup;

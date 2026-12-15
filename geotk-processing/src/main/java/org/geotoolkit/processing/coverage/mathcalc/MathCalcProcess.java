@@ -27,7 +27,7 @@ import org.apache.sis.storage.DataStoreException;
 import org.apache.sis.storage.GridCoverageResource;
 import org.apache.sis.storage.WritableGridCoverageResource;
 import org.geotoolkit.filter.FilterUtilities;
-import org.geotoolkit.process.ProcessException;
+import org.apache.sis.process.ProcessException;
 import org.geotoolkit.processing.AbstractProcess;
 import org.geotoolkit.storage.multires.WritableTiledResource;
 import org.opengis.filter.Expression;

@@ -59,7 +59,7 @@ import org.geotoolkit.image.BufferedImages;
 import org.geotoolkit.image.interpolation.InterpolationCase;
 import org.geotoolkit.image.interpolation.ResampleBorderComportement;
 import org.geotoolkit.internal.coverage.CoverageUtilities;
-import org.geotoolkit.process.ProcessException;
+import org.apache.sis.process.ProcessException;
 import org.geotoolkit.processing.coverage.resample.ResampleDescriptor;
 import org.geotoolkit.processing.coverage.resample.ResampleProcess;
 import org.opengis.geometry.Envelope;
@@ -97,7 +97,7 @@ public abstract class AbstractCoverageSymbolizerRenderer<C extends CachedSymboli
      * @throws org.geotoolkit.coverage.io.CoverageStoreException if problem during coverage reading.
      * @throws org.opengis.referencing.operation.TransformException if problem during {@link Envelope} transformation.
      * @throws org.opengis.util.FactoryException if problem during {@link Envelope} study.
-     * @throws org.geotoolkit.process.ProcessException if problem during resampling processing.
+     * @throws org.apache.sis.process.ProcessException if problem during resampling processing.
      * @see ResampleDescriptor
      * @see ResampleProcess
      * @see ProjectedCoverage#getCoverage(org.geotoolkit.coverage.io.GridCoverageReadParam)
@@ -116,7 +116,7 @@ public abstract class AbstractCoverageSymbolizerRenderer<C extends CachedSymboli
      * @throws org.geotoolkit.coverage.io.CoverageStoreException if problem during coverage reading.
      * @throws org.opengis.referencing.operation.TransformException if problem during {@link Envelope} transformation.
      * @throws org.opengis.util.FactoryException if problem during {@link Envelope} study.
-     * @throws org.geotoolkit.process.ProcessException if problem during resampling processing.
+     * @throws org.apache.sis.process.ProcessException if problem during resampling processing.
      * @see ResampleDescriptor
      * @see ResampleProcess
      * @see ProjectedCoverage#getElevationCoverage(org.geotoolkit.coverage.io.GridCoverageReadParam)
@@ -137,7 +137,7 @@ public abstract class AbstractCoverageSymbolizerRenderer<C extends CachedSymboli
      * @throws org.geotoolkit.coverage.io.CoverageStoreException if problem during coverage reading.
      * @throws org.opengis.referencing.operation.TransformException if problem during {@link Envelope} transformation.
      * @throws org.opengis.util.FactoryException if problem during {@link Envelope} study.
-     * @throws org.geotoolkit.process.ProcessException if problem during resampling processing.
+     * @throws org.apache.sis.process.ProcessException if problem during resampling processing.
      * @see ProjectedCoverage#getElevationCoverage(org.geotoolkit.coverage.io.GridCoverageReadParam)
      * @see ProjectedCoverage#getCoverage(org.geotoolkit.coverage.io.GridCoverageReadParam)
      */
@@ -162,7 +162,7 @@ public abstract class AbstractCoverageSymbolizerRenderer<C extends CachedSymboli
      * @throws org.geotoolkit.coverage.io.CoverageStoreException if problem during coverage reading.
      * @throws org.opengis.referencing.operation.TransformException if problem during {@link Envelope} transformation.
      * @throws org.opengis.util.FactoryException if problem during {@link Envelope} study.
-     * @throws org.geotoolkit.process.ProcessException if problem during resampling processing.
+     * @throws org.apache.sis.process.ProcessException if problem during resampling processing.
      * @see ProjectedCoverage#getElevationCoverage(org.geotoolkit.coverage.io.GridCoverageReadParam)
      * @see ProjectedCoverage#getCoverage(org.geotoolkit.coverage.io.GridCoverageReadParam)
      */
@@ -192,7 +192,7 @@ public abstract class AbstractCoverageSymbolizerRenderer<C extends CachedSymboli
      * @throws org.geotoolkit.coverage.io.CoverageStoreException if problem during coverage reading.
      * @throws org.opengis.referencing.operation.TransformException if problem during {@link Envelope} transformation.
      * @throws org.opengis.util.FactoryException if problem during {@link Envelope} study.
-     * @throws org.geotoolkit.process.ProcessException if problem during resampling processing.
+     * @throws org.apache.sis.process.ProcessException if problem during resampling processing.
      * @see ProjectedCoverage#getElevationCoverage(org.geotoolkit.coverage.io.GridCoverageReadParam)
      * @see ProjectedCoverage#getCoverage(org.geotoolkit.coverage.io.GridCoverageReadParam)
      */
@@ -217,7 +217,7 @@ public abstract class AbstractCoverageSymbolizerRenderer<C extends CachedSymboli
      * @throws org.geotoolkit.coverage.io.CoverageStoreException if problem during coverage reading.
      * @throws org.opengis.referencing.operation.TransformException if problem during {@link Envelope} transformation.
      * @throws org.opengis.util.FactoryException if problem during {@link Envelope} study.
-     * @throws org.geotoolkit.process.ProcessException if problem during resampling processing.
+     * @throws org.apache.sis.process.ProcessException if problem during resampling processing.
      * @see ProjectedCoverage#getElevationCoverage(org.geotoolkit.coverage.io.GridCoverageReadParam)
      * @see ProjectedCoverage#getCoverage(org.geotoolkit.coverage.io.GridCoverageReadParam)
      */

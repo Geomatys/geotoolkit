@@ -18,8 +18,8 @@ package org.geotoolkit.process.mapfile;
 
 import org.apache.sis.parameter.ParameterBuilder;
 import org.geotoolkit.processing.AbstractProcessDescriptor;
-import org.geotoolkit.process.Process;
-import org.geotoolkit.process.ProcessDescriptor;
+import org.apache.sis.process.Process;
+import org.apache.sis.process.ProcessDescriptor;
 import org.apache.sis.util.SimpleInternationalString;
 
 import org.opengis.filter.Expression;

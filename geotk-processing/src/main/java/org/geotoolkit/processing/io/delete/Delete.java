@@ -22,7 +22,7 @@ import java.nio.file.Path;
 
 import org.geotoolkit.nio.IOUtilities;
 import org.geotoolkit.processing.AbstractProcess;
-import org.geotoolkit.process.ProcessException;
+import org.apache.sis.process.ProcessException;
 import org.opengis.parameter.ParameterValueGroup;
 
 import static org.geotoolkit.processing.io.delete.DeleteDescriptor.*;

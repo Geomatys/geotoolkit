@@ -19,8 +19,8 @@ package org.geotoolkit.wps.client.process;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -36,7 +36,7 @@ import org.apache.sis.metadata.iso.citation.DefaultCitation;
 import org.apache.sis.metadata.iso.identification.DefaultServiceIdentification;
 import org.apache.sis.parameter.Parameters;
 import org.geotoolkit.client.CapabilitiesException;
-import org.geotoolkit.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessDescriptor;
 import org.geotoolkit.process.ProcessingRegistry;
 import org.geotoolkit.wps.client.WPSProvider;
 import org.geotoolkit.wps.client.WebProcessingClient;
@@ -100,10 +100,15 @@ public class WPSProcessingRegistry implements ProcessingRegistry {
     }
 
     @Override
-    public List<ProcessDescriptor> getDescriptors() {
+    public Set<ProcessDescriptor> getDescriptors() {
         checkDescriptors(true);
-        final Collection values = descriptors.values();
-        return new ArrayList<>(values);
+        final Set<ProcessDescriptor> result = new LinkedHashSet<>();
+        for (final Object desc : descriptors.values()) {
+            if (desc instanceof ProcessDescriptor pd) {
+                result.add(pd);
+            }
+        }
+        return result;
     }
 
     @Override
@@ -114,7 +119,7 @@ public class WPSProcessingRegistry implements ProcessingRegistry {
     }
 
     @Override
-    public ProcessDescriptor getDescriptor(final String name) throws NoSuchIdentifierException {
+    public ProcessDescriptor getProcessDescriptor(final String name) throws NoSuchIdentifierException {
         checkDescriptors(false);
         Object desc = descriptors.get(name);
 

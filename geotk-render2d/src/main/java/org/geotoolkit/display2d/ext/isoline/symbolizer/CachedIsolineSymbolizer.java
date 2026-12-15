@@ -20,7 +20,7 @@ package org.geotoolkit.display2d.ext.isoline.symbolizer;
 import org.geotoolkit.display2d.GO2Utilities;
 import org.geotoolkit.display2d.style.*;
 import org.geotoolkit.display2d.style.renderer.SymbolizerRendererService;
-import org.geotoolkit.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessDescriptor;
 import org.geotoolkit.processing.coverage.isoline.IsolineDescriptor;
 import org.geotoolkit.style.function.Categorize;
 import org.geotoolkit.style.function.Interpolate;

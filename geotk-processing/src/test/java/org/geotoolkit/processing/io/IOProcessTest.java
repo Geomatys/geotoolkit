@@ -28,10 +28,10 @@ import java.util.zip.GZIPOutputStream;
 
 import org.geotoolkit.nio.IOUtilities;
 import org.geotoolkit.nio.ZipUtilities;
-import org.geotoolkit.process.ProcessDescriptor;
-import org.geotoolkit.process.ProcessException;
-import org.geotoolkit.process.ProcessFinder;
-import org.geotoolkit.process.Process;
+import org.apache.sis.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessException;
+import org.apache.sis.process.ProcessFinder;
+import org.apache.sis.process.Process;
 import org.junit.Test;
 import org.opengis.parameter.ParameterValueGroup;
 import static org.junit.Assert.*;

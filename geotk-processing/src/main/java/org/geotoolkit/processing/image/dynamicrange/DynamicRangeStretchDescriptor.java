@@ -20,7 +20,7 @@ import java.awt.image.RenderedImage;
 import org.apache.sis.parameter.ParameterBuilder;
 import org.apache.sis.util.SimpleInternationalString;
 import org.geotoolkit.processing.AbstractProcessDescriptor;
-import org.geotoolkit.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessDescriptor;
 import org.geotoolkit.processing.GeotkProcessingRegistry;
 import org.geotoolkit.processing.ProcessBundle;
 import org.opengis.parameter.ParameterDescriptor;
@@ -93,7 +93,7 @@ public class DynamicRangeStretchDescriptor extends AbstractProcessDescriptor {
     }
 
     @Override
-    public org.geotoolkit.process.Process createProcess(ParameterValueGroup input) {
+    public org.apache.sis.process.Process createProcess(ParameterValueGroup input) {
         return new DynamicRangeStretchProcess(input);
     }
 

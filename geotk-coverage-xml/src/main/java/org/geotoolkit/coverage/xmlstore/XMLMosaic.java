@@ -76,7 +76,6 @@ import org.apache.sis.util.collection.Cache;
 import org.apache.sis.util.iso.Names;
 import org.geotoolkit.coverage.SampleDimensionUtils;
 import org.geotoolkit.image.io.XImageIO;
-import org.geotoolkit.process.Monitor;
 import org.geotoolkit.storage.coverage.DefaultImageTile;
 import org.geotoolkit.storage.multires.AbstractTileMatrix;
 import org.geotoolkit.storage.multires.ImageTileMatrix;
@@ -786,9 +785,8 @@ public class XMLMosaic implements WritableTileMatrix, ImageTileMatrix {
         private final int tileIndex;
         private final ColorModel cm;
         private final String formatName;
-        private final Monitor monitor;
 
-        public TileWriter(Path tilePath, RenderedImage image, int idx, int idy, int tileIndex, ColorModel cm, String formatName, Monitor monitor) {
+        public TileWriter(Path tilePath, RenderedImage image, int idx, int idy, int tileIndex, ColorModel cm, String formatName) {
             ArgumentChecks.ensureNonNull("file", tilePath);
             ArgumentChecks.ensureNonNull("image", image);
             this.tilePath = tilePath;
@@ -798,17 +796,11 @@ public class XMLMosaic implements WritableTileMatrix, ImageTileMatrix {
             this.tileIndex = tileIndex;
             this.cm = cm;
             this.formatName = formatName;
-            this.monitor = monitor;
 
         }
 
         @Override
         public void run() {
-            // Stops writing tile if process cancelled
-            if (monitor != null && monitor.isCanceled()) {
-                return;
-            }
-
             ImageWriter writer = null;
             ImageOutputStream out = null;
             try {

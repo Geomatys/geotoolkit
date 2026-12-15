@@ -42,8 +42,8 @@ import org.geotoolkit.ogcapi.dto.processes.StatusInfo;
 import org.geotoolkit.ogcapi.dto.processes.TransmissionMode;
 import org.geotoolkit.ogcapi.request.processes.ExecuteProcess;
 import org.geotoolkit.ogcapi.request.processes.GetJob;
-import org.geotoolkit.process.DismissProcessException;
-import org.geotoolkit.process.ProcessException;
+import org.apache.sis.process.DismissProcessException;
+import org.apache.sis.process.ProcessException;
 import org.geotoolkit.processing.AbstractProcess;
 import org.opengis.geometry.Envelope;
 import org.opengis.parameter.GeneralParameterDescriptor;
@@ -160,9 +160,9 @@ final class OgcApiProcess extends AbstractProcess {
      * Request to stop the process, the remote job is dismissed if it has been created.
      */
     @Override
-    public void dismissProcess() {
+    public void dismiss() {
         if (isDimissed()) return;
-        super.dismissProcess();
+        super.dismiss();
         synchronized (this) {
             notifyAll();
         }

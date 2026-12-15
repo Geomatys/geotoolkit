@@ -17,23 +17,8 @@
  */
 
 /**
- * Operation applied to some given data to achieve whatever analyze or model transformation.
- * The interfaces are abstract enough to handle more than GIS data. Anything can be used here
- * for whatever purpose that can be seen as a process.
- * <p>
- * This package can be seen as an integration of ISO 19115 {@link org.opengis.metadata.lineage}
- * package with the {@link java.util.concurrent} package, completed by the ISO 19111
- * {@link org.opengis.parameter} package. The integration is done as below:
- * <p>
- * <ul>
- *   <li>{@link org.geotoolkit.process.ProcessDescriptor} extends the ISO 19115
- *       {@link org.opengis.metadata.lineage.Processing} interface.</li>
- *   <li>{@link org.geotoolkit.process.Process} extends the JDK {@link java.util.concurrent.Callable}
- *       interface, and thus can be given to an {@linkplain java.util.concurrent.ExecutorService executor
- *       service} for execution in a background thread.</li>
- *   <li>{@link org.geotoolkit.process.Process} input and output parameters are stored in
- *       ISO 19111 {@link org.opengis.parameter.ParameterValueGroup} objects.</li>
- * </ul>
+ * Geotk extensions to the Apache SIS process API ({@link org.apache.sis.process}).
+ * {@link org.geotoolkit.process.ProcessingRegistry} is a SIS process registry with an identification.
  * <p>
  * The following example creates a process for a task named {@code "MyProcess"} (the available
  * process names are implementation-dependent), sets a few parameters and launches the process
@@ -42,7 +27,7 @@
  * {@preformat java
  *     ExecutorService     executor = Executors.newFixedThreadPool(nThreads);
  *     ProcessingRegistry  registry = ...; // Implementation-dependent
- *     ProcessDescriptor   desc     = registry.getDescriptor("MyProcess");
+ *     ProcessDescriptor   desc     = registry.getProcessDescriptor("MyProcess");
  *     ParameterValueGroup param    = desc.getInputDescriptor().createValue();
  *     param.parameter("someParam1").setValue(myValue1);
  *     param.parameter("someParam2").setValue(myValue2);

@@ -18,7 +18,7 @@
 package org.geotoolkit.processing.string;
 
 import org.geotoolkit.processing.AbstractProcess;
-import org.geotoolkit.process.ProcessException;
+import org.apache.sis.process.ProcessException;
 import static org.geotoolkit.processing.string.ConcatDescriptor.INSTANCE;
 import static org.geotoolkit.processing.string.ConcatDescriptor.PREFIX;
 import static org.geotoolkit.processing.string.ConcatDescriptor.RESULT_OUT;

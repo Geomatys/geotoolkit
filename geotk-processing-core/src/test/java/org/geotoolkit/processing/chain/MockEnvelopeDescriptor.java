@@ -18,8 +18,8 @@ package org.geotoolkit.processing.chain;
 
 import org.apache.sis.parameter.ParameterBuilder;
 import org.apache.sis.util.SimpleInternationalString;
-import org.geotoolkit.process.Process;
-import org.geotoolkit.process.ProcessDescriptor;
+import org.apache.sis.process.Process;
+import org.apache.sis.process.ProcessDescriptor;
 import org.geotoolkit.processing.AbstractProcess;
 import org.geotoolkit.processing.AbstractProcessDescriptor;
 import org.opengis.geometry.Envelope;

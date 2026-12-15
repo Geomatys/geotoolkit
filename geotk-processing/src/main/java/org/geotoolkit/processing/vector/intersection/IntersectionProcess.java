@@ -18,7 +18,7 @@ package org.geotoolkit.processing.vector.intersection;
 
 import org.apache.sis.storage.DataStoreException;
 import org.apache.sis.storage.FeatureSet;
-import org.geotoolkit.process.ProcessException;
+import org.apache.sis.process.ProcessException;
 import org.geotoolkit.processing.AbstractProcess;
 import org.geotoolkit.processing.vector.VectorProcessUtils;
 import static org.geotoolkit.processing.vector.intersection.IntersectionDescriptor.*;

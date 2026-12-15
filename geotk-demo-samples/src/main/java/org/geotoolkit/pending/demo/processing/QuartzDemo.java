@@ -3,8 +3,8 @@ package org.geotoolkit.pending.demo.processing;
 
 import java.util.UUID;
 import org.geotoolkit.pending.demo.Demos;
-import org.geotoolkit.process.ProcessDescriptor;
-import org.geotoolkit.process.ProcessFinder;
+import org.apache.sis.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessFinder;
 import org.geotoolkit.processing.quartz.ProcessJobDetail;
 import org.opengis.parameter.ParameterValueGroup;
 import org.opengis.util.NoSuchIdentifierException;
@@ -61,7 +61,7 @@ public class QuartzDemo {
         final ParameterValueGroup input = desc.getInputDescriptor().createValue();
         input.parameter("first").setValue(15d);
         input.parameter("second").setValue(5d);
-        final org.geotoolkit.process.Process process = desc.createProcess(input);
+        final org.apache.sis.process.Process process = desc.createProcess(input);
         final ProcessJobDetail detail = new ProcessJobDetail(process);
         //final ProcessJobDetail detail = new ProcessJobDetail("demo", "addition", input);
 

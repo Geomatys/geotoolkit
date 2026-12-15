@@ -30,8 +30,8 @@ import org.apache.sis.storage.FeatureSet;
 import org.geotoolkit.feature.FeatureExt;
 import org.geotoolkit.feature.SingleAttributeTypeBuilder;
 import org.geotoolkit.geometry.jts.JTS;
-import org.geotoolkit.process.ProcessDescriptor;
-import org.geotoolkit.process.ProcessException;
+import org.apache.sis.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessException;
 import org.geotoolkit.processing.AbstractProcess;
 import org.geotoolkit.processing.vector.VectorDescriptor;
 import org.geotoolkit.processing.vector.intersect.IntersectDescriptor;
@@ -114,7 +114,7 @@ public class SpatialJoinProcess extends AbstractProcess {
         }
 
         ProcessDescriptor desc;
-        org.geotoolkit.process.Process proc;
+        org.apache.sis.process.Process proc;
         Parameters in;
         ArrayList<Feature> featureOutArray;
 

@@ -17,8 +17,8 @@
 package org.geotoolkit.processing.coverage.math.substract;
 
 import org.apache.sis.coverage.grid.GridCoverage;
-import org.geotoolkit.process.ProcessDescriptor;
-import org.geotoolkit.process.ProcessException;
+import org.apache.sis.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessException;
 import org.geotoolkit.processing.coverage.math.CoverageMathsWithValueAbstractProcess;
 import org.opengis.parameter.ParameterValueGroup;
 

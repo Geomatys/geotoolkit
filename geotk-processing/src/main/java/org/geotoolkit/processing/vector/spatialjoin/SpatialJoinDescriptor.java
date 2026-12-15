@@ -18,8 +18,8 @@ package org.geotoolkit.processing.vector.spatialjoin;
 
 import org.apache.sis.parameter.ParameterBuilder;
 import org.apache.sis.storage.FeatureSet;
-import org.geotoolkit.process.Process;
-import org.geotoolkit.process.ProcessDescriptor;
+import org.apache.sis.process.Process;
+import org.apache.sis.process.ProcessDescriptor;
 import org.geotoolkit.processing.vector.VectorDescriptor;
 import org.opengis.parameter.ParameterDescriptor;
 import org.opengis.parameter.ParameterDescriptorGroup;

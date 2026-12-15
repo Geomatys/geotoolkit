@@ -17,9 +17,9 @@
 package org.geotoolkit.processing.script;
 
 import java.util.HashMap;
-import org.geotoolkit.process.ProcessDescriptor;
-import org.geotoolkit.process.ProcessException;
-import org.geotoolkit.process.ProcessFinder;
+import org.apache.sis.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessException;
+import org.apache.sis.process.ProcessFinder;
 import org.geotoolkit.processing.AbstractProcessTest;
 import static org.junit.Assert.*;
 import org.junit.Test;
@@ -53,7 +53,7 @@ public class ScriptTest extends AbstractProcessTest {
         in.parameter("language").setValue("LUA");
         in.parameter("variables").setValue(variables);
         in.parameter("expression").setValue(expression);
-        final org.geotoolkit.process.Process proc = desc.createProcess(in);
+        final org.apache.sis.process.Process proc = desc.createProcess(in);
 
         //result
         final Integer result = (Integer) proc.call().parameter("result").getValue();

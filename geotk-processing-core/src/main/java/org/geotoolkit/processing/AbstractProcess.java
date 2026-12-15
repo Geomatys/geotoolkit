@@ -23,7 +23,7 @@ import org.apache.sis.metadata.iso.lineage.DefaultProcessStep;
 import org.apache.sis.metadata.iso.lineage.DefaultProcessing;
 import org.apache.sis.parameter.Parameters;
 import static org.apache.sis.util.ArgumentChecks.*;
-import org.geotoolkit.process.*;
+import org.apache.sis.process.*;
 import org.opengis.metadata.quality.ConformanceResult;
 import org.opengis.parameter.ParameterValueGroup;
 
@@ -32,7 +32,7 @@ import org.opengis.parameter.ParameterValueGroup;
  * @author Johann Sorel (Geomatys)
  * @module
  */
-public abstract class AbstractProcess implements org.geotoolkit.process.Process {
+public abstract class AbstractProcess implements org.apache.sis.process.Process {
 
     protected final EventListenerList listeners = new EventListenerList();
 
@@ -48,6 +48,11 @@ public abstract class AbstractProcess implements org.geotoolkit.process.Process 
     volatile boolean isDismissed = false;
 
     volatile boolean isPaused = false;
+
+    /**
+     * Current state of this process.
+     */
+    protected volatile ProcessEvent status = new ProcessEvent(this, ProcessStatus.ACCEPTED);
 
     /**
      *
@@ -96,10 +101,11 @@ public abstract class AbstractProcess implements org.geotoolkit.process.Process 
      * output parameters}. This method takes care of invoking the
      * {@link ProcessListener#started(ProcessEvent) started} and
      * {@link ProcessListener#completed(ProcessEvent) completed} or
-     * {@link ProcessListener#failed(ProcessEvent) failed} methods.
+     * {@link ProcessListener#failed(ProcessEvent) failed} or
+     * {@link ProcessListener#dismissed(ProcessEvent) dismissed} methods.
      *
      * @return The computation results stored in the {@linkplain #outputParameters output parameters}.
-     * @throws ProcessException If the process failed.
+     * @throws ProcessException If the process failed, or {@link DismissProcessException} if it has been dismissed.
      */
     @Override
     public ParameterValueGroup call() throws ProcessException {
@@ -113,6 +119,7 @@ public abstract class AbstractProcess implements org.geotoolkit.process.Process 
         } catch (DismissProcessException e) {
             exception = e;
             dismissed = true;
+            throw e; // Will execute 'finally' before to exit.
         } catch (ProcessException | RuntimeException e) {
             exception = e;
             throw e; // Will execute 'finally' before to exit.
@@ -159,12 +166,13 @@ public abstract class AbstractProcess implements org.geotoolkit.process.Process 
 
 
     /**
-     * {@link #dismissProcess() DismissProcess} set the {@code isDimissed} flag to {@code true}.
+     * {@link #dismiss() dismiss} set the {@code isDimissed} flag to {@code true}.
      * The {@code isDimissed} flag is used by the process to know if someone ask for it to be canceled.
      * Long process should when they can check the {@code isCanceled} flag through the {@link #isDimissed() isDimissed} method.
      * If a process see his {@code isDimissed} flag to {@code true} he should throw an {@link DismissProcessException exception}.
      */
-    public void dismissProcess(){
+    @Override
+    public void dismiss(){
         isDismissed = true;
     }
 
@@ -223,9 +231,19 @@ public abstract class AbstractProcess implements org.geotoolkit.process.Process 
      * notified of the process start. Listeners will also be notified when the process end, either
      * successfully or on failure.
      *
-     * @throws ProcessException If the process failed.
+     * @throws ProcessException If the process failed, or {@link DismissProcessException} if it has been dismissed.
      */
     protected abstract void execute() throws ProcessException;
+
+    /**
+     * Returns the current state of this process.
+     *
+     * @return the current state of this process.
+     */
+    @Override
+    public ProcessEvent getStatus() {
+        return status;
+    }
 
     @Override
     public void addListener(final ProcessListener listener) {
@@ -249,7 +267,8 @@ public abstract class AbstractProcess implements org.geotoolkit.process.Process 
      * @param task A description of the task which is starting, or {@code null} if none.
      */
     protected void fireProcessStarted(final CharSequence task) {
-        final ProcessEvent event = new ProcessEvent(this, task, 0f);
+        final ProcessEvent event = new ProcessEvent(this, ProcessStatus.RUNNING, task, 0f);
+        status = event;
         for (ProcessListener listener : listeners.getListeners(ProcessListener.class)) {
             listener.started(event);
         }
@@ -267,8 +286,9 @@ public abstract class AbstractProcess implements org.geotoolkit.process.Process 
     protected void fireProgressing(final CharSequence task, final float progress,
             final boolean hasIntermediateResults)
     {
-        final ProcessEvent event = new ProcessEvent(this, task, progress,
+        final ProcessEvent event = new ProcessEvent(this, ProcessStatus.RUNNING, task, progress,
                 hasIntermediateResults ? outputParameters : null);
+        status = event;
         for (ProcessListener listener : listeners.getListeners(ProcessListener.class)) {
             listener.progressing(event);
         }
@@ -287,8 +307,9 @@ public abstract class AbstractProcess implements org.geotoolkit.process.Process 
     protected void fireProcessDismissed(final CharSequence task, final float progress,
                                    final boolean hasIntermediateResults)
     {
-        final ProcessEvent event = new ProcessEvent(this, task, progress,
+        final ProcessEvent event = new ProcessEvent(this, ProcessStatus.DISMISSED, task, progress,
                 hasIntermediateResults ? outputParameters : null);
+        status = event;
         for (ProcessListener listener : listeners.getListeners(ProcessListener.class)) {
             listener.dismissed(event);
         }
@@ -303,7 +324,8 @@ public abstract class AbstractProcess implements org.geotoolkit.process.Process 
      * @param warning  The non-fatal exception that occurred.
      */
     protected void fireWarningOccurred(final CharSequence task, final float progress, final Exception warning) {
-        final ProcessEvent event = new ProcessEvent(this, task, progress, warning);
+        final ProcessEvent event = new ProcessEvent(this, ProcessStatus.RUNNING, task, progress, warning);
+        status = event;
         for (ProcessListener listener : listeners.getListeners(ProcessListener.class)) {
             listener.progressing(event);
         }
@@ -316,7 +338,8 @@ public abstract class AbstractProcess implements org.geotoolkit.process.Process 
      * @param task A description of the completed task, or {@code null} if none.
      */
     protected void fireProcessCompleted(final CharSequence task) {
-        final ProcessEvent event = new ProcessEvent(this, task, 100f, outputParameters);
+        final ProcessEvent event = new ProcessEvent(this, ProcessStatus.SUCCESSFUL, task, 100f, outputParameters);
+        status = event;
         for (ProcessListener listener : listeners.getListeners(ProcessListener.class)) {
             listener.completed(event);
         }
@@ -330,7 +353,8 @@ public abstract class AbstractProcess implements org.geotoolkit.process.Process 
      * @param exception The exception which occurred, or {@code null} if unavailable.
      */
     protected void fireProcessFailed(final CharSequence task, final Exception exception) {
-        final ProcessEvent event = new ProcessEvent(this, task, Float.NaN, exception);
+        final ProcessEvent event = new ProcessEvent(this, ProcessStatus.FAILED, task, Float.NaN, exception);
+        status = event;
         for (ProcessListener listener : listeners.getListeners(ProcessListener.class)) {
             listener.failed(event);
         }
@@ -343,7 +367,8 @@ public abstract class AbstractProcess implements org.geotoolkit.process.Process 
      * @param task A description of the task that being paused, or {@code null} if none.
      */
     protected void fireProcessPaused(final CharSequence task, final float progress) {
-        final ProcessEvent event = new ProcessEvent(this, task, progress);
+        final ProcessEvent event = new ProcessEvent(this, ProcessStatus.PAUSED, task, progress);
+        status = event;
         for (ProcessListener listener : listeners.getListeners(ProcessListener.class)) {
             listener.paused(event);
         }
@@ -356,7 +381,8 @@ public abstract class AbstractProcess implements org.geotoolkit.process.Process 
      * @param task A description of the task that being resumed, or {@code null} if none.
      */
     protected void fireProcessResumed(final CharSequence task, final float progress) {
-        final ProcessEvent event = new ProcessEvent(this, task, progress);
+        final ProcessEvent event = new ProcessEvent(this, ProcessStatus.RUNNING, task, progress);
+        status = event;
         for (ProcessListener listener : listeners.getListeners(ProcessListener.class)) {
             listener.resumed(event);
         }
@@ -368,6 +394,7 @@ public abstract class AbstractProcess implements org.geotoolkit.process.Process 
      */
     @Deprecated
     protected void fireStartEvent(final ProcessEvent event) {
+        status = event;
         for (ProcessListener listener : listeners.getListeners(ProcessListener.class)) {
             listener.started(event);
         }
@@ -379,6 +406,7 @@ public abstract class AbstractProcess implements org.geotoolkit.process.Process 
      */
     @Deprecated
     protected void fireProgressEvent(final ProcessEvent event) {
+        status = event;
         for (ProcessListener listener : listeners.getListeners(ProcessListener.class)) {
             listener.progressing(event);
         }
@@ -390,6 +418,7 @@ public abstract class AbstractProcess implements org.geotoolkit.process.Process 
      */
     @Deprecated
     protected void fireFailEvent(final ProcessEvent event) {
+        status = event;
         for (ProcessListener listener : listeners.getListeners(ProcessListener.class)) {
             listener.failed(event);
         }

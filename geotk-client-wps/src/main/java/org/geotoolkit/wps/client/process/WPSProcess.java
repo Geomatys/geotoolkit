@@ -23,7 +23,7 @@ import org.geotoolkit.wps.xml.v200.Execute;
  * @author Johann Sorel (Geomatys)
  * @module
  */
-public interface WPSProcess extends org.geotoolkit.process.Process {
+public interface WPSProcess extends org.apache.sis.process.Process {
 
     void setExecutionMode(final Execute.Mode executionMode);
 

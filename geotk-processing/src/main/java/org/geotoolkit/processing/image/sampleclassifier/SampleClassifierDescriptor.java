@@ -5,7 +5,7 @@ import org.apache.sis.metadata.iso.DefaultIdentifier;
 import org.apache.sis.parameter.ParameterBuilder;
 import org.apache.sis.util.SimpleInternationalString;
 import org.geotoolkit.processing.AbstractProcessDescriptor;
-import org.geotoolkit.process.Process;
+import org.apache.sis.process.Process;
 import org.opengis.parameter.ParameterDescriptor;
 import org.opengis.parameter.ParameterDescriptorGroup;
 import org.opengis.parameter.ParameterValueGroup;

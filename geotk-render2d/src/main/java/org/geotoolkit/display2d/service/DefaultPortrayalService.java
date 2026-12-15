@@ -112,7 +112,7 @@ import org.geotoolkit.image.io.XImageIO;
 import org.geotoolkit.internal.coverage.CoverageUtilities;
 import org.geotoolkit.map.MapBuilder;
 import org.geotoolkit.nio.IOUtilities;
-import org.geotoolkit.process.ProcessException;
+import org.apache.sis.process.ProcessException;
 import org.geotoolkit.processing.coverage.bandselect.BandSelectProcess;
 import org.geotoolkit.storage.coverage.BandedCoverageResource;
 import org.geotoolkit.storage.feature.FeatureStoreUtilities;

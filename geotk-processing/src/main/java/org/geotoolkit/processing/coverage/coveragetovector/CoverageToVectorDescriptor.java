@@ -20,8 +20,8 @@ import org.apache.sis.coverage.grid.GridCoverage;
 import org.locationtech.jts.geom.Geometry;
 
 import org.geotoolkit.processing.AbstractProcessDescriptor;
-import org.geotoolkit.process.Process;
-import org.geotoolkit.process.ProcessDescriptor;
+import org.apache.sis.process.Process;
+import org.apache.sis.process.ProcessDescriptor;
 import org.apache.sis.measure.NumberRange;
 import org.apache.sis.parameter.ParameterBuilder;
 import org.apache.sis.util.SimpleInternationalString;

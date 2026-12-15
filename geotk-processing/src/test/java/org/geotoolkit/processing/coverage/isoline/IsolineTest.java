@@ -38,9 +38,9 @@ import org.apache.sis.storage.DataStoreException;
 import org.apache.sis.storage.FeatureSet;
 import org.apache.sis.storage.GridCoverageResource;
 import org.geotoolkit.image.BufferedImages;
-import org.geotoolkit.process.ProcessDescriptor;
-import org.geotoolkit.process.ProcessException;
-import org.geotoolkit.process.ProcessFinder;
+import org.apache.sis.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessException;
+import org.apache.sis.process.ProcessFinder;
 import org.geotoolkit.processing.GeotkProcessingRegistry;
 import org.geotoolkit.storage.feature.FeatureStoreUtilities;
 import org.geotoolkit.storage.memory.InMemoryGridCoverageResource;
@@ -98,7 +98,7 @@ public class IsolineTest {
         final ParameterValueGroup procparams = desc.getInputDescriptor().createValue();
         procparams.parameter("inCoverageRef").setValue(ref);
         procparams.parameter("inIntervals").setValue(new double[]{150});
-        final org.geotoolkit.process.Process process = desc.createProcess(procparams);
+        final org.apache.sis.process.Process process = desc.createProcess(procparams);
         final ParameterValueGroup result = process.call();
         final FeatureSet col = (FeatureSet) result.parameter("outFeatureCollection").getValue();
         assertEquals(1l, FeatureStoreUtilities.getCount(col, true).longValue());
@@ -129,7 +129,7 @@ public class IsolineTest {
         final ParameterValueGroup procparams = desc.getInputDescriptor().createValue();
         procparams.parameter("inCoverageRef").setValue(ref);
         procparams.parameter("inIntervals").setValue(new double[]{15});
-        final org.geotoolkit.process.Process process = desc.createProcess(procparams);
+        final org.apache.sis.process.Process process = desc.createProcess(procparams);
         final ParameterValueGroup result = process.call();
         final FeatureSet col = (FeatureSet) result.parameter("outFeatureCollection").getValue();
         assertEquals(1, FeatureStoreUtilities.getCount(col, true).longValue());
@@ -161,7 +161,7 @@ public class IsolineTest {
         final ParameterValueGroup procparams = desc.getInputDescriptor().createValue();
         procparams.parameter("inCoverageRef").setValue(ref);
         procparams.parameter("inIntervals").setValue(new double[]{15});
-        final org.geotoolkit.process.Process process = desc.createProcess(procparams);
+        final org.apache.sis.process.Process process = desc.createProcess(procparams);
         final ParameterValueGroup result = process.call();
         FeatureSet col = (FeatureSet) result.parameter("outFeatureCollection").getValue();
         assertEquals(1, FeatureStoreUtilities.getCount(col, true).longValue());
@@ -200,7 +200,7 @@ public class IsolineTest {
         final ParameterValueGroup procparams = desc.getInputDescriptor().createValue();
         procparams.parameter("inCoverageRef").setValue(ref);
         procparams.parameter("inIntervals").setValue(intervales);
-        final org.geotoolkit.process.Process process = desc.createProcess(procparams);
+        final org.apache.sis.process.Process process = desc.createProcess(procparams);
         final ParameterValueGroup result = process.call();
         FeatureSet col = (FeatureSet) result.parameter("outFeatureCollection").getValue();
         assertEquals(1, FeatureStoreUtilities.getCount(col, true).longValue());
@@ -253,7 +253,7 @@ public class IsolineTest {
         final ParameterValueGroup procparams = desc.getInputDescriptor().createValue();
         procparams.parameter("inCoverageRef").setValue(ref);
         procparams.parameter("inIntervals").setValue(new double[]{0.5});
-        final org.geotoolkit.process.Process process = desc.createProcess(procparams);
+        final org.apache.sis.process.Process process = desc.createProcess(procparams);
         final ParameterValueGroup result = process.call();
         final FeatureSet col = (FeatureSet) result.parameter("outFeatureCollection").getValue();
         final List<Feature> features = col.features(false).collect(Collectors.toList());

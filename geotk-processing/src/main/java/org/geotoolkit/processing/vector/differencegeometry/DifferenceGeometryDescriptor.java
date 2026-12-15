@@ -19,8 +19,8 @@ package org.geotoolkit.processing.vector.differencegeometry;
 import org.locationtech.jts.geom.Geometry;
 import org.apache.sis.parameter.ParameterBuilder;
 
-import org.geotoolkit.process.ProcessDescriptor;
-import org.geotoolkit.process.Process;
+import org.apache.sis.process.ProcessDescriptor;
+import org.apache.sis.process.Process;
 import org.geotoolkit.processing.vector.VectorDescriptor;
 
 import org.opengis.parameter.ParameterDescriptor;

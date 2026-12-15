@@ -26,8 +26,8 @@ import jakarta.xml.bind.JAXBException;
 import javax.measure.Unit;
 
 import org.geotoolkit.processing.AbstractProcess;
-import org.geotoolkit.process.ProcessDescriptor;
-import org.geotoolkit.process.ProcessException;
+import org.apache.sis.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessException;
 import org.geotoolkit.sld.DefaultSLDFactory;
 import org.geotoolkit.sld.MutableNamedLayer;
 import org.geotoolkit.sld.MutableSLDFactory;
@@ -527,7 +527,7 @@ public class MapfileToSLDProcess extends AbstractProcess{
         input.getOrCreate(MapfileFilterToOGCFilterDescriptor.IN_TEXT).setValue(text);
         input.getOrCreate(MapfileFilterToOGCFilterDescriptor.IN_REFERENCE).setValue(ref);
 
-        final org.geotoolkit.process.Process process = desc.createProcess(input);
+        final org.apache.sis.process.Process process = desc.createProcess(input);
         final Parameters output = Parameters.castOrWrap(process.call());
         final Filter result = (Filter) output.getValue(MapfileFilterToOGCFilterDescriptor.OUT_OGC);
         return result;

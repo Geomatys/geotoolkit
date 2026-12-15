@@ -33,7 +33,7 @@ import org.geotoolkit.ogcapi.dto.common.Link;
 import org.geotoolkit.ogcapi.dto.DataTransferObject;
 import org.geotoolkit.openeo.dto.CheckMessage;
 import org.opengis.parameter.GeneralParameterDescriptor;
-import org.geotoolkit.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessDescriptor;
 
 import java.util.ArrayList;
 import java.util.HashMap;

@@ -1,14 +1,15 @@
 
 package org.geotoolkit.pending.demo.processing;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 import org.geotoolkit.pending.demo.Demos;
-import org.geotoolkit.process.ProcessFinder;
+import org.apache.sis.process.ProcessFinder;
 import org.geotoolkit.process.ProcessingRegistry;
-import org.geotoolkit.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessDescriptor;
 import org.opengis.util.NoSuchIdentifierException;
 
 
@@ -18,7 +19,7 @@ public class FindProcessDemo {
         Demos.init();
 
         //Get an iterator on all process factory
-        final Iterator<ProcessingRegistry> factoryIte = ProcessFinder.getProcessFactories();
+        final Iterator<ProcessingRegistry> factoryIte = ProcessingRegistry.getRegistries().iterator();
 
         while (factoryIte.hasNext()) {
 
@@ -27,7 +28,7 @@ public class FindProcessDemo {
             System.out.println("Registry : "+registry.getIdentification().getCitation().getTitle().toString());
 
             //Get factory process descriptor in order to find the description of all process of this factory.
-            final List<ProcessDescriptor> descriptorList = registry.getDescriptors();
+            final List<ProcessDescriptor> descriptorList = new ArrayList<>(registry.getDescriptors());
             Collections.sort(descriptorList, new Comparator<ProcessDescriptor>() {
                 @Override
                 public int compare(ProcessDescriptor o1, ProcessDescriptor o2) {

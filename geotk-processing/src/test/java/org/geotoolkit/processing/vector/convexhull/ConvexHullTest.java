@@ -22,9 +22,9 @@ import org.apache.sis.feature.builder.FeatureTypeBuilder;
 import org.apache.sis.feature.internal.shared.AttributeConvention;
 import org.apache.sis.referencing.CRS;
 import org.apache.sis.storage.FeatureSet;
-import org.geotoolkit.process.ProcessDescriptor;
-import org.geotoolkit.process.ProcessException;
-import org.geotoolkit.process.ProcessFinder;
+import org.apache.sis.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessException;
+import org.apache.sis.process.ProcessFinder;
 import org.geotoolkit.processing.GeotkProcessingRegistry;
 import org.geotoolkit.processing.vector.AbstractProcessTest;
 import org.geotoolkit.storage.memory.InMemoryFeatureSet;
@@ -68,7 +68,7 @@ public class ConvexHullTest extends AbstractProcessTest {
 
         ParameterValueGroup in = desc.getInputDescriptor().createValue();
         in.parameter("feature_in").setValue(featureList);
-        org.geotoolkit.process.Process proc = desc.createProcess(in);
+        org.apache.sis.process.Process proc = desc.createProcess(in);
 
         //Geometry out
         final Geometry resultGeom = (Geometry) proc.call().parameter("geometry_out").getValue();
@@ -84,7 +84,7 @@ public class ConvexHullTest extends AbstractProcessTest {
         ParameterValueGroup in2 = desc2.getInputDescriptor().createValue();
         in2.parameter("feature_in").setValue(featureList);
         in2.parameter("geometry_name").setValue("geom2");
-        org.geotoolkit.process.Process proc2 = desc.createProcess(in2);
+        org.apache.sis.process.Process proc2 = desc.createProcess(in2);
 
         //Geometry out
         final Geometry resultGeom2 = (Geometry) proc2.call().parameter("geometry_out").getValue();

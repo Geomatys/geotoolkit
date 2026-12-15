@@ -20,7 +20,7 @@ package org.geotoolkit.processing.string;
 import org.apache.sis.parameter.ParameterBuilder;
 import org.apache.sis.util.SimpleInternationalString;
 import org.geotoolkit.processing.AbstractProcessDescriptor;
-import org.geotoolkit.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessDescriptor;
 import org.geotoolkit.processing.GeotkProcessingRegistry;
 import org.opengis.parameter.ParameterDescriptor;
 import org.opengis.parameter.ParameterDescriptorGroup;
@@ -94,7 +94,7 @@ public class ConcatDescriptor  extends AbstractProcessDescriptor {
      *  {@inheritDoc }
      */
     @Override
-    public org.geotoolkit.process.Process createProcess(final ParameterValueGroup input) {
+    public org.apache.sis.process.Process createProcess(final ParameterValueGroup input) {
         return new Concat(input);
     }
 }

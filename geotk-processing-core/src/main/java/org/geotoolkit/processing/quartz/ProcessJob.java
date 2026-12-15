@@ -17,12 +17,13 @@
 package org.geotoolkit.processing.quartz;
 
 import org.geotoolkit.processing.AbstractProcess;
-import org.geotoolkit.process.Process;
-import org.geotoolkit.process.ProcessDescriptor;
-import org.geotoolkit.process.ProcessEvent;
-import org.geotoolkit.process.ProcessException;
-import org.geotoolkit.process.ProcessFinder;
-import org.geotoolkit.process.ProcessListener;
+import org.apache.sis.process.Process;
+import org.apache.sis.process.DismissProcessException;
+import org.apache.sis.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessEvent;
+import org.apache.sis.process.ProcessException;
+import org.apache.sis.process.ProcessFinder;
+import org.apache.sis.process.ProcessListener;
 import org.opengis.parameter.ParameterValueGroup;
 import org.opengis.util.NoSuchIdentifierException;
 import org.quartz.InterruptableJob;
@@ -99,6 +100,9 @@ public class ProcessJob implements InterruptableJob {
         final ParameterValueGroup result;
         try {
             result = process.call();
+        } catch (DismissProcessException ex) {
+            // Dismissal is not a failure, listeners have been notified by the process.
+            return;
         } catch (ProcessException ex) {
             if(monitor.failed != null){
                 throw monitor.failed;
@@ -129,7 +133,7 @@ public class ProcessJob implements InterruptableJob {
     @Override
     public void interrupt() throws UnableToInterruptJobException {
         if (process != null) {
-            ((AbstractProcess) process).dismissProcess();
+            process.dismiss();
         }
     }
 

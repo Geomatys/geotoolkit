@@ -2,8 +2,8 @@
 package org.geotoolkit.pending.demo.processing;
 
 import org.apache.sis.metadata.iso.identification.DefaultDataIdentification;
-import org.geotoolkit.process.ProcessDescriptor;
-import org.geotoolkit.process.ProcessException;
+import org.apache.sis.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessException;
 import org.geotoolkit.processing.chain.ChainProcessDescriptor;
 import org.geotoolkit.processing.chain.model.Chain;
 import org.geotoolkit.processing.chain.model.Constant;
@@ -54,7 +54,7 @@ public class ChainProcessDemo {
         input.parameter("a").setValue(15d);
         input.parameter("b").setValue(2d);
 
-        final org.geotoolkit.process.Process process = desc.createProcess(input);
+        final org.apache.sis.process.Process process = desc.createProcess(input);
         final ParameterValueGroup result = process.call();
 
         System.out.println(result.parameter("r").getValue());

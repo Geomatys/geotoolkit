@@ -45,7 +45,8 @@ import org.apache.sis.util.ObjectConverters;
 import org.apache.sis.util.UnconvertibleObjectException;
 import org.apache.sis.util.collection.Containers;
 import org.geotoolkit.lang.Setup;
-import org.geotoolkit.process.*;
+import org.apache.sis.process.*;
+import org.geotoolkit.process.ProcessingRegistry;
 import org.geotoolkit.processing.util.converter.StringToAffineTransformConverter;
 import org.geotoolkit.processing.util.converter.StringToFeatureSetConverter;
 import org.geotoolkit.processing.util.converter.StringToGeometryConverter;
@@ -207,7 +208,7 @@ public final class ProcessConsole {
 
         Setup.initialize(null);
         //set default processing registries
-        Iterator<ProcessingRegistry> ite = ProcessFinder.getProcessFactories();
+        Iterator<ProcessingRegistry> ite = ProcessingRegistry.getRegistries().iterator();
         while (ite.hasNext()) {
             registries.add(ite.next());
         }
@@ -328,7 +329,7 @@ public final class ProcessConsole {
         }
 
         //execute process
-        final org.geotoolkit.process.Process process = desc.createProcess(params);
+        final org.apache.sis.process.Process process = desc.createProcess(params);
         process.addListener(consoleAdapter);
         final ParameterValueGroup result;
         try {
@@ -373,9 +374,9 @@ public final class ProcessConsole {
         }
 
         if (authority != null) {
-            final ProcessingRegistry factory = ProcessFinder.getProcessFactory(registries.iterator(), authority);
+            final ProcessingRegistry factory = ProcessingRegistry.getRegistry(registries, authority);
             if (factory != null) {
-                return factory.getDescriptor(processName);
+                return factory.getProcessDescriptor(processName);
             } else {
                 throw new NoSuchIdentifierException("No processing registry for given code.", authority);
             }
@@ -384,7 +385,7 @@ public final class ProcessConsole {
         //try all factories
         for (ProcessingRegistry factory : registries) {
             try {
-                return factory.getDescriptor(processName);
+                return factory.getProcessDescriptor(processName);
             } catch (NoSuchIdentifierException ex) {
             }
         }

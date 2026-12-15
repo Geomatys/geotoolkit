@@ -2,7 +2,7 @@
 package org.geotoolkit.pending.demo.processing.registry;
 
 import org.geotoolkit.processing.AbstractProcess;
-import org.geotoolkit.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessDescriptor;
 import org.opengis.parameter.ParameterValueGroup;
 
 public class AddProcess extends AbstractProcess{

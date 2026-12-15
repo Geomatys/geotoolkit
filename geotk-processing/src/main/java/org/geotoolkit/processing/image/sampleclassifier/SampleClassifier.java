@@ -21,8 +21,8 @@ import org.apache.sis.parameter.Parameters;
 import org.geotoolkit.processing.AbstractProcess;
 import org.opengis.parameter.ParameterValueGroup;
 
-import org.geotoolkit.process.ProcessException;
-import org.geotoolkit.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessException;
+import org.apache.sis.process.ProcessDescriptor;
 
 /**
  * Processing class for sample categorization. For more information about the

@@ -16,11 +16,11 @@
  */
 package org.geotoolkit.processing.math.atan2;
 
-import org.geotoolkit.process.ProcessException;
+import org.apache.sis.process.ProcessException;
 import org.geotoolkit.processing.AbstractProcessTest;
 import org.opengis.util.NoSuchIdentifierException;
-import org.geotoolkit.process.ProcessDescriptor;
-import org.geotoolkit.process.ProcessFinder;
+import org.apache.sis.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessFinder;
 import org.geotoolkit.processing.GeotkProcessingRegistry;
 
 import org.opengis.parameter.ParameterValueGroup;
@@ -53,7 +53,7 @@ public class Atan2Test extends AbstractProcessTest {
         final ParameterValueGroup in = desc.getInputDescriptor().createValue();
         in.parameter("first").setValue(x);
         in.parameter("second").setValue(y);
-        final org.geotoolkit.process.Process proc = desc.createProcess(in);
+        final org.apache.sis.process.Process proc = desc.createProcess(in);
 
         //result
         final Double result = (Double) proc.call().parameter("result").getValue();

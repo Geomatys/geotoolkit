@@ -18,7 +18,7 @@ package org.geotoolkit.processing.metadata.merge;
 
 import org.apache.sis.metadata.iso.DefaultMetadata;
 import org.geotoolkit.processing.AbstractProcess;
-import org.geotoolkit.process.ProcessException;
+import org.apache.sis.process.ProcessException;
 import org.opengis.metadata.Metadata;
 import org.opengis.parameter.ParameterValueGroup;
 

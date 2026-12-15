@@ -19,8 +19,10 @@ package org.geotoolkit.ogcapi.storage;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.apache.sis.metadata.iso.DefaultIdentifier;
@@ -33,7 +35,7 @@ import org.geotoolkit.ogcapi.dto.processes.ProcessDescription;
 import org.geotoolkit.ogcapi.dto.processes.ProcessList;
 import org.geotoolkit.ogcapi.dto.processes.ProcessSummary;
 import org.geotoolkit.ogcapi.request.processes.GetProcess;
-import org.geotoolkit.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessDescriptor;
 import org.geotoolkit.process.ProcessingRegistry;
 import org.opengis.metadata.identification.Identification;
 import org.opengis.util.NoSuchIdentifierException;
@@ -77,11 +79,11 @@ public final class OgcApiProcessingRegistry implements ProcessingRegistry, AutoC
     }
 
     @Override
-    public List<ProcessDescriptor> getDescriptors() {
-        final List<ProcessDescriptor> result = new ArrayList<>();
+    public Set<ProcessDescriptor> getDescriptors() {
+        final Set<ProcessDescriptor> result = new LinkedHashSet<>();
         for (String name : getNames()) {
             try {
-                result.add(getDescriptor(name));
+                result.add(getProcessDescriptor(name));
             } catch (NoSuchIdentifierException | RuntimeException ex) {
                 LOGGER.log(Level.WARNING, "Failed to describe process " + name, ex);
             }
@@ -95,7 +97,7 @@ public final class OgcApiProcessingRegistry implements ProcessingRegistry, AutoC
     }
 
     @Override
-    public synchronized ProcessDescriptor getDescriptor(String name) throws NoSuchIdentifierException {
+    public synchronized ProcessDescriptor getProcessDescriptor(String name) throws NoSuchIdentifierException {
         final Object candidate = getCache().get(name);
         if (candidate instanceof ProcessDescriptor pd) {
             return pd;

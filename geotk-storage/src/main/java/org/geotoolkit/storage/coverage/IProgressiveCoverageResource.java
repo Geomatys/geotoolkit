@@ -3,7 +3,7 @@ package org.geotoolkit.storage.coverage;
 
 import org.apache.sis.measure.NumberRange;
 import org.apache.sis.storage.DataStoreException;
-import org.geotoolkit.process.ProcessListener;
+import org.apache.sis.process.ProcessListener;
 import org.geotoolkit.storage.multires.WritableTiledResource;
 import org.opengis.geometry.Envelope;
 

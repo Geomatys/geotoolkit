@@ -25,8 +25,8 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import org.geotoolkit.process.ProcessDescriptor;
-import org.geotoolkit.process.Process;
+import org.apache.sis.process.ProcessDescriptor;
+import org.apache.sis.process.Process;
 import org.opengis.parameter.ParameterNotFoundException;
 import org.opengis.parameter.ParameterValueGroup;
 

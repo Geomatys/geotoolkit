@@ -16,9 +16,9 @@
  */
 package org.geotoolkit.processing.arrays;
 
-import org.geotoolkit.process.Process;
-import org.geotoolkit.process.ProcessDescriptor;
-import org.geotoolkit.process.ProcessFinder;
+import org.apache.sis.process.Process;
+import org.apache.sis.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessFinder;
 import org.geotoolkit.processing.GeotkProcessingRegistry;
 import org.junit.Test;
 import org.opengis.parameter.ParameterValueGroup;

@@ -18,13 +18,13 @@
 package org.geotoolkit.processing;
 
 import java.util.ArrayList;
-import java.util.Collection;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import org.geotoolkit.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessDescriptor;
 import org.geotoolkit.process.ProcessingRegistry;
 import org.opengis.util.NoSuchIdentifierException;
 
@@ -36,7 +36,7 @@ import org.opengis.util.NoSuchIdentifierException;
  */
 public abstract class AbstractProcessingRegistry implements ProcessingRegistry {
 
-    private final Map<String,ProcessDescriptor> descriptors = new HashMap<String,ProcessDescriptor>();
+    private final Map<String,ProcessDescriptor> descriptors = new LinkedHashMap<>();
 
     protected AbstractProcessingRegistry(final ProcessDescriptor ... descs){
         for(final ProcessDescriptor desc : descs){
@@ -46,7 +46,7 @@ public abstract class AbstractProcessingRegistry implements ProcessingRegistry {
     }
 
     @Override
-    public final ProcessDescriptor getDescriptor(final String name) throws NoSuchIdentifierException{
+    public final ProcessDescriptor getProcessDescriptor(final String name) throws NoSuchIdentifierException{
         final ProcessDescriptor desc = descriptors.get(name);
         if(desc == null){
             throw new NoSuchIdentifierException("No process descriptor for name : "+name, name);
@@ -56,9 +56,8 @@ public abstract class AbstractProcessingRegistry implements ProcessingRegistry {
     }
 
     @Override
-    public final List<ProcessDescriptor> getDescriptors() {
-        final Collection<ProcessDescriptor> values = descriptors.values();
-        return new ArrayList<ProcessDescriptor>(values);
+    public final Set<ProcessDescriptor> getDescriptors() {
+        return new LinkedHashSet<>(descriptors.values());
     }
 
     @Override

@@ -12,7 +12,7 @@ import java.awt.image.SampleModel;
 import java.awt.image.WritableRaster;
 import org.apache.sis.image.PlanarImage;
 import org.apache.sis.images.ImageBuilder;
-import org.geotoolkit.process.ProcessException;
+import org.apache.sis.process.ProcessException;
 import org.junit.Test;
 import org.opengis.parameter.ParameterValueGroup;
 

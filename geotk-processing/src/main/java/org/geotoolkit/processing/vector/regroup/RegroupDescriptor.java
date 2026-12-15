@@ -17,8 +17,8 @@
 package org.geotoolkit.processing.vector.regroup;
 
 import org.apache.sis.parameter.ParameterBuilder;
-import org.geotoolkit.process.ProcessDescriptor;
-import org.geotoolkit.process.Process;
+import org.apache.sis.process.ProcessDescriptor;
+import org.apache.sis.process.Process;
 import org.geotoolkit.processing.vector.VectorDescriptor;
 
 import org.opengis.parameter.ParameterDescriptor;

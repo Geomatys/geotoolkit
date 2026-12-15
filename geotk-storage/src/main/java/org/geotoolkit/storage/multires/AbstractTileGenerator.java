@@ -38,11 +38,12 @@ import org.apache.sis.storage.tiling.TileStatus;
 import org.apache.sis.storage.tiling.WritableTileMatrix;
 import org.apache.sis.storage.tiling.WritableTileMatrixSet;
 import org.apache.sis.util.collection.BackingStoreException;
-import org.geotoolkit.process.Process;
-import org.geotoolkit.process.ProcessDescriptor;
-import org.geotoolkit.process.ProcessEvent;
-import org.geotoolkit.process.ProcessException;
-import org.geotoolkit.process.ProcessListener;
+import org.apache.sis.process.Process;
+import org.apache.sis.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessEvent;
+import org.apache.sis.process.ProcessStatus;
+import org.apache.sis.process.ProcessException;
+import org.apache.sis.process.ProcessListener;
 import org.opengis.geometry.Envelope;
 import org.opengis.metadata.lineage.ProcessStep;
 import org.opengis.parameter.ParameterValueGroup;
@@ -83,6 +84,15 @@ public abstract class AbstractTileGenerator implements TileGenerator {
 
         @Override
         public void removeListener(ProcessListener listener) {
+        }
+
+        @Override
+        public void dismiss() {
+        }
+
+        @Override
+        public ProcessEvent getStatus() {
+            return new ProcessEvent(this, ProcessStatus.RUNNING);
         }
 
         @Override
@@ -172,7 +182,7 @@ public abstract class AbstractTileGenerator implements TileGenerator {
                                             LOGGER.warning(ex.getMessage());
                                             if (listener != null) {
                                                 long v = al.incrementAndGet();
-                                                listener.progressing(new ProcessEvent(DUMMY, v+"/"+total+" TileMatrix="+tileMatrix.getIdentifier(), progress.get(), ex));
+                                                listener.progressing(new ProcessEvent(DUMMY, ProcessStatus.RUNNING, v+"/"+total+" TileMatrix="+tileMatrix.getIdentifier(), progress.get(), ex));
                                             }
                                         }
                                     }
@@ -185,7 +195,7 @@ public abstract class AbstractTileGenerator implements TileGenerator {
                                 } finally {
                                     long v = al.incrementAndGet();
                                     if (listener != null & (v % eventstep == 0))  {
-                                        listener.progressing(new ProcessEvent(DUMMY, v+"/"+total+" TileMatrix="+tileMatrix.getIdentifier(), progress.get()));
+                                        listener.progressing(new ProcessEvent(DUMMY, ProcessStatus.RUNNING, v+"/"+total+" TileMatrix="+tileMatrix.getIdentifier(), progress.get()));
                                     }
                                 }
                                 return data;
@@ -193,11 +203,11 @@ public abstract class AbstractTileGenerator implements TileGenerator {
                         })
                         .filter(this::emptyFilter);
 
-                streamWrite(stream, tileMatrix, listener == null ? null : err -> listener.progressing(new ProcessEvent(DUMMY, "Error while writing tile batch", progress.get())));
+                streamWrite(stream, tileMatrix, listener == null ? null : err -> listener.progressing(new ProcessEvent(DUMMY, ProcessStatus.RUNNING, "Error while writing tile batch", progress.get())));
 
                 long v = al.get();
                 if (listener != null) {
-                    listener.progressing(new ProcessEvent(DUMMY, v+"/"+total+" TileMatrix="+tileMatrix.getIdentifier(), progress.get()  ));
+                    listener.progressing(new ProcessEvent(DUMMY, ProcessStatus.RUNNING, v+"/"+total+" TileMatrix="+tileMatrix.getIdentifier(), progress.get()  ));
                 }
             }
         }

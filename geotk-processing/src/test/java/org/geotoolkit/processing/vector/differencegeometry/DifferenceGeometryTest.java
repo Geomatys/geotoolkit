@@ -17,7 +17,7 @@
 package org.geotoolkit.processing.vector.differencegeometry;
 
 import java.util.List;
-import org.geotoolkit.process.ProcessException;
+import org.apache.sis.process.ProcessException;
 import org.geotoolkit.processing.vector.AbstractProcessTest;
 import org.opengis.util.NoSuchIdentifierException;
 import org.locationtech.jts.geom.Geometry;
@@ -30,8 +30,8 @@ import org.apache.sis.feature.builder.FeatureTypeBuilder;
 import org.apache.sis.feature.internal.shared.AttributeConvention;
 
 import org.geotoolkit.storage.feature.FeatureStoreUtilities;
-import org.geotoolkit.process.ProcessDescriptor;
-import org.geotoolkit.process.ProcessFinder;
+import org.apache.sis.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessFinder;
 import org.apache.sis.referencing.CRS;
 import org.apache.sis.storage.FeatureSet;
 import org.geotoolkit.processing.GeotkProcessingRegistry;
@@ -72,7 +72,7 @@ public class DifferenceGeometryTest extends AbstractProcessTest {
         ParameterValueGroup in = desc.getInputDescriptor().createValue();
         in.parameter(DifferenceGeometryDescriptor.FEATURE_IN.getName().getCode()).setValue(featureList);
         in.parameter(DifferenceGeometryDescriptor.DIFF_GEOMETRY_IN.getName().getCode()).setValue(geometryClip);
-        org.geotoolkit.process.Process proc = desc.createProcess(in);
+        org.apache.sis.process.Process proc = desc.createProcess(in);
 
         //Features out
         final FeatureSet featureListOut = (FeatureSet) proc.call().parameter("feature_out").getValue();

@@ -31,7 +31,7 @@ import org.apache.sis.geometry.GeneralEnvelope;
 import org.apache.sis.image.PixelIterator;
 import org.apache.sis.feature.internal.shared.AttributeConvention;
 import org.geotoolkit.image.BufferedImages;
-import org.geotoolkit.process.ProcessException;
+import org.apache.sis.process.ProcessException;
 import org.geotoolkit.processing.AbstractProcess;
 import static org.geotoolkit.processing.coverage.kriging.KrigingDescriptor.*;
 import org.geotoolkit.processing.image.MarchingSquares;

@@ -19,8 +19,8 @@ package org.geotoolkit.processing.coverage.volume;
 import org.apache.sis.storage.GridCoverageResource;
 import org.locationtech.jts.geom.Geometry;
 import org.apache.sis.util.ArgumentChecks;
-import org.geotoolkit.process.ProcessDescriptor;
-import org.geotoolkit.process.ProcessException;
+import org.apache.sis.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessException;
 import org.opengis.parameter.ParameterValueGroup;
 import org.opengis.referencing.crs.CoordinateReferenceSystem;
 
@@ -208,7 +208,7 @@ public class ComputeVolumeBuilder {
         volumeInput.parameter(ComputeVolumeDescriptor.INPUT_MAX_CEILING_NAME).setValue(zCeiling);
         volumeInput.parameter(ComputeVolumeDescriptor.INPUT_GEOMETRY_CRS_NAME).setValue(geomCRS);
         volumeInput.parameter(ComputeVolumeDescriptor.INPUT_BAND_INDEX_NAME).setValue(bandIndex);
-        org.geotoolkit.process.Process volumeProcess = volumeDescriptor.createProcess(volumeInput);
+        org.apache.sis.process.Process volumeProcess = volumeDescriptor.createProcess(volumeInput);
         return ((Double) volumeProcess.call().parameter(ComputeVolumeDescriptor.OUTPUT_VOLUME_NAME).getValue());
     }
 }

@@ -37,9 +37,9 @@ import org.apache.sis.storage.FeatureSet;
 import org.apache.sis.util.ArgumentChecks;
 import org.geotoolkit.feature.FeatureExt;
 import org.geotoolkit.geometry.jts.JTS;
-import org.geotoolkit.process.ProcessDescriptor;
-import org.geotoolkit.process.ProcessException;
-import org.geotoolkit.process.ProcessFinder;
+import org.apache.sis.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessException;
+import org.apache.sis.process.ProcessFinder;
 import org.geotoolkit.processing.GeotkProcessingRegistry;
 import org.geotoolkit.processing.vector.intersect.IntersectDescriptor;
 import org.geotoolkit.storage.feature.FeatureStoreUtilities;
@@ -292,7 +292,7 @@ public final class VectorProcessUtils {
         final Parameters in = Parameters.castOrWrap(desc.getInputDescriptor().createValue());
         in.getOrCreate(IntersectDescriptor.FEATURESET_IN).setValue(featureList);
         in.getOrCreate(IntersectDescriptor.GEOMETRY_IN).setValue(inputGeometry);
-        final org.geotoolkit.process.Process proc = desc.createProcess(in);
+        final org.apache.sis.process.Process proc = desc.createProcess(in);
 
         //get all Features which intersects the intput Feature geometry
         final FeatureSet featuresOut = (FeatureSet) proc.call().parameter(

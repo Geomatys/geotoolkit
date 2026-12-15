@@ -18,9 +18,9 @@ package org.geotoolkit.stac.process;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
-import org.geotoolkit.process.Process;
-import org.geotoolkit.process.ProcessDescriptor;
-import org.geotoolkit.process.ProcessFinder;
+import org.apache.sis.process.Process;
+import org.apache.sis.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessFinder;
 import org.geotoolkit.stac.dto.Asset;
 import org.geotoolkit.stac.dto.Item;
 import org.geotoolkit.stac.dto.ItemCollection;

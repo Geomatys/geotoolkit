@@ -44,7 +44,7 @@ import org.apache.sis.storage.tiling.WritableTiledResource;
 import org.apache.sis.storage.tiling.WritableTileMatrix;
 import org.apache.sis.storage.tiling.WritableTileMatrixSet;
 import org.apache.sis.util.Classes;
-import org.geotoolkit.process.ProcessListener;
+import org.apache.sis.process.ProcessListener;
 import org.geotoolkit.storage.coverage.IProgressiveCoverageResource;
 import org.geotoolkit.storage.coverage.TileMatrixImage;
 import org.geotoolkit.util.StringUtilities;

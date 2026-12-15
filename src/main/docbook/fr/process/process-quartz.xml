@@ -57,7 +57,7 @@
     final ParameterValueGroup input = desc.getInputDescriptor().createValue();
     input.parameter("first").setValue(15d);
     input.parameter("second").setValue(5d);
-    final org.geotoolkit.process.Process process = desc.createProcess(input);
+    final org.apache.sis.process.Process process = desc.createProcess(input);
     final ProcessJobDetail detail = new ProcessJobDetail(process);
             </programlisting>
         </example>

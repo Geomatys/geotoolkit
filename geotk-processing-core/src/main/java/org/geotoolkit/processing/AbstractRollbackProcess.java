@@ -16,9 +16,10 @@
  */
 package org.geotoolkit.processing;
 
-import org.geotoolkit.process.ProcessDescriptor;
-import org.geotoolkit.process.ProcessException;
-import org.geotoolkit.process.RollbackableProcess;
+import org.apache.sis.process.ProcessDescriptor;
+import org.apache.sis.process.DismissProcessException;
+import org.apache.sis.process.ProcessException;
+import org.apache.sis.process.RollbackableProcess;
 import org.opengis.parameter.ParameterValueGroup;
 
 /**
@@ -73,6 +74,8 @@ public abstract class AbstractRollbackProcess extends AbstractProcess implements
     public ParameterValueGroup call() throws ProcessException {
         try {
             return super.call();
+        } catch (DismissProcessException ex) {
+            throw ex;   // Dismissal is not a failure, no rollback.
         } catch (ProcessException ex) {
             if (rollbackOnFail) {
                 try {

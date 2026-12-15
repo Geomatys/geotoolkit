@@ -1,7 +1,8 @@
 package org.geotoolkit.processing;
 
-import org.geotoolkit.process.ProcessEvent;
-import org.geotoolkit.process.ProcessListener;
+import org.apache.sis.process.ProcessEvent;
+import org.apache.sis.process.ProcessStatus;
+import org.apache.sis.process.ProcessListener;
 import org.opengis.util.InternationalString;
 
 /**
@@ -79,7 +80,8 @@ public class ForwardProcessListener implements ProcessListener {
     }
 
     private void fireProgressing(String message, float progress, Exception ex) {
-        final ProcessEvent event = new ProcessEvent(parentProcess, message, progress, ex);
+        final ProcessEvent event = new ProcessEvent(parentProcess, ProcessStatus.RUNNING, message, progress, ex);
+        parentProcess.status = event;
         final ProcessListener[] listeners = parentProcess.getListeners();
         for (ProcessListener listener : listeners) {
             listener.progressing(event);

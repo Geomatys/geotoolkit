@@ -20,8 +20,8 @@ import org.apache.sis.parameter.ParameterBuilder;
 import org.apache.sis.storage.DataStoreException;
 import org.apache.sis.storage.FeatureQuery;
 import org.apache.sis.storage.FeatureSet;
-import org.geotoolkit.process.ProcessDescriptor;
-import org.geotoolkit.process.ProcessException;
+import org.apache.sis.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessException;
 import org.geotoolkit.processing.AbstractProcess;
 import static org.geotoolkit.processing.vector.VectorDescriptor.FEATURESET_IN;
 import static org.geotoolkit.processing.vector.VectorDescriptor.FEATURESET_OUT;
@@ -111,7 +111,7 @@ public abstract class QueryProcess extends AbstractProcess {
             }
 
             @Override
-            public org.geotoolkit.process.Process createProcess(final ParameterValueGroup input) {
+            public org.apache.sis.process.Process createProcess(final ParameterValueGroup input) {
                 return new Offset(input);
             }
         }
@@ -183,7 +183,7 @@ public abstract class QueryProcess extends AbstractProcess {
             }
 
             @Override
-            public org.geotoolkit.process.Process createProcess(final ParameterValueGroup input) {
+            public org.apache.sis.process.Process createProcess(final ParameterValueGroup input) {
                 return new SortBy(input);
             }
         }
@@ -256,7 +256,7 @@ public abstract class QueryProcess extends AbstractProcess {
              * {@inheritDoc }
              */
             @Override
-            public org.geotoolkit.process.Process createProcess(final ParameterValueGroup input) {
+            public org.apache.sis.process.Process createProcess(final ParameterValueGroup input) {
                 return new Limit(input);
             }
         }
@@ -326,7 +326,7 @@ public abstract class QueryProcess extends AbstractProcess {
             }
 
             @Override
-            public org.geotoolkit.process.Process createProcess(final ParameterValueGroup input) {
+            public org.apache.sis.process.Process createProcess(final ParameterValueGroup input) {
                 return new Selection(input);
             }
         }

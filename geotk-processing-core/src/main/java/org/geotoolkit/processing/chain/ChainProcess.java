@@ -31,10 +31,10 @@ import org.apache.sis.util.UnconvertibleObjectException;
 import org.geotoolkit.feature.FeatureExt;
 import org.geotoolkit.filter.FilterUtilities;
 import org.geotoolkit.filter.function.javascript.JavaScriptFunctionFactory;
-import org.geotoolkit.process.Process;
-import org.geotoolkit.process.ProcessDescriptor;
-import org.geotoolkit.process.ProcessException;
-import org.geotoolkit.process.ProcessFinder;
+import org.apache.sis.process.Process;
+import org.apache.sis.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessException;
+import org.geotoolkit.process.ProcessingRegistry;
 import org.geotoolkit.processing.AbstractProcess;
 import org.geotoolkit.processing.AbstractProcessDescriptor;
 import org.geotoolkit.processing.ForwardProcessListener;
@@ -272,7 +272,7 @@ public class ChainProcess extends AbstractProcess {
     }
 
     private ProcessDescriptor getProcessDescriptor(final ElementProcess desc) throws NoSuchIdentifierException{
-        return ProcessFinder.getProcessDescriptor(getDescriptor().getFactories().iterator(),
+        return ProcessingRegistry.findProcessDescriptor(getDescriptor().getFactories(),
                 desc.getAuthority(), desc.getCode());
     }
 
@@ -310,10 +310,11 @@ public class ChainProcess extends AbstractProcess {
     }
 
     @Override
-    public void dismissProcess() {
-        super.dismissProcess();
-        if (currentProcess instanceof AbstractProcess) {
-            ((AbstractProcess)currentProcess).dismissProcess();
+    public void dismiss() {
+        super.dismiss();
+        final Process current = currentProcess;
+        if (current != null) {
+            current.dismiss();
         }
     }
 

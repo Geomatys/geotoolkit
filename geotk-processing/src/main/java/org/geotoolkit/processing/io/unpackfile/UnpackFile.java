@@ -19,7 +19,7 @@ package org.geotoolkit.processing.io.unpackfile;
 
 import org.geotoolkit.nio.IOUtilities;
 import org.geotoolkit.nio.ZipUtilities;
-import org.geotoolkit.process.ProcessException;
+import org.apache.sis.process.ProcessException;
 import org.geotoolkit.processing.AbstractProcess;
 import org.opengis.parameter.ParameterValueGroup;
 import org.xeustechnologies.jtar.TarEntry;

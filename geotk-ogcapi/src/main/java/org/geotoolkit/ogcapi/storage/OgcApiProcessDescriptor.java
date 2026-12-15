@@ -32,7 +32,7 @@ import org.geotoolkit.ogcapi.dto.jsonschema.JSONType;
 import org.geotoolkit.ogcapi.dto.processes.InputDescription;
 import org.geotoolkit.ogcapi.dto.processes.OutputDescription;
 import org.geotoolkit.ogcapi.dto.processes.ProcessDescription;
-import org.geotoolkit.process.Process;
+import org.apache.sis.process.Process;
 import org.geotoolkit.processing.AbstractProcessDescriptor;
 import org.geotoolkit.utility.parameter.ExtendedParameterDescriptor;
 import org.opengis.geometry.Envelope;

@@ -17,7 +17,7 @@
 package org.geotoolkit.processing;
 
 import org.apache.sis.metadata.iso.identification.DefaultServiceIdentification;
-import org.geotoolkit.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessDescriptor;
 import org.opengis.metadata.identification.Identification;
 
 /**

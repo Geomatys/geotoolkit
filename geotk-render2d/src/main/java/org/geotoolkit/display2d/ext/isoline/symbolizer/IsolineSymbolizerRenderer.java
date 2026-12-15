@@ -34,7 +34,7 @@ import org.geotoolkit.display2d.service.DefaultPortrayalService;
 import org.geotoolkit.display2d.style.CachedRasterSymbolizer;
 import org.geotoolkit.display2d.style.renderer.*;
 import org.geotoolkit.map.MapBuilder;
-import org.geotoolkit.process.*;
+import org.apache.sis.process.*;
 import org.geotoolkit.processing.coverage.isoline.IsolineDescriptor;
 import org.geotoolkit.storage.memory.InMemoryGridCoverageResource;
 import org.geotoolkit.style.MutableStyle;
@@ -106,7 +106,7 @@ public class IsolineSymbolizerRenderer  extends AbstractCoverageSymbolizerRender
                     final Parameters inputs = Parameters.castOrWrap(isolineDesc.getInputDescriptor().createValue());
                     inputs.getOrCreate(IsolineDescriptor.COVERAGE_REF).setValue(resampledCovRef);
                     inputs.getOrCreate(IsolineDescriptor.INTERVALS).setValue(intervales);
-                    final org.geotoolkit.process.Process process = isolineDesc.createProcess(inputs);
+                    final org.apache.sis.process.Process process = isolineDesc.createProcess(inputs);
                     final ParameterValueGroup result = process.call();
                     isolines = (FeatureSet) result.parameter(IsolineDescriptor.FCOLL.getName().getCode()).getValue();
                 }

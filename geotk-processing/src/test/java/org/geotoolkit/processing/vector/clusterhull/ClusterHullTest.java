@@ -9,9 +9,9 @@ import org.apache.sis.measure.Units;
 import org.apache.sis.storage.DataStoreException;
 import org.apache.sis.storage.FeatureSet;
 import org.geotoolkit.feature.FeatureExt;
-import org.geotoolkit.process.ProcessDescriptor;
-import org.geotoolkit.process.ProcessException;
-import org.geotoolkit.process.ProcessFinder;
+import org.apache.sis.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessException;
+import org.apache.sis.process.ProcessFinder;
 import org.geotoolkit.processing.GeotkProcessingRegistry;
 import org.geotoolkit.processing.vector.AbstractProcessTest;
 import static org.junit.Assert.assertEquals;
@@ -135,7 +135,7 @@ public class ClusterHullTest extends AbstractProcessTest {
         in.parameter("tolerance_value").setValue(tolerance);
         in.parameter("smoothing_epsilon").setValue(epsilon);
         in.parameter("tolerance_unit").setValue(unit);
-        org.geotoolkit.process.Process proc = desc.createProcess(in);
+        org.apache.sis.process.Process proc = desc.createProcess(in);
         //Feature set out
         final FeatureSet out = (FeatureSet) proc.call().parameter("feature_set_out").getValue();
         //Feature set expected

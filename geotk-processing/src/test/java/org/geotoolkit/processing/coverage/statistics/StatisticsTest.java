@@ -25,9 +25,9 @@ import org.apache.sis.geometry.GeneralEnvelope;
 import org.apache.sis.referencing.CommonCRS;
 import org.geotoolkit.image.BufferedImages;
 import org.geotoolkit.image.internal.SampleType;
-import org.geotoolkit.process.ProcessDescriptor;
-import org.geotoolkit.process.ProcessException;
-import org.geotoolkit.process.ProcessFinder;
+import org.apache.sis.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessException;
+import org.apache.sis.process.ProcessFinder;
 import org.geotoolkit.processing.GeotkProcessingRegistry;
 import org.geotoolkit.storage.coverage.ImageStatistics;
 import org.junit.Assert;
@@ -70,7 +70,7 @@ public class StatisticsTest {
         final ProcessDescriptor desc = ProcessFinder.getProcessDescriptor(GeotkProcessingRegistry.NAME, StatisticsDescriptor.NAME);
         final ParameterValueGroup procparams = desc.getInputDescriptor().createValue();
         procparams.parameter("inCoverage").setValue(coverage);
-        final org.geotoolkit.process.Process process = desc.createProcess(procparams);
+        final org.apache.sis.process.Process process = desc.createProcess(procparams);
         final ParameterValueGroup result = process.call();
         ImageStatistics statistics = (ImageStatistics) result.parameter("outStatistic").getValue();
 

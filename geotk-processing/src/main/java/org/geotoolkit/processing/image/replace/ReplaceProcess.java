@@ -25,7 +25,7 @@ import org.apache.sis.parameter.Parameters;
 
 import org.apache.sis.util.ArgumentChecks;
 import org.geotoolkit.processing.AbstractProcess;
-import org.geotoolkit.process.ProcessException;
+import org.apache.sis.process.ProcessException;
 import static org.geotoolkit.processing.image.replace.ReplaceDescriptor.*;
 
 import org.opengis.parameter.ParameterValueGroup;

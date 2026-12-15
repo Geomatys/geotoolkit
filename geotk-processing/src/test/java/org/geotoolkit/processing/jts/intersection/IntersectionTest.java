@@ -21,9 +21,9 @@ import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.geom.GeometryFactory;
 import org.locationtech.jts.geom.LinearRing;
 import org.geotoolkit.geometry.jts.JTS;
-import org.geotoolkit.process.ProcessDescriptor;
-import org.geotoolkit.process.ProcessException;
-import org.geotoolkit.process.ProcessFinder;
+import org.apache.sis.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessException;
+import org.apache.sis.process.ProcessFinder;
 import org.geotoolkit.processing.AbstractProcessTest;
 import org.apache.sis.referencing.CRS;
 import static org.junit.Assert.assertTrue;
@@ -80,7 +80,7 @@ public class IntersectionTest extends AbstractProcessTest {
         final ParameterValueGroup in = desc.getInputDescriptor().createValue();
         in.parameter("geom1").setValue(geom1);
         in.parameter("geom2").setValue(geom2);
-        final org.geotoolkit.process.Process proc = desc.createProcess(in);
+        final org.apache.sis.process.Process proc = desc.createProcess(in);
 
         //result
         final Geometry result = (Geometry) proc.call().parameter("result_geom").getValue();
@@ -129,7 +129,7 @@ public class IntersectionTest extends AbstractProcessTest {
         final ParameterValueGroup in = desc.getInputDescriptor().createValue();
         in.parameter("geom1").setValue(geom1);
         in.parameter("geom2").setValue(geom2);
-        final org.geotoolkit.process.Process proc = desc.createProcess(in);
+        final org.apache.sis.process.Process proc = desc.createProcess(in);
 
         //result
         final Geometry result = (Geometry) proc.call().parameter("result_geom").getValue();

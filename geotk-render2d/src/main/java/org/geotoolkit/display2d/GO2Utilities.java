@@ -85,8 +85,8 @@ import org.geotoolkit.image.interpolation.InterpolationCase;
 import org.geotoolkit.image.jai.FloodFill;
 import org.geotoolkit.image.palette.PaletteFactory;
 import org.geotoolkit.math.XMath;
-import org.geotoolkit.process.ProcessDescriptor;
-import org.geotoolkit.process.ProcessException;
+import org.apache.sis.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessException;
 import org.geotoolkit.processing.coverage.resample.CannotReprojectException;
 import org.geotoolkit.processing.coverage.resample.ResampleDescriptor;
 import org.geotoolkit.renderer.style.WKMMarkFactory;
@@ -709,7 +709,7 @@ public final class GO2Utilities {
         params.getOrCreate(ResampleDescriptor.IN_INTERPOLATION_TYPE).setValue(interpol);
         params.getOrCreate(ResampleDescriptor.IN_COORDINATE_REFERENCE_SYSTEM).setValue(targetCRS);
 
-        final org.geotoolkit.process.Process process = desc.createProcess(params);
+        final org.apache.sis.process.Process process = desc.createProcess(params);
         final ParameterValueGroup result = process.call();
         return (GridCoverage) result.parameter("result").getValue();
     }

@@ -107,8 +107,8 @@
         </example>
 
         <para>
-            Pour finir avec la création de notre registry, il faut la déclarer notre classe dans un fichier org.geotoolkit.process.ProcessingRegistry dans un dossier resources/META-INF/service de notre module.
-            Ceci permet à la classe utilitaire  <link xlink:href="http://pending.geotoolkit.org/apidocs/org/geotoolkit/process/ProcessFinder.html"> ProcessFinder </link> de retrouver notre
+            Pour finir avec la création de notre registry, il faut la déclarer notre classe dans un fichier org.apache.sis.process.ProcessRegistry dans un dossier resources/META-INF/service de notre module.
+            Ceci permet à la classe utilitaire  <link xlink:href="https://sis.apache.org/apidocs/org/apache/sis/process/ProcessFinder.html"> ProcessFinder </link> de retrouver notre
             Registry et tous les processus qu'elle contient.
         </para>
     </section>

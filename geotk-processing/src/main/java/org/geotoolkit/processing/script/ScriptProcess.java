@@ -20,8 +20,8 @@ import java.util.Map;
 import java.util.Map.Entry;
 import org.apache.sis.parameter.ParameterBuilder;
 import org.apache.sis.util.SimpleInternationalString;
-import org.geotoolkit.process.ProcessDescriptor;
-import org.geotoolkit.process.ProcessException;
+import org.apache.sis.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessException;
 import org.geotoolkit.processing.AbstractProcess;
 import org.geotoolkit.processing.AbstractProcessDescriptor;
 import org.geotoolkit.processing.GeotkProcessingRegistry;
@@ -129,7 +129,7 @@ public final class ScriptProcess extends AbstractProcess {
        }
 
        @Override
-       public org.geotoolkit.process.Process createProcess(final ParameterValueGroup input) {
+       public org.apache.sis.process.Process createProcess(final ParameterValueGroup input) {
            return new ScriptProcess(input);
        }
 

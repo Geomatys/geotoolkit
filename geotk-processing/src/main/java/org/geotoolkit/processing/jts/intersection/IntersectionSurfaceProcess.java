@@ -19,7 +19,7 @@ package org.geotoolkit.processing.jts.intersection;
 import org.locationtech.jts.geom.Geometry;
 import org.geotoolkit.geometry.jts.JTS;
 import org.geotoolkit.processing.AbstractProcess;
-import org.geotoolkit.process.ProcessException;
+import org.apache.sis.process.ProcessException;
 import static org.geotoolkit.processing.jts.intersection.IntersectionSurfaceDescriptor.*;
 import org.opengis.parameter.ParameterValueGroup;
 import org.opengis.referencing.crs.CoordinateReferenceSystem;

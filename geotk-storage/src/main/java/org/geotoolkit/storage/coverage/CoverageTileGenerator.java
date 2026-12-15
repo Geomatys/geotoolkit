@@ -59,8 +59,9 @@ import org.apache.sis.util.ArgumentChecks;
 import org.apache.sis.util.ArraysExt;
 import org.geotoolkit.image.BufferedImages;
 import org.geotoolkit.image.interpolation.InterpolationCase;
-import org.geotoolkit.process.ProcessEvent;
-import org.geotoolkit.process.ProcessListener;
+import org.apache.sis.process.ProcessEvent;
+import org.apache.sis.process.ProcessStatus;
+import org.apache.sis.process.ProcessListener;
 import org.geotoolkit.referencing.ReferencingUtilities;
 import org.geotoolkit.storage.coverage.mosaic.AggregatedCoverageResource;
 import org.geotoolkit.storage.coverage.tiling.TileMatrixCoverageResource;
@@ -326,7 +327,7 @@ public class CoverageTileGenerator extends AbstractTileGenerator {
                                             LOGGER.warning(ex.getMessage());
                                             if (listener != null) {
                                                 long v = al.incrementAndGet();
-                                                listener.progressing(new ProcessEvent(DUMMY, v+"/"+total+" mosaic="+tileMatrix.getIdentifier(), progress.get(), ex));
+                                                listener.progressing(new ProcessEvent(DUMMY, ProcessStatus.RUNNING, v+"/"+total+" mosaic="+tileMatrix.getIdentifier(), progress.get(), ex));
                                             }
                                         }
                                     }
@@ -339,7 +340,7 @@ public class CoverageTileGenerator extends AbstractTileGenerator {
                                 } finally {
                                     long v = al.incrementAndGet();
                                     if (listener != null & (v % eventstep == 0))  {
-                                        listener.progressing(new ProcessEvent(DUMMY, v+"/"+total+" mosaic="+tileMatrix.getIdentifier(), progress.get()  ));
+                                        listener.progressing(new ProcessEvent(DUMMY, ProcessStatus.RUNNING, v+"/"+total+" mosaic="+tileMatrix.getIdentifier(), progress.get()  ));
                                     }
                                 }
                                 return data;
@@ -347,11 +348,11 @@ public class CoverageTileGenerator extends AbstractTileGenerator {
                         })
                         .filter(this::emptyFilter);
 
-                streamWrite(stream, tileMatrix, listener == null ? null : err -> listener.progressing(new ProcessEvent(DUMMY, "Error while writing tile batch", progress.get(), err)));
+                streamWrite(stream, tileMatrix, listener == null ? null : err -> listener.progressing(new ProcessEvent(DUMMY, ProcessStatus.RUNNING, "Error while writing tile batch", progress.get(), err)));
 
                 long v = al.get();
                 if (listener != null) {
-                    listener.progressing(new ProcessEvent(DUMMY, v+"/"+total+" mosaic="+tileMatrix.getIdentifier(), progress.get()  ));
+                    listener.progressing(new ProcessEvent(DUMMY, ProcessStatus.RUNNING, v+"/"+total+" mosaic="+tileMatrix.getIdentifier(), progress.get()  ));
                 }
 
                 if (!generateFromSource) {

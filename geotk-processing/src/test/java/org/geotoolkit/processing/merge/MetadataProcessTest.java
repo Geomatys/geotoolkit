@@ -18,9 +18,9 @@ package org.geotoolkit.processing.merge;
 
 import org.apache.sis.metadata.iso.DefaultMetadata;
 import org.geotoolkit.csw.xml.CSWMarshallerPool;
-import org.geotoolkit.process.ProcessDescriptor;
-import org.geotoolkit.process.ProcessException;
-import org.geotoolkit.process.ProcessFinder;
+import org.apache.sis.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessException;
+import org.apache.sis.process.ProcessFinder;
 import org.geotoolkit.processing.metadata.merge.MergeDescriptor;
 import org.junit.Test;
 import org.opengis.parameter.ParameterValueGroup;
@@ -56,7 +56,7 @@ public class MetadataProcessTest {
         final ParameterValueGroup inputs = desc.getInputDescriptor().createValue();
         inputs.parameter(MergeDescriptor.FIRST_IN_NAME).setValue(dataMetadata);
         inputs.parameter(MergeDescriptor.SECOND_IN_NAME).setValue(templateMetadata);
-        final org.geotoolkit.process.Process mergeProcess = desc.createProcess(inputs);
+        final org.apache.sis.process.Process mergeProcess = desc.createProcess(inputs);
         ParameterValueGroup pvg = mergeProcess.call();
         final DefaultMetadata resultMetadata = (DefaultMetadata) pvg.parameter(MergeDescriptor.RESULT_OUT_NAME).getValue();
 

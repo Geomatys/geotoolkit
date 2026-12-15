@@ -42,8 +42,8 @@ import org.apache.sis.storage.WritableFeatureSet;
 import org.apache.sis.util.collection.BackingStoreException;
 import org.geotoolkit.geometry.jts.JTS;
 import org.geotoolkit.image.BufferedImages;
-import org.geotoolkit.process.ProcessDescriptor;
-import org.geotoolkit.process.ProcessException;
+import org.apache.sis.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessException;
 import org.geotoolkit.processing.AbstractProcess;
 
 import static org.geotoolkit.processing.coverage.isoline.IsolineDescriptor.*;

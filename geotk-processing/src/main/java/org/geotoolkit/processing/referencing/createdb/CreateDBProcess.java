@@ -20,7 +20,7 @@ import java.util.Collections;
 import java.sql.Connection;
 import java.sql.SQLException;
 import org.geotoolkit.processing.AbstractProcess;
-import org.geotoolkit.process.ProcessException;
+import org.apache.sis.process.ProcessException;
 import org.geotoolkit.internal.sql.DefaultDataSource;
 import org.apache.sis.referencing.factory.sql.EPSGFactory;
 import org.apache.sis.util.ArgumentChecks;

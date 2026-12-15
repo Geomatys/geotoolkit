@@ -30,7 +30,7 @@ import org.apache.sis.util.ArgumentChecks;
 import org.geotoolkit.image.internal.ImageUtils;
 import org.geotoolkit.image.internal.PhotometricInterpretation;
 import org.geotoolkit.image.internal.SampleType;
-import org.geotoolkit.process.ProcessException;
+import org.apache.sis.process.ProcessException;
 import org.geotoolkit.processing.AbstractProcess;
 
 import static org.geotoolkit.processing.image.bandselect.BandSelectDescriptor.*;

@@ -21,8 +21,7 @@ import org.locationtech.jts.geom.Envelope;
 import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.geom.GeometryFactory;
 import org.geotoolkit.lang.Setup;
-import org.geotoolkit.process.ProcessDescriptor;
-import org.geotoolkit.util.NullProgressListener;
+import org.apache.sis.process.ProcessDescriptor;
 import org.geotoolkit.wps.client.WebProcessingClient;
 import org.opengis.parameter.GeneralParameterDescriptor;
 import org.opengis.parameter.ParameterDescriptorGroup;
@@ -87,7 +86,7 @@ public class WPSClientDemo {
 
         // Once initialized, we can ask a description of wanted process, using its id.
         final WPSProcessingRegistry registry = new WPSProcessingRegistry(wpsClient);
-        ProcessDescriptor desc = registry.getDescriptor(PROCESS_ID);
+        ProcessDescriptor desc = registry.getProcessDescriptor(PROCESS_ID);
 
         //We can check process input & output.
         ParameterDescriptorGroup inputDesc = desc.getInputDescriptor();
@@ -119,9 +118,8 @@ public class WPSClientDemo {
 
         // Process execution. It's synchronous here (talking only of client side, WPS can execute asynchronous process).
         // For asynchronous execution, we must execute it in a thread, using a process listener to get process state.
-        org.geotoolkit.process.Process toExecute = desc.createProcess(input);
+        org.apache.sis.process.Process toExecute = desc.createProcess(input);
 
-        toExecute.addListener(new NullProgressListener());
 
         ParameterValueGroup output = toExecute.call();
 

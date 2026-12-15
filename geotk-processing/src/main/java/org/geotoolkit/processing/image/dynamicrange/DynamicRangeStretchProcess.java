@@ -27,7 +27,7 @@ import org.apache.sis.parameter.Parameters;
 import org.apache.sis.util.ArgumentChecks;
 import org.geotoolkit.math.XMath;
 import org.geotoolkit.processing.AbstractProcess;
-import org.geotoolkit.process.ProcessException;
+import org.apache.sis.process.ProcessException;
 import static org.geotoolkit.processing.image.dynamicrange.DynamicRangeStretchDescriptor.*;
 
 import org.opengis.parameter.ParameterValueGroup;

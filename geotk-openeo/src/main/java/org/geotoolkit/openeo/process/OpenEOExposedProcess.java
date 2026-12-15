@@ -17,7 +17,7 @@
 package org.geotoolkit.openeo.process;
 
 import org.geotoolkit.openeo.dto.process.DataTypeSchema;
-import org.geotoolkit.process.ProcessDescriptor;
+import org.apache.sis.process.ProcessDescriptor;
 
 /**
  * Implemented by a {@link ProcessDescriptor} that wants to be exposed as an openEO process,

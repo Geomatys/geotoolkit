@@ -20,7 +20,7 @@ import java.awt.image.RenderedImage;
 import org.apache.sis.image.PixelIterator;
 import org.apache.sis.math.Statistics;
 import org.geotoolkit.processing.AbstractProcess;
-import org.geotoolkit.process.ProcessException;
+import org.apache.sis.process.ProcessException;
 import org.opengis.parameter.ParameterValueGroup;
 import static org.geotoolkit.processing.image.statistics.ImageStatisticsDescriptor.*;
 
