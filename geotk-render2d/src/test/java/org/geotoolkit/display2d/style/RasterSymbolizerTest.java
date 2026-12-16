@@ -65,6 +65,7 @@ import org.geotoolkit.filter.FilterUtilities;
 import org.geotoolkit.image.internal.ImageUtilities;
 import org.geotoolkit.image.interpolation.InterpolationCase;
 import org.geotoolkit.map.MapBuilder;
+import org.geotoolkit.storage.memory.InMemoryBandedCoverageResource;
 import org.geotoolkit.storage.memory.InMemoryGridCoverageResource;
 import org.geotoolkit.style.DefaultStyleFactory;
 import org.geotoolkit.style.MutableFeatureTypeStyle;
@@ -796,6 +797,34 @@ public class RasterSymbolizerTest {
      * Somewhere in the recolor chain (in RecolorRenderedImage at the time of the finding), the byte values from source
      * image where interpreted as signed values, meaning that any value > 127 was read as < 0, breaking the color map.
      */
+    /**
+     * Render a banded coverage which is not declared as a grid coverage.
+     * It must be resampled on the canvas grid.
+     */
+    @Test
+    public void renderBandedCoverage() throws PortrayalException {
+        final BufferedImage image = new BufferedImage(2, 2, BufferedImage.TYPE_BYTE_GRAY);
+        image.getRaster().setSample(1, 0, 0, 255);
+        image.getRaster().setSample(0, 1, 0, 255);
+
+        final GridGeometry grid = new GridGeometry(new GridExtent(2, 2), PixelInCell.CELL_CENTER,
+                new AffineTransform2D(1, 0, 0, 1, 0, 0), CommonCRS.WGS84.normalizedGeographic());
+        final SampleDimension gray = new SampleDimension.Builder().setName("1").build();
+        final GridCoverage2D coverage = new GridCoverage2D(grid, List.of(gray), image);
+
+        final MapLayer layer = new MapLayer();
+        layer.setData(new InMemoryBandedCoverageResource(coverage));
+        layer.setStyle(SF.style(SF.rasterSymbolizer()));
+        final MapLayers context = MapBuilder.createContext();
+        context.getComponents().add(layer);
+
+        final RenderedImage result = DefaultPortrayalService.portray(new CanvasDef(grid), new SceneDef(context));
+        assertEquals(Color.BLACK.getRGB(), getRGB(result, 0, 0));
+        assertEquals(Color.WHITE.getRGB(), getRGB(result, 1, 0));
+        assertEquals(Color.WHITE.getRGB(), getRGB(result, 0, 1));
+        assertEquals(Color.BLACK.getRGB(), getRGB(result, 1, 1));
+    }
+
     @Test
     public void testByteGrayscaleImageIsProperlyStretched() throws Exception {
         final BufferedImage image = new BufferedImage(2, 2, BufferedImage.TYPE_BYTE_GRAY);

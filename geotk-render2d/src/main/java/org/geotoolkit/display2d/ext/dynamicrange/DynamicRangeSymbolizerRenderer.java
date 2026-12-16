@@ -33,10 +33,12 @@ import org.apache.sis.map.Presentation;
 import org.apache.sis.metadata.iso.content.DefaultCoverageDescription;
 import org.apache.sis.map.MapLayer;
 import org.apache.sis.referencing.operation.projection.ProjectionException;
+import org.apache.sis.storage.BandedCoverageResource;
 import org.apache.sis.storage.DataStoreException;
 import org.apache.sis.storage.GridCoverageResource;
 import org.apache.sis.storage.NoSuchDataException;
 import org.apache.sis.storage.Resource;
+import org.apache.sis.storage.coverage.CoverageProcessor;
 import org.geotoolkit.display.PortrayalException;
 import org.geotoolkit.display2d.GO2Utilities;
 import org.geotoolkit.display2d.canvas.RenderingContext2D;
@@ -45,7 +47,6 @@ import org.geotoolkit.display2d.style.renderer.AbstractCoverageSymbolizerRendere
 import org.geotoolkit.display2d.style.renderer.SymbolizerRendererService;
 import org.geotoolkit.math.Histogram;
 import org.geotoolkit.processing.image.dynamicrange.DynamicRangeStretchProcess;
-import org.geotoolkit.storage.coverage.BandedCoverageResource;
 import org.geotoolkit.storage.coverage.DefaultSampleDimensionExt;
 import org.geotoolkit.storage.memory.InMemoryGridCoverageResource;
 import org.opengis.filter.Expression;
@@ -69,9 +70,10 @@ public class DynamicRangeSymbolizerRenderer extends AbstractCoverageSymbolizerRe
     @Override
     public Stream<Presentation> presentations(MapLayer layer, Resource resource) {
 
-        if (resource instanceof BandedCoverageResource bcr) {
+        // Grid coverages are also banded coverages, but do not need to be resampled here.
+        if (resource instanceof BandedCoverageResource bcr && !(resource instanceof GridCoverageResource)) {
             try {
-                GridCoverage coverage = BandedCoverageResource.sample(bcr, renderingContext.getGridGeometry2D());
+                GridCoverage coverage = new CoverageProcessor().resample(bcr, renderingContext.getGridGeometry2D());
                 resource = new InMemoryGridCoverageResource(resource.getIdentifier().orElse(null), coverage);
             } catch (DataStoreException ex) {
                 ExceptionPresentation ep = new ExceptionPresentation(ex);

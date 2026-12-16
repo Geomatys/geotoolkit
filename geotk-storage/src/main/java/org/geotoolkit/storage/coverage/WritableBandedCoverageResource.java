@@ -4,6 +4,7 @@
 package org.geotoolkit.storage.coverage;
 
 import org.apache.sis.coverage.BandedCoverage;
+import org.apache.sis.storage.BandedCoverageResource;
 import org.apache.sis.storage.DataStoreException;
 import org.apache.sis.storage.WritableGridCoverageResource;
 

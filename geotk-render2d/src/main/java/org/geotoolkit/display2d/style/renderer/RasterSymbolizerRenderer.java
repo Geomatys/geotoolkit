@@ -67,12 +67,14 @@ import org.apache.sis.map.coverage.RenderingWorkaround;
 import org.apache.sis.map.MapLayer;
 import org.apache.sis.map.MapLayers;
 import org.apache.sis.referencing.CRS;
+import org.apache.sis.storage.BandedCoverageResource;
 import org.apache.sis.storage.DataStoreException;
 import org.apache.sis.storage.FeatureQuery;
 import org.apache.sis.storage.GridCoverageResource;
 import org.apache.sis.storage.NoSuchDataException;
 import org.apache.sis.storage.Query;
 import org.apache.sis.storage.Resource;
+import org.apache.sis.storage.coverage.CoverageProcessor;
 import static org.apache.sis.util.ArgumentChecks.ensureNonNull;
 import org.apache.sis.util.iso.Names;
 import org.geotoolkit.display.PortrayalException;
@@ -96,7 +98,6 @@ import org.geotoolkit.map.MapBuilder;
 import org.geotoolkit.metadata.MetadataUtilities;
 import org.apache.sis.process.ProcessException;
 import org.geotoolkit.processing.coverage.statistics.Statistics;
-import org.geotoolkit.storage.coverage.BandedCoverageResource;
 import org.geotoolkit.storage.coverage.ImageStatistics;
 import org.geotoolkit.storage.memory.InMemoryGridCoverageResource;
 import org.geotoolkit.style.MutableStyle;
@@ -556,9 +557,10 @@ public class RasterSymbolizerRenderer extends AbstractCoverageSymbolizerRenderer
     @Override
     public Stream<Presentation> presentations(MapLayer layer, Resource rs) {
 
-        if (rs instanceof BandedCoverageResource bcr) {
+        // Grid coverages are also banded coverages, but do not need to be resampled here.
+        if (rs instanceof BandedCoverageResource bcr && !(rs instanceof GridCoverageResource)) {
             try {
-                GridCoverage coverage = BandedCoverageResource.sample(bcr, renderingContext.getGridGeometry2D());
+                GridCoverage coverage = new CoverageProcessor().resample(bcr, renderingContext.getGridGeometry2D());
                 rs = new InMemoryGridCoverageResource(rs.getIdentifier().orElse(null), coverage);
             } catch (DataStoreException ex) {
                 ExceptionPresentation ep = new ExceptionPresentation(ex);

@@ -73,6 +73,7 @@ import org.apache.sis.map.service.GraphicsPortrayer;
 import org.apache.sis.map.service.RenderingException;
 import org.apache.sis.referencing.operation.matrix.AffineTransforms2D;
 import org.apache.sis.storage.Aggregate;
+import org.apache.sis.storage.BandedCoverageResource;
 import org.apache.sis.storage.DataStoreException;
 import org.apache.sis.storage.FeatureSet;
 import org.apache.sis.storage.GridCoverageResource;
@@ -114,7 +115,6 @@ import org.geotoolkit.map.MapBuilder;
 import org.geotoolkit.nio.IOUtilities;
 import org.apache.sis.process.ProcessException;
 import org.geotoolkit.processing.coverage.bandselect.BandSelectProcess;
-import org.geotoolkit.storage.coverage.BandedCoverageResource;
 import org.geotoolkit.storage.feature.FeatureStoreUtilities;
 import org.opengis.feature.Feature;
 import org.opengis.feature.FeatureType;
@@ -727,8 +727,7 @@ public final class DefaultPortrayalService implements PortrayalService{
                 ep.setResource(resource);
                 return Stream.of(ep);
             }
-        } else if (resource instanceof GridCoverageResource
-                || resource instanceof BandedCoverageResource) {
+        } else if (resource instanceof BandedCoverageResource) {
             type = null;
         } else if (resource instanceof Aggregate) {
             try {
