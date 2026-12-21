@@ -11,7 +11,6 @@ import java.util.Map;
 import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.JAXBException;
 import java.util.ServiceLoader;
-import org.apache.sis.system.Modules;
 import org.apache.sis.system.SystemListener;
 
 
