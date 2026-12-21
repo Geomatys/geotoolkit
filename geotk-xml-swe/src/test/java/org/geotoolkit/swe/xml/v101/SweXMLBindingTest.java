@@ -26,7 +26,7 @@ import jakarta.xml.bind.Unmarshaller;
 
 import org.geotoolkit.util.StringUtilities;
 import jakarta.xml.bind.JAXBContext;
-import org.apache.sis.xml.MarshallerPool;
+import org.apache.sis.xml.bind.MarshallerPool;
 import org.junit.*;
 
 import static org.junit.Assert.*;

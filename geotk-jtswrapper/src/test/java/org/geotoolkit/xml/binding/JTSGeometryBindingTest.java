@@ -52,7 +52,7 @@ import org.geotoolkit.internal.jaxb.ObjectFactory;
 import org.geotoolkit.internal.jaxb.PolygonType;
 import org.geotoolkit.internal.jaxb.PolyhedralSurfaceType;
 import org.apache.sis.referencing.CRS;
-import org.apache.sis.xml.MarshallerPool;
+import org.apache.sis.xml.bind.MarshallerPool;
 import org.junit.*;
 import org.opengis.geometry.DirectPosition;
 import org.opengis.geometry.primitive.Ring;

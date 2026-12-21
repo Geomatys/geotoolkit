@@ -36,7 +36,7 @@ import org.geotoolkit.gml.xml.v311.PointType;
 import org.geotoolkit.sampling.xml.v100.ObjectFactory;
 import org.geotoolkit.sampling.xml.v100.SamplingPointType;
 import jakarta.xml.bind.JAXBContext;
-import org.apache.sis.xml.MarshallerPool;
+import org.apache.sis.xml.bind.MarshallerPool;
 import org.junit.*;
 import org.xml.sax.SAXException;
 

@@ -26,7 +26,7 @@ import jakarta.xml.bind.Marshaller;
 import jakarta.xml.bind.Unmarshaller;
 import javax.xml.transform.Source;
 import org.apache.sis.util.ArgumentChecks;
-import org.apache.sis.xml.MarshallerPool;
+import org.apache.sis.xml.bind.MarshallerPool;
 import org.geotoolkit.ols.xml.v121.ObjectFactory;
 import org.geotoolkit.ols.xml.v121.XLSType;
 import org.w3c.dom.Node;

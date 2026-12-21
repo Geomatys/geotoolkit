@@ -35,7 +35,7 @@ import jakarta.xml.bind.annotation.XmlType;
 import jakarta.xml.bind.annotation.adapters.CollapsedStringAdapter;
 import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 import java.util.Optional;
-import org.apache.sis.xml.bind.ModifiableIdentifierMap;
+import org.apache.sis.xml.bind.base.ModifiableIdentifierMap;
 import org.geotoolkit.gml.xml.AbstractGML;
 import org.geotoolkit.internal.sql.Entry;
 import org.apache.sis.metadata.AbstractMetadata;

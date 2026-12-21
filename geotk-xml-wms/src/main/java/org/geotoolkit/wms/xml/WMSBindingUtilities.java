@@ -28,7 +28,7 @@ import javax.xml.stream.XMLEventReader;
 import javax.xml.stream.XMLStreamReader;
 import javax.xml.transform.Source;
 
-import org.apache.sis.xml.MarshallerPool;
+import org.apache.sis.xml.bind.MarshallerPool;
 import org.geotoolkit.ows.xml.ExceptionResponse;
 
 import org.opengis.metadata.citation.OnlineResource;

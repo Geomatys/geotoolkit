@@ -21,7 +21,7 @@ import org.geotoolkit.sos.SensorObservationServiceClient;
 import org.geotoolkit.sos.xml.SOSMarshallerPool;
 import org.geotoolkit.sos.xml.v100.Capabilities;
 import org.geotoolkit.sos.xml.v100.GetObservation.FeatureOfInterest;
-import org.apache.sis.xml.MarshallerPool;
+import org.apache.sis.xml.bind.MarshallerPool;
 
 /**
  *

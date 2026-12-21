@@ -30,7 +30,7 @@ import jakarta.xml.bind.JAXBException;
 import jakarta.xml.bind.Marshaller;
 import jakarta.xml.bind.Unmarshaller;
 import org.apache.sis.util.UnconvertibleObjectException;
-import org.apache.sis.xml.MarshallerPool;
+import org.apache.sis.xml.bind.MarshallerPool;
 import org.geotoolkit.client.service.AbstractService;
 import org.geotoolkit.client.service.Pair;
 import org.geotoolkit.client.service.ServiceConfiguration;

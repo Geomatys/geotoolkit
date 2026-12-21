@@ -18,7 +18,7 @@ package org.geotoolkit.wcts.xml;
 
 import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.JAXBException;
-import org.apache.sis.xml.MarshallerPool;
+import org.apache.sis.xml.bind.MarshallerPool;
 
 /**
  * Shared JAXB marshaller pool for OGC WCTS 05-013 0.3.0 XML bindings.

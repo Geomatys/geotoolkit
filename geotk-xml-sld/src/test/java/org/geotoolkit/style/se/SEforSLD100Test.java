@@ -26,7 +26,7 @@ import java.io.IOException;
 import java.net.URISyntaxException;
 import java.util.Iterator;
 import org.apache.sis.measure.Units;
-import org.apache.sis.xml.MarshallerPool;
+import org.apache.sis.xml.bind.MarshallerPool;
 import org.geotoolkit.factory.Hints;
 import org.geotoolkit.filter.FilterFactory2;
 import org.geotoolkit.sld.DefaultSLDFactory;

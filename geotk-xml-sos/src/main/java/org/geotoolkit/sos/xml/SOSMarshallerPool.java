@@ -18,7 +18,7 @@
 package org.geotoolkit.sos.xml;
 
 import jakarta.xml.bind.JAXBException;
-import org.apache.sis.xml.MarshallerPool;
+import org.apache.sis.xml.bind.MarshallerPool;
 
 import static org.geotoolkit.gml.xml.GMLMarshallerPool.createJAXBContext;
 

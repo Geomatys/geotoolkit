@@ -18,7 +18,7 @@ package org.geotoolkit.tjs.xml;
 
 import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.JAXBException;
-import org.apache.sis.xml.MarshallerPool;
+import org.apache.sis.xml.bind.MarshallerPool;
 
 /**
  * TJS defines a single version (1.0), so this pool is a plain singleton, unlike

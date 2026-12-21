@@ -19,7 +19,7 @@ package org.geotoolkit.sml.xml;
 
 import java.util.Arrays;
 import jakarta.xml.bind.Unmarshaller;
-import org.apache.sis.xml.MarshallerPool;
+import org.apache.sis.xml.bind.MarshallerPool;
 import org.geotoolkit.gml.xml.AbstractGeometry;
 import org.geotoolkit.gml.xml.v311.DirectPositionType;
 import org.geotoolkit.gml.xml.v311.PointType;

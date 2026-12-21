@@ -21,7 +21,7 @@ import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.JAXBException;
 import jakarta.xml.bind.Marshaller;
 import jakarta.xml.bind.Unmarshaller;
-import org.apache.sis.xml.MarshallerPool;
+import org.apache.sis.xml.bind.MarshallerPool;
 import org.geotoolkit.wps.xml.v200.WPSMarshaller;
 import org.geotoolkit.wps.xml.v200.WPSUnmarshaller;
 

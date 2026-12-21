@@ -23,7 +23,7 @@ import jakarta.xml.bind.JAXBException;
 import jakarta.xml.bind.Unmarshaller;
 import org.geotoolkit.wmts.xml.WMTSMarshallerPool;
 
-import org.apache.sis.xml.MarshallerPool;
+import org.apache.sis.xml.bind.MarshallerPool;
 
 import org.junit.Test;
 import static org.junit.Assert.*;

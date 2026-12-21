@@ -24,12 +24,12 @@ import org.geotoolkit.resources.Errors;
 import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.JAXBException;
 import jakarta.xml.bind.Marshaller;
-import org.apache.sis.xml.XML;
+import org.apache.sis.xml.bind.XML;
 import org.apache.sis.xml.XLink;
 import org.apache.sis.xml.MarshalContext;
 import org.apache.sis.xml.MarshallerPool;
 import org.apache.sis.xml.ReferenceResolver;
-import org.apache.sis.xml.bind.TypeRegistration;
+import org.apache.sis.xml.bind.base.TypeRegistration;
 
 
 /**

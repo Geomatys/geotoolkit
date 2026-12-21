@@ -26,7 +26,7 @@ import jakarta.xml.bind.Marshaller;
 import jakarta.xml.bind.Unmarshaller;
 import javax.xml.transform.Source;
 import org.apache.sis.util.ArgumentChecks;
-import org.apache.sis.xml.MarshallerPool;
+import org.apache.sis.xml.bind.MarshallerPool;
 import org.w3c.dom.Node;
 import org.xml.sax.InputSource;
 

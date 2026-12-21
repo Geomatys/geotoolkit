@@ -37,7 +37,7 @@ import org.geotoolkit.wfs.xml.AllSomeType;
 
 //Junit dependencies
 import org.geotoolkit.wfs.xml.WFSMarshallerPool;
-import org.apache.sis.xml.MarshallerPool;
+import org.apache.sis.xml.bind.MarshallerPool;
 import org.geotoolkit.wfs.xml.WFSVersion;
 import org.junit.*;
 import static org.junit.Assert.*;

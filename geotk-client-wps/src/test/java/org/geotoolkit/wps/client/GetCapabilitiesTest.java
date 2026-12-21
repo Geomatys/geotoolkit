@@ -22,7 +22,7 @@ import java.net.URL;
 import jakarta.xml.bind.Marshaller;
 import org.geotoolkit.wps.xml.WPSMarshallerPool;
 import org.junit.Test;
-import org.apache.sis.xml.MarshallerPool;
+import org.apache.sis.xml.bind.MarshallerPool;
 import org.geotoolkit.wps.xml.v200.GetCapabilities;
 import org.geotoolkit.test.URLComparator;
 

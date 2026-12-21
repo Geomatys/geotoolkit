@@ -25,7 +25,7 @@ import org.apache.sis.system.SystemListener;
  *     META-INF/services/org.geotoolkit.wps.xml.TypeRegistration
  * }
  *
- * Note : copied from Apache SIS org.apache.sis.xml.bind.TypeRegistration
+ * Note : copied from Apache SIS org.apache.sis.xml.bind.base.TypeRegistration
  *
  * @author  Martin Desruisseaux (Geomatys)
  */

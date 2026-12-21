@@ -21,7 +21,7 @@ import jakarta.xml.bind.Marshaller;
 import jakarta.xml.bind.Unmarshaller;
 
 //Junit dependencies
-import org.apache.sis.xml.MarshallerPool;
+import org.apache.sis.xml.bind.MarshallerPool;
 import org.junit.After;
 import org.junit.AfterClass;
 import org.junit.Before;

@@ -34,7 +34,7 @@ import jakarta.xml.bind.Unmarshaller;
 import javax.xml.parsers.ParserConfigurationException;
 
 // Geotoolkit dependencies
-import org.apache.sis.xml.MarshallerPool;
+import org.apache.sis.xml.bind.MarshallerPool;
 
 //Junit dependencies
 import org.junit.*;

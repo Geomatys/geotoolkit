@@ -24,7 +24,7 @@ import org.geotoolkit.gml.xml.v311.*;
 
 import org.apache.sis.xml.bind.metadata.geometry.GM_Object;
 import org.opengis.geometry.Geometry;
-import org.apache.sis.xml.bind.AdapterReplacement;
+import org.apache.sis.xml.bind.base.AdapterReplacement;
 
 
 /**
@@ -140,7 +140,7 @@ public final class GmlGeometryAdapter extends GM_Object implements AdapterReplac
     }
 
     /**
-     * Invoked when a new adapter is created by {@link org.apache.sis.xml.MarshallerPool}.
+     * Invoked when a new adapter is created by {@link org.apache.sis.xml.bind.MarshallerPool}.
      *
      * @param marshaller The marshaller to be configured.
      */
@@ -150,7 +150,7 @@ public final class GmlGeometryAdapter extends GM_Object implements AdapterReplac
     }
 
     /**
-     * Invoked when a new adapter is created by {@link org.apache.sis.xml.MarshallerPool}.
+     * Invoked when a new adapter is created by {@link org.apache.sis.xml.bind.MarshallerPool}.
      *
      * @param unmarshaller The marshaller to be configured.
      */

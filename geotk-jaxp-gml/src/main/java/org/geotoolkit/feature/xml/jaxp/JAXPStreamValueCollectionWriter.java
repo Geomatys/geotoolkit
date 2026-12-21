@@ -32,7 +32,7 @@ import javax.xml.stream.XMLStreamException;
 import org.apache.sis.storage.MemoryFeatureSet;
 import org.apache.sis.storage.DataStoreException;
 import org.apache.sis.storage.FeatureSet;
-import org.apache.sis.xml.MarshallerPool;
+import org.apache.sis.xml.bind.MarshallerPool;
 import org.geotoolkit.feature.FeatureExt;
 import org.geotoolkit.feature.model.FeatureSetWrapper;
 import org.geotoolkit.feature.xml.Utils;

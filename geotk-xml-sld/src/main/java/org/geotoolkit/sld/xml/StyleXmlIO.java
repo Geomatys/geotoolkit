@@ -36,7 +36,7 @@ import javax.xml.stream.XMLStreamWriter;
 import javax.xml.transform.Result;
 import javax.xml.transform.Source;
 import static org.apache.sis.util.ArgumentChecks.*;
-import org.apache.sis.xml.MarshallerPool;
+import org.apache.sis.xml.bind.MarshallerPool;
 import org.geotoolkit.filter.FilterFactory2;
 import org.geotoolkit.ogc.xml.OGC200toGTTransformer;
 import org.geotoolkit.ogc.xml.v110.PropertyNameType;

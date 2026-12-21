@@ -28,7 +28,7 @@ import javax.xml.namespace.QName;
 import org.geotoolkit.gml.xml.v311.DirectPositionType;
 import org.geotoolkit.gml.xml.v311.PointType;
 import org.geotoolkit.wfs.xml.WFSMarshallerPool;
-import org.apache.sis.xml.MarshallerPool;
+import org.apache.sis.xml.bind.MarshallerPool;
 import org.junit.*;
 import static org.junit.Assert.*;
 

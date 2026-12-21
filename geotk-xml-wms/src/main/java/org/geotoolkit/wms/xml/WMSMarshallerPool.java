@@ -20,7 +20,7 @@ package org.geotoolkit.wms.xml;
 import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.JAXBException;
 import jakarta.xml.bind.Unmarshaller;
-import org.apache.sis.xml.MarshallerPool;
+import org.apache.sis.xml.bind.MarshallerPool;
 
 import static org.geotoolkit.gml.xml.GMLMarshallerPool.createJAXBContext;
 

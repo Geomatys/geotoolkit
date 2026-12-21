@@ -23,7 +23,7 @@ import jakarta.xml.bind.JAXBException;
 import org.apache.sis.xml.internal.shared.LegacyNamespaces;
 import org.geotoolkit.xml.AnchoredMarshallerPool;
 import org.apache.sis.xml.MarshallerPool;
-import org.apache.sis.xml.XML;
+import org.apache.sis.xml.bind.XML;
 
 import static org.geotoolkit.gml.xml.GMLMarshallerPool.createJAXBContext;
 

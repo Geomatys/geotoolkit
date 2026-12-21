@@ -43,7 +43,7 @@ import javax.xml.transform.Source;
 import org.apache.sis.util.ArgumentChecks;
 
 import jakarta.xml.bind.JAXBContext;
-import org.apache.sis.xml.MarshallerPool;
+import org.apache.sis.xml.bind.MarshallerPool;
 import org.geotoolkit.util.StringUtilities;
 import org.w3c.dom.Node;
 import org.xml.sax.ContentHandler;

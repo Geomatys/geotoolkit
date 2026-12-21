@@ -48,7 +48,7 @@ import org.apache.sis.storage.IllegalNameException;
 import org.apache.sis.storage.WritableFeatureSet;
 import org.apache.sis.math.NumberType;
 import org.apache.sis.util.ObjectConverters;
-import org.apache.sis.xml.MarshallerPool;
+import org.apache.sis.xml.bind.MarshallerPool;
 import org.apache.sis.xml.Namespaces;
 import org.geotoolkit.feature.xml.ExceptionReport;
 import org.geotoolkit.feature.xml.GMLConvention;

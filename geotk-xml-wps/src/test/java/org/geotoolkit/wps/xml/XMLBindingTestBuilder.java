@@ -18,7 +18,7 @@ import jakarta.xml.bind.ValidationEventHandler;
 import javax.xml.parsers.ParserConfigurationException;
 import org.geotoolkit.test.xml.DocumentComparator;
 import org.apache.sis.util.ArgumentChecks;
-import org.apache.sis.xml.MarshallerPool;
+import org.apache.sis.xml.bind.MarshallerPool;
 import org.junit.Assert;
 import org.xml.sax.SAXException;
 

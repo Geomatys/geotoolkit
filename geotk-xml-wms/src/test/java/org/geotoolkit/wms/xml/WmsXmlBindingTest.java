@@ -67,7 +67,7 @@ import org.geotoolkit.wms.xml.v111.BoundingBox;
 import org.geotoolkit.wms.xml.v130.Capability;
 import org.geotoolkit.wmsc.xml.v111.TileSet;
 
-import org.apache.sis.xml.MarshallerPool;
+import org.apache.sis.xml.bind.MarshallerPool;
 import org.junit.*;
 import org.opengis.metadata.citation.OnLineFunction;
 import org.opengis.metadata.citation.PresentationForm;
@@ -78,7 +78,7 @@ import org.opengis.metadata.maintenance.ScopeCode;
 import org.opengis.metadata.quality.ConformanceResult;
 import org.opengis.temporal.Period;
 import org.apache.sis.temporal.TemporalObjects;
-import org.apache.sis.xml.XML;
+import org.apache.sis.xml.bind.XML;
 
 import static org.junit.Assert.*;
 import static org.geotoolkit.test.Assertions.assertXmlEquals;

@@ -26,7 +26,7 @@ import java.util.Objects;
 import java.util.function.Supplier;
 import jakarta.xml.bind.JAXBException;
 import jakarta.xml.bind.Marshaller;
-import org.apache.sis.xml.MarshallerPool;
+import org.apache.sis.xml.bind.MarshallerPool;
 import org.geotoolkit.client.service.AbstractService;
 import org.geotoolkit.client.service.ServiceConfiguration;
 import org.geotoolkit.client.service.ServiceRequest;

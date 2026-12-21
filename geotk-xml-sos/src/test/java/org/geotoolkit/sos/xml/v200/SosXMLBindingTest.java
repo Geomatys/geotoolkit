@@ -28,7 +28,7 @@ import javax.xml.parsers.ParserConfigurationException;
 import org.geotoolkit.test.xml.DocumentComparator;
 import org.geotoolkit.sos.xml.SOSMarshallerPool;
 
-import org.apache.sis.xml.MarshallerPool;
+import org.apache.sis.xml.bind.MarshallerPool;
 import org.geotoolkit.gml.xml.v321.DirectPositionType;
 import org.geotoolkit.gml.xml.v321.EnvelopeType;
 import org.geotoolkit.gml.xml.v321.TimePeriodType;

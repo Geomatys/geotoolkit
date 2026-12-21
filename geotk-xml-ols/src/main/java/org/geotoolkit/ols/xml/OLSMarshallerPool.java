@@ -18,7 +18,7 @@ package org.geotoolkit.ols.xml;
 
 import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.JAXBException;
-import org.apache.sis.xml.MarshallerPool;
+import org.apache.sis.xml.bind.MarshallerPool;
 
 /**
  * Shared JAXB marshaller pool for OGC OpenLS (OLS) 1.2.0 XML bindings.

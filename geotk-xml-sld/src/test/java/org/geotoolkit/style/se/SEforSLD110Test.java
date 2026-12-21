@@ -27,7 +27,7 @@ import java.net.URISyntaxException;
 import java.util.Iterator;
 import org.apache.sis.measure.Units;
 import org.apache.sis.util.ObjectConverters;
-import org.apache.sis.xml.MarshallerPool;
+import org.apache.sis.xml.bind.MarshallerPool;
 import org.geotoolkit.ogc.xml.v110.PropertyNameType;
 import org.geotoolkit.se.xml.v110.CoverageStyleType;
 import org.geotoolkit.se.xml.v110.ObjectFactory;

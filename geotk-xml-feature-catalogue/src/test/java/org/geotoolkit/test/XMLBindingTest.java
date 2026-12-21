@@ -47,7 +47,7 @@ import org.apache.sis.measure.NumberRange;
 import org.geotoolkit.test.xml.DocumentComparator;
 import org.apache.sis.util.iso.DefaultNameFactory;
 import org.apache.sis.util.SimpleInternationalString;
-import org.apache.sis.xml.MarshallerPool;
+import org.apache.sis.xml.bind.MarshallerPool;
 import org.geotoolkit.nio.IOUtilities;
 import org.geotoolkit.feature.catalog.FeatureCatalogMarshallerPool;
 import org.opengis.feature.catalog.DefinitionSource;

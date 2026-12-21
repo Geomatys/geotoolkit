@@ -24,7 +24,7 @@ import javax.xml.datatype.Duration;
 import jakarta.xml.bind.JAXBElement;
 import jakarta.xml.bind.JAXBException;
 import jakarta.xml.bind.Marshaller;
-import org.apache.sis.xml.MarshallerPool;
+import org.apache.sis.xml.bind.MarshallerPool;
 import org.geotoolkit.test.xml.DocumentComparator;
 import org.w3c.dom.Node;
 

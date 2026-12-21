@@ -32,7 +32,7 @@ import javax.xml.parsers.ParserConfigurationException;
 //Junit dependencies
 import org.geotoolkit.ows.xml.v110.CodeType;
 import org.geotoolkit.wcs.xml.v100.OutputType;
-import org.apache.sis.xml.MarshallerPool;
+import org.apache.sis.xml.bind.MarshallerPool;
 import org.junit.*;
 import org.xml.sax.SAXException;
 

@@ -22,7 +22,7 @@ import java.util.logging.Logger;
 import jakarta.xml.bind.JAXBException;
 import org.geotoolkit.client.AbstractRequest;
 import jakarta.xml.bind.JAXBContext;
-import org.apache.sis.xml.MarshallerPool;
+import org.apache.sis.xml.bind.MarshallerPool;
 
 /**
  * Abstract base for all SOS request

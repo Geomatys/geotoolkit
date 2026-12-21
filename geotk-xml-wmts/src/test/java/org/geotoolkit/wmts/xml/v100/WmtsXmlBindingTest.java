@@ -27,7 +27,7 @@ import org.geotoolkit.gml.xml.v311.PointType;
 import org.geotoolkit.ows.xml.v110.CodeType;
 import org.geotoolkit.wmts.xml.WMTSMarshallerPool;
 
-import org.apache.sis.xml.MarshallerPool;
+import org.apache.sis.xml.bind.MarshallerPool;
 import org.junit.*;
 
 import static org.junit.Assert.*;

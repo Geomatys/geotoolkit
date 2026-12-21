@@ -50,7 +50,7 @@ import org.geotoolkit.ogc.xml.v200.PropertyIsBetweenType;
 import org.geotoolkit.ogc.xml.v200.UpperBoundaryType;
 import org.geotoolkit.ogc.xml.v200.LiteralType;
 import org.geotoolkit.gml.xml.v321.TimeInstantType;
-import org.apache.sis.xml.MarshallerPool;
+import org.apache.sis.xml.bind.MarshallerPool;
 
 //Junit dependencies
 import org.junit.*;

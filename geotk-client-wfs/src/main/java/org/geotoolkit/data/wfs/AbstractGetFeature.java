@@ -41,7 +41,7 @@ import org.geotoolkit.client.AbstractRequest;
 import org.geotoolkit.util.NamesExt;
 import org.geotoolkit.filter.visitor.SimplifyingFilterVisitor;
 import org.geotoolkit.security.ClientSecurity;
-import org.apache.sis.xml.MarshallerPool;
+import org.apache.sis.xml.bind.MarshallerPool;
 import org.geotoolkit.ogc.xml.FilterMarshallerPool;
 import org.geotoolkit.ogc.xml.FilterVersion;
 import org.geotoolkit.ogc.xml.XMLFilter;

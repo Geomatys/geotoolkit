@@ -93,6 +93,11 @@
       <version>${sis.version}</version>
     </dependency>
     <dependency>
+      <groupId>org.apache.sis.storage</groupId>
+      <artifactId>sis-xmlstore</artifactId>
+      <version>${sis.version}</version>
+    </dependency>
+    <dependency>
       <groupId>org.apache.sis.core</groupId>
       <artifactId>sis-process</artifactId>
       <version>${sis.version}</version>

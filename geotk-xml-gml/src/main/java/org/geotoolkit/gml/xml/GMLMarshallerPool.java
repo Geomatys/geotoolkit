@@ -21,8 +21,8 @@ import java.util.Collections;
 import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.JAXBException;
 import org.apache.sis.xml.internal.shared.LegacyNamespaces;
-import org.apache.sis.xml.MarshallerPool;
-import org.apache.sis.xml.XML;
+import org.apache.sis.xml.bind.MarshallerPool;
+import org.apache.sis.xml.bind.XML;
 
 /**
  *

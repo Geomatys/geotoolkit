@@ -26,7 +26,7 @@ import org.geotoolkit.csw.xml.v202.GetRecordsResponseType;
 import org.geotoolkit.pending.demo.Demos;
 import org.apache.sis.xml.MarshallerPool;
 import org.apache.sis.xml.ValueConverter;
-import org.apache.sis.xml.XML;
+import org.apache.sis.xml.bind.XML;
 import org.geotoolkit.csw.xml.ElementSetType;
 import org.geotoolkit.ows.xml.v100.ExceptionReport;
 import org.opengis.metadata.Metadata;

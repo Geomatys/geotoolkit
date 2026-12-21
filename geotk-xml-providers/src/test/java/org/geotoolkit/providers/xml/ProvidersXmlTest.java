@@ -31,7 +31,7 @@ import org.geotoolkit.sld.xml.v110.UserLayer;
 import org.geotoolkit.sld.xml.v110.UserStyle;
 import jakarta.xml.bind.JAXBContext;
 import org.geotoolkit.test.xml.DocumentComparator;
-import org.apache.sis.xml.MarshallerPool;
+import org.apache.sis.xml.bind.MarshallerPool;
 import org.junit.*;
 import static org.junit.Assert.*;
 

@@ -52,7 +52,7 @@ import org.apache.sis.xml.internal.shared.LegacyNamespaces;
 import org.apache.sis.measure.Units;
 import org.apache.sis.metadata.iso.quality.DefaultQuantitativeAttributeAccuracy;
 import org.apache.sis.metadata.iso.quality.DefaultQuantitativeResult;
-import org.apache.sis.xml.MarshallerPool;
+import org.apache.sis.xml.bind.MarshallerPool;
 import org.junit.*;
 
 import org.apache.sis.util.SimpleInternationalString;
@@ -60,7 +60,7 @@ import org.apache.sis.util.iso.DefaultRecord;
 import org.apache.sis.util.iso.DefaultRecordSchema;
 import org.apache.sis.util.iso.Names;
 import org.apache.sis.xml.IdentifierSpace;
-import org.apache.sis.xml.XML;
+import org.apache.sis.xml.bind.XML;
 import org.geotoolkit.gml.xml.v311.AbstractTimeGeometricPrimitiveType;
 import org.geotoolkit.gml.xml.v311.TimeInstantType;
 import org.geotoolkit.nio.IOUtilities;
